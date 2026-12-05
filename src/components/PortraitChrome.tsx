@@ -1,4 +1,5 @@
 import React from 'react';
+import ArrowIcon from './ArrowIcon';
 
 export function PortraitChrome({ revealed }: { revealed: boolean }) {
   return <>
@@ -7,7 +8,7 @@ export function PortraitChrome({ revealed }: { revealed: boolean }) {
       <nav className="signature-links" aria-label="Hero navigation">
         <a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
       </nav>
-      <a className="signature-github" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a className="signature-github" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a>
     </header>
     <section className="intro">
       <div className="micro signature-kicker"><span aria-hidden="true" />01 / Digital identity</div>
@@ -24,7 +25,7 @@ export function PortraitChrome({ revealed }: { revealed: boolean }) {
     </div>
     <div className="bottom">
       <div className="signature-footer-left"><div className="micro status" id="status">{revealed ? 'Portrait revealed' : 'Interactive portrait'}</div><div className="micro signature-footer-sub" id="guide">{revealed ? 'Creative development' : 'Move your cursor to explore'}</div></div>
-      <a className="signature-scroll" href="#about"><span><strong>Explore portfolio</strong><small>SCROLL TO DISCOVER</small></span><span className="signature-scroll-icon" aria-hidden="true">↓</span></a>
+      <a className="signature-scroll" href="#about"><span><strong>Explore portfolio</strong><small>SCROLL TO DISCOVER</small></span><span className="signature-scroll-icon" aria-hidden="true"><ArrowIcon direction="down" /></span></a>
     </div>
   </>;
 }
@@ -32,7 +33,7 @@ export function PortraitChrome({ revealed }: { revealed: boolean }) {
 export function PortraitControls({ enabled, revealed, transition, onToggle }: { enabled: boolean; revealed: boolean; transition: number; onToggle: () => void }) {
   const label = transition === 1 ? 'Revealing…' : transition === -1 ? 'Reassembling…' : revealed ? 'Back to dots' : 'Reveal portrait';
   return <div id="bar">
-    <button id="toggle" disabled={!enabled} aria-pressed={revealed} onClick={onToggle}><span className="signature-button-label">{label}</span><span className="signature-button-icon" aria-hidden="true">{revealed ? '↶' : '↗'}</span></button>
+    <button id="toggle" disabled={!enabled} aria-pressed={revealed} onClick={onToggle}><span className="signature-button-label">{label}</span><span className="signature-button-icon" aria-hidden="true"><ArrowIcon direction={revealed ? 'back' : 'up-right'} /></span></button>
     <span id="hint">{revealed ? 'RETURN TO PARTICLE FORM' : 'FROM PARTICLES TO PERSON'}</span>
   </div>;
 }

@@ -176,3 +176,14 @@
   }
   .portfolio-body .work-section .section-heading { margin-bottom:16px; }
 }
+
+
+/* V5.9.11 — Font-independent mobile hero title.
+   SVG outlines preserve the gradient/mask animated by the original engine. */
+@media (max-width: 900px) {
+  #hero.signature-hero #word .banner-desktop { display: none; }
+  #hero.signature-hero #word .banner-mobile { display: inline; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #hero.signature-hero #word { left: 0; right: 0; width: 100%; }
+}

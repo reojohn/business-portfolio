@@ -1,4 +1,5 @@
 import React from 'react';
+import ArrowIcon from './ArrowIcon';
 
 type Project = { id:string; number:string; name:string; category:string; description:string; tags:string[]; live:string; repo:string; status?:string };
 
@@ -122,7 +123,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
         <div className="scroll-progress" aria-hidden="true" />
         <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span className="nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/nav-profile.webp`} width={594} height={594} alt="" decoding="async" draggable={false} /></span><b>REO ANDOHUYAN</b></a>
         <div className="nav-links"><a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
-        <a className="nav-github" aria-label="GitHub profile" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <a className="nav-github" aria-label="GitHub profile" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a>
       </nav>
       <main className="portfolio-main" id="portfolio">
         <section className="p-section about-section" id="about" aria-labelledby="about-title">
@@ -156,13 +157,13 @@ export default class PortfolioSections extends React.Component<Record<string, ne
               <p>I'm an indie developer and IT student interested in full-stack applications, interactive interfaces and machine learning. I enjoy turning ideas into working systems and exploring how small details can make software feel more human.</p>
               <p>From gamified training tools to household information systems, my work is about learning through building.</p>
               <div className="about-tags" aria-label="Core interests"><span>Full-stack</span><span>Creative development</span><span>Machine learning</span></div>
-              <a className="p-text-link about-cta" href="#work">Explore my work <span aria-hidden="true">↘</span></a>
+              <a className="p-text-link about-cta" href="#work">Explore my work <span aria-hidden="true"><ArrowIcon direction="down-right" /></span></a>
             </div>
           </div>
           <div className="about-foot about-cards">
             <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">✦</span><div><strong>Design with intent</strong><p>Thoughtful interfaces with purpose behind every detail.</p></div></div>
             <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">◧</span><div><strong>Build with purpose</strong><p>Turning ideas into practical systems people can actually use.</p></div></div>
-            <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">↗</span><div><strong>Keep learning</strong><p>Growing through experimentation, iteration and curiosity.</p></div></div>
+            <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true"><ArrowIcon /></span><div><strong>Keep learning</strong><p>Growing through experimentation, iteration and curiosity.</p></div></div>
           </div>
         </section>
         <section className="p-section work-section" id="work" aria-labelledby="work-title">
@@ -181,11 +182,11 @@ export default class PortfolioSections extends React.Component<Record<string, ne
                     <span className="project-glow-dot" aria-hidden="true" />
                   </div>
                   <div className="project-meta"><span>{project.category}</span><span>ARCHIVE {project.number}</span></div>
-                  <div className="project-title-row"><h3>{project.name}</h3><span className="project-title-mark" aria-hidden="true">↗</span></div>
+                  <div className="project-title-row"><h3>{project.name}</h3><span className="project-title-mark" aria-hidden="true"><ArrowIcon /></span></div>
                   <p>{project.description}</p>
                   <div className="tag-list">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-                  <div className="project-action-wrap"><button className="project-details" type="button" onClick={event=>this.open(project,event)}>Project overview <span aria-hidden="true">↗</span></button></div>
-                  <div className="project-links">{project.live && <a className="project-live-link" href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.name} live system (new tab)`}>Live project <span aria-hidden="true">↗</span></a>}{project.repo && <a href={project.repo} target="_blank" rel="noreferrer">Source code <span aria-hidden="true">↗</span></a>}{!project.live && !project.repo && <span className="project-private">{project.status ?? "Academic research project"}</span>}</div>
+                  <div className="project-action-wrap"><button className="project-details" type="button" onClick={event=>this.open(project,event)}>Project overview <span aria-hidden="true"><ArrowIcon /></span></button></div>
+                  <div className="project-links">{project.live && <a className="project-live-link" href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.name} live system (new tab)`}>Live project <span aria-hidden="true"><ArrowIcon /></span></a>}{project.repo && <a href={project.repo} target="_blank" rel="noreferrer">Source code <span aria-hidden="true"><ArrowIcon /></span></a>}{!project.live && !project.repo && <span className="project-private">{project.status ?? "Academic research project"}</span>}</div>
                 </div>
               </div>
             </article>
@@ -216,7 +217,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
             </div>
             <div className="contact-grid" aria-label="Contact links">
               {contactLinks.map(link => <a key={link.id} className={`contact-card contact-${link.id}`} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} aria-label={`${link.label}: ${link.value}${link.external ? ' (opens in a new tab)' : ''}`}>
-                <div className="contact-card-top"><span className="contact-icon"><ContactIcon name={link.id}/></span><span className="contact-arrow" aria-hidden="true">↗</span></div>
+                <div className="contact-card-top"><span className="contact-icon"><ContactIcon name={link.id}/></span><span className="contact-arrow" aria-hidden="true"><ArrowIcon /></span></div>
                 <div className="contact-card-copy"><span className="contact-label">{link.label}</span><strong>{link.value}</strong></div>
                 <span className="contact-action">{link.action}</span>
               </a>)}
@@ -230,7 +231,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
           <button type="button" className="dialog-close" aria-label="Close project overview" onClick={this.close} autoFocus>×</button>
           <ProjectArt id={selected.id}/>
           <div className="dialog-copy"><p className="p-eyebrow">{selected.number} / {selected.category}</p><h2 id="project-dialog-title">{selected.name}</h2><p>{selected.description}</p><div className="tag-list">{selected.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
-          <div className="dialog-links">{selected.live && <a className="p-primary" href={selected.live} target="_blank" rel="noreferrer">Visit live project <span aria-hidden="true">↗</span></a>}{selected.repo && <a className="p-text-link" href={selected.repo} target="_blank" rel="noreferrer">Source code <span aria-hidden="true">↗</span></a>}{!selected.live && !selected.repo && <span className="project-private">{selected.status ?? "Academic research project"}</span>}</div></div>
+          <div className="dialog-links">{selected.live && <a className="p-primary" href={selected.live} target="_blank" rel="noreferrer">Visit live project <span aria-hidden="true"><ArrowIcon /></span></a>}{selected.repo && <a className="p-text-link" href={selected.repo} target="_blank" rel="noreferrer">Source code <span aria-hidden="true"><ArrowIcon /></span></a>}{!selected.live && !selected.repo && <span className="project-private">{selected.status ?? "Academic research project"}</span>}</div></div>
         </div>}
       </dialog>
       <footer className="portfolio-footer"><span>REO ANDOHUYAN / DEVELOPER PORTFOLIO</span><span>DESIGNED FOR IMMERSIVE INTERACTION</span><a href="#hero">BACK TO TOP</a></footer>
