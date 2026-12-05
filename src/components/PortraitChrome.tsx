@@ -1,5 +1,6 @@
 import React from 'react';
 import ArrowIcon from './ArrowIcon';
+import SoundToggle from './SoundToggle';
 
 export function PortraitChrome({ revealed }: { revealed: boolean }) {
   return <>
@@ -8,7 +9,7 @@ export function PortraitChrome({ revealed }: { revealed: boolean }) {
       <nav className="signature-links" aria-label="Hero navigation">
         <a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
       </nav>
-      <a className="signature-github" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a>
+      <div className="ra-nav-actions"><SoundToggle /><a className="signature-github" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a></div>
     </header>
     <section className="intro">
       <div className="micro signature-kicker"><span aria-hidden="true" />01 / Digital identity</div>

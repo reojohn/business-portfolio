@@ -1,6 +1,6 @@
 // V2 particle engine: math, shaders, lighting and timing retained.
 // React owns the surrounding UI; this module owns only its canvas and frame loop.
-export function createPortraitEngine({root, host, assetBase, onUI}) {
+export function createPortraitEngine({root, host, assetBase, onUI, onSound = (/** @type {import('../components/heroAudio').HeroSound} */ name) => {}}) {
 let disposed=false,enabled=false,visible=true,replayArmed=false;const abort=new AbortController();
 const params=new URLSearchParams(location.search);
 const recording=params.get('record')==='1', diagnostics=params.get('diagnostics')==='1';
@@ -116,7 +116,7 @@ let dprQuery;
 function watchDpr(){dprQuery?.removeEventListener('change',onDpr);dprQuery=matchMedia(`(resolution: ${devicePixelRatio||1}dppx)`);dprQuery.addEventListener('change',onDpr);}
 function onDpr(){watchDpr();invalidateSize();}watchDpr();
 let lastGradient=NaN, lastScanActive=false;
-function syncVisibility(){root.classList.toggle('performance-offscreen',!visible||document.hidden);if(document.hidden){stopFrame();}else if(visible){dirty=true;requestFrame();}}
+function syncVisibility(){root.classList.toggle('performance-offscreen',!visible||document.hidden);if(document.hidden){stopFrame();onSound('stop');}else if(visible){dirty=true;requestFrame();}}
 document.addEventListener('visibilitychange',syncVisibility);
 function attr(p,name,len,stride,off){let l=(p===pp?attrP:attrI)[name];if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,len,gl.FLOAT,false,stride,off)}
 function uniform(l,k,v){if(l[k]!==null&&l[k]!==undefined)gl.uniform1f(l[k],v)}
@@ -134,21 +134,21 @@ if(progress!==lastGradient){lastGradient=progress;topColor.setAttribute('stop-co
 // after the original assembly/sweep and easing have converged below 0.00001 rad.
 // Idle drift (no pointer) still runs normally, at the original cadence.
 const settled=!busy&&((progress===1&&target===1)||(progress===0&&target===0&&t>=2.05&&(reduced||touched)&&Math.abs(yaw-ty)<.00001&&Math.abs(pitch-tp)<.00001));
-if(!gl){const paint=recording||now-lastPaint>=30||oldW!==w||oldH!==h||progress===target&&target===1||settled;if(paint){renderCPU(w,h,aspect,scale,dpr,a,sweep);lastPaint=now;if(recording||diagnostics)trackPaint(now,performance.now()-paintStart);}if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});}if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}return;}
+if(!gl){const paint=recording||now-lastPaint>=30||oldW!==w||oldH!==h||progress===target&&target===1||settled;if(paint){renderCPU(w,h,aspect,scale,dpr,a,sweep);lastPaint=now;if(recording||diagnostics)trackPaint(now,performance.now()-paintStart);}if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});onSound('formed');}if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}return;}
 gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
 if(progress>0){gl.useProgram(ip);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);attr(ip,'aQuad',2,0,0);uniform(locI,'uAspect',aspect);uniform(locI,'uScale',scale);uniform(locI,'uReveal',progress);uniform(locI,'uDpr',dpr);gl.uniform1i(locI.uPhoto,0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(attrI.aQuad);}
-if(progress<.999){gl.useProgram(pp);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);attr(pp,'aPos',3,32,0);attr(pp,'aNorm',3,32,12);attr(pp,'aSeed',1,32,24);attr(pp,'aBright',1,32,28);for(let [k,v] of Object.entries({uAspect:aspect,uScale:scale,uYaw:yaw,uPitch:pitch,uTime:t,uAssemble:a,uReveal:progress,uDpr:dpr,uSweep:sweep}))uniform(locP,k,v);gl.uniform2f(locP.uSize,w,h);gl.uniform2f(locP.uMouse,mx*aspect/(2*scale),(my-(aspect<.9?-.05:-1+scale))/(2*scale));gl.uniform1i(locP.uPhoto,0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.POINTS,0,count);for(let n of ['aPos','aNorm','aSeed','aBright'])gl.disableVertexAttribArray(attrP[n]);}if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});}if(recording||diagnostics)trackPaint(now,performance.now()-paintStart);if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}}
+if(progress<.999){gl.useProgram(pp);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);attr(pp,'aPos',3,32,0);attr(pp,'aNorm',3,32,12);attr(pp,'aSeed',1,32,24);attr(pp,'aBright',1,32,28);for(let [k,v] of Object.entries({uAspect:aspect,uScale:scale,uYaw:yaw,uPitch:pitch,uTime:t,uAssemble:a,uReveal:progress,uDpr:dpr,uSweep:sweep}))uniform(locP,k,v);gl.uniform2f(locP.uSize,w,h);gl.uniform2f(locP.uMouse,mx*aspect/(2*scale),(my-(aspect<.9?-.05:-1+scale))/(2*scale));gl.uniform1i(locP.uPhoto,0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.POINTS,0,count);for(let n of ['aPos','aNorm','aSeed','aBright'])gl.disableVertexAttribArray(attrP[n]);}if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});onSound('formed');}if(recording||diagnostics)trackPaint(now,performance.now()-paintStart);if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}}
 let pointerRect=null;
 function resetPointerRect(){pointerRect=null;}
 window.addEventListener('scroll',resetPointerRect,{passive:true});
 function pointer(e){const r=pointerRect||(pointerRect=root.getBoundingClientRect());mx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);my=clamp(1-(e.clientY-r.top)/r.height*2,-1,1);touched=true;if(progress!==1||busy){dirty=true;requestFrame();}}
 function leave(){resetPointerRect();touched=false;if(progress!==1||busy){dirty=true;requestFrame();}}
-function toggle(){if(!ready||busy||!enabled||disposed)return;target=target===0?1:0;busy=true;enabled=false;transitionFrom=progress;turnUntil=performance.now()+(target&&!reduced?140:0);onUI({busy:true,enabled:false,transition:target?1:-1});dirty=true;requestFrame();}
-function lost(e){e.preventDefault();ready=false;stopFrame();onUI({error:'Graphics context lost. Reload the page to restore the sculpture.',enabled:false});}
+function toggle(){if(!ready||busy||!enabled||disposed)return;target=target===0?1:0;busy=true;enabled=false;transitionFrom=progress;turnUntil=performance.now()+(target&&!reduced?140:0);onUI({busy:true,enabled:false,transition:target?1:-1});onSound(target?'reveal':'reverse');dirty=true;requestFrame();}
+function lost(e){e.preventDefault();ready=false;stopFrame();onSound('stop');onUI({error:'Graphics context lost. Reload the page to restore the sculpture.',enabled:false});}
 function releaseGL(){if(!gl)return; if(pp)gl.deleteProgram(pp);if(ip)gl.deleteProgram(ip);if(pbuf)gl.deleteBuffer(pbuf);if(qbuf)gl.deleteBuffer(qbuf);if(tex)gl.deleteTexture(tex);}
 async function init(){try{const ab=await getBinary();if(disposed)return;data=new Float32Array(ab);if(data.length!==78000*8)throw Error('Invalid dot data');const bytes=await getBytes(assetBase+'portrait.png');if(disposed)return;portraitURL=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));image=await loadImage(portraitURL);if(disposed)return;if(gl){try{setup()}catch(e){console.warn('WebGL renderer unavailable; using Canvas fallback',e);releaseGL();canvas.removeEventListener('webglcontextlost',lost);const replacement=canvas.cloneNode();canvas.replaceWith(replacement);canvas=replacement;gl=null;setupCPU()}}else setupCPU();setPct(100);start=last=performance.now();ready=true;rendererName=gl?'WebGL':'Canvas fallback';
  if(gl&&diagnostics){try{const ext=gl.getExtension('WEBGL_debug_renderer_info');if(ext){const name=gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);rendererName=/swiftshader|llvmpipe|software|basic render/i.test(name)?'WebGL (software)': 'WebGL';panel?.setAttribute('title',name);}}catch{}}
- onUI({loaded:true,renderer:gl?'webgl':'canvas'});updateDiagnostics();requestFrame()}catch(e){if(disposed)return;console.error(e);onUI({loaded:true,error:e.message,enabled:false});}}
+ onUI({loaded:true,renderer:gl?'webgl':'canvas'});if(visible&&!document.hidden&&!reduced)onSound('assembly');updateDiagnostics();requestFrame()}catch(e){if(disposed)return;console.error(e);onUI({loaded:true,error:e.message,enabled:false});}}
 const REENTRY_THRESHOLD=.55, EXIT_THRESHOLD=.06;
 // Re-arm only after almost the whole hero has left the viewport. Wait until
 // most of the hero is visible again so the splash happens on screen, not below it.
@@ -158,7 +158,7 @@ function restartAssembly(now){
   stopFrame();target=progress=transitionFrom=0;busy=false;enabled=false;
   yaw=pitch=mx=my=0;touched=false;turnUntil=0;start=last=now;lastPaint=0;dirty=true;
   scan.classList.remove('active');lastScanActive=false;
-  onUI({busy:false,enabled:false,revealed:false,transition:0});
+  onUI({busy:false,enabled:false,revealed:false,transition:0});onSound('assembly');
 }
 const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(([entry])=>{
   if(disposed)return;const ratio=entry.intersectionRatio;
@@ -171,7 +171,7 @@ const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionOb
   const next=entry.isIntersecting&&!replayArmed;
   if(next===visible)return;
   visible=next;
-  if(!visible){stopFrame();touched=false;}
+  if(!visible){stopFrame();touched=false;onSound('stop');}
   else if(ready){dirty=true;last=performance.now();requestFrame();}
   syncVisibility();
 },{threshold:[0,EXIT_THRESHOLD,REENTRY_THRESHOLD]});observer?.observe(root);

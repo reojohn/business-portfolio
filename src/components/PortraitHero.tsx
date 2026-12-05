@@ -2,6 +2,7 @@ import React from 'react';
 import PortraitBanner from './PortraitBanner';
 import { PortraitChrome, PortraitControls } from './PortraitChrome';
 import { createPortraitEngine } from '../engine/portraitEngine.js';
+import { mountHeroAudio, playHeroSound } from './heroAudio';
 
 type HeroState = {
   loaded: boolean;
@@ -28,6 +29,7 @@ export default class PortraitHero extends React.Component<Record<string, never>,
   private engine: ReturnType<typeof createPortraitEngine> | null = null;
   private setRoot = (node: HTMLElement | null) => { this.root = node; };
   private setHost = (node: HTMLDivElement | null) => { this.host = node; };
+  private audioCleanup: (() => void) | null = null;
   private presentationCleanup: (() => void) | null = null;
   private setupPresentation(root: HTMLElement) {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,11 +80,13 @@ export default class PortraitHero extends React.Component<Record<string, never>,
   componentDidMount() {
     if (!this.root || !this.host) return;
     this.setupPresentation(this.root);
-    this.engine = createPortraitEngine({ root: this.root, host: this.host, assetBase: `${import.meta.env.BASE_URL}assets/`, onUI: (patch: Partial<HeroState>) => this.setState(state => ({ ...state, ...patch })) });
+    this.audioCleanup = mountHeroAudio();
+    this.engine = createPortraitEngine({ root: this.root, host: this.host, assetBase: `${import.meta.env.BASE_URL}assets/`, onSound: playHeroSound, onUI: (patch: Partial<HeroState>) => this.setState(state => ({ ...state, ...patch })) });
   }
 
   componentWillUnmount() {
     this.presentationCleanup?.();
+    this.audioCleanup?.();
     this.engine?.dispose();
     this.engine = null;
   }

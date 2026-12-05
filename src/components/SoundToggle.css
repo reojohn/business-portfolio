@@ -1,0 +1,29 @@
+/* Keep the existing navigation grid and group its right-hand controls. */
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-nav-actions {display:flex;align-items:center;justify-content:flex-end;justify-self:end;gap:7px;min-width:0;grid-column:3;grid-row:1;}
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle {display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;min-width:0;padding:0;gap:0;border:1px solid #ffffff20;border-radius:9px;background:#ffffff06;box-shadow:none;backdrop-filter:none;transform:none;color:#b9aab1;letter-spacing:normal;}
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle > svg {display:block;flex:none;margin:0;}
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle::after {content:none;}
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle[aria-pressed=true] {color:#ff8295;border-color:#ff71853b;background:#b530461c;}
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle:hover:not(:disabled) {color:#ffb1be;border-color:#ff71855c;background:#a62b402e;}
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle:focus-visible {outline:2px solid #ff8295;outline-offset:2px;}
+@media(max-width:600px){
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-nav-actions {grid-column:2;gap:5px;}
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle {width:34px;height:34px;}
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle svg {width:17px;height:17px;}
+}
+@media(max-width:350px) and (orientation:portrait){.portfolio-body .portfolio-nav .nav-brand b {font-size:9px;letter-spacing:.045em;}.portfolio-body .portfolio-nav .ra-nav-actions {gap:4px;}}
+@media(max-height:480px) and (orientation:landscape){
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-nav-actions {grid-column:3;gap:4px;}
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle {width:34px;height:34px;}
+}
+/* Protect the middle links in narrow tablet / landscape layouts. */
+@media(min-width:601px) and (max-width:740px){
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-nav-actions {gap:4px;}
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-nav-actions a {padding-inline:7px;gap:4px;font-size:12px;}
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-sound-toggle {width:34px;height:34px;}
+ :is(.signature-hero .signature-nav .signature-links,.portfolio-body .portfolio-nav .nav-links) a {padding-inline:7px;}
+}
+@media(max-height:480px) and (orientation:landscape) and (max-width:600px){
+ :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) .ra-nav-actions a {padding-inline:5px;gap:3px;font-size:11px;}
+ :is(.signature-hero .signature-nav .signature-links,.portfolio-body .portfolio-nav .nav-links) a {padding-inline:4px;}
+}
