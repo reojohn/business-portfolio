@@ -50,7 +50,7 @@ const projectCovers: Partial<Record<string, {file:string; width:number; height:n
 function ProjectArt({id}:{id:string}) {
   const cover = projectCovers[id];
   if (cover) return <div className={`project-art art-${id} project-cover-art`} aria-hidden="true">
-    <img className="project-cover-image" src={`${import.meta.env.BASE_URL}assets/project-covers/${cover.file}`} width={cover.width} height={cover.height} alt="" loading="lazy" decoding="async" draggable={false} />
+    <img className="project-cover-image" src={`${import.meta.env.BASE_URL}assets/project-covers/${cover.file}`} width={cover.width} height={cover.height} alt="" loading={typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches ? "eager" : "lazy"} decoding="async" draggable={false} />
   </div>;
   return <div className={`project-art art-${id}`} aria-hidden="true">
     <div className="art-grid" />
@@ -76,6 +76,19 @@ function ProjectArt({id}:{id:string}) {
   </div>;
 }
 
+
+type ContactKind = 'facebook' | 'github' | 'email' | 'phone';
+const contactLinks: {id:ContactKind; label:string; value:string; href:string; action:string; external?:boolean}[] = [
+  {id:'facebook', label:'Facebook', value:'@urboi.reo', href:'https://www.facebook.com/urboi.reo/', action:'Visit profile', external:true},
+  {id:'github', label:'GitHub', value:'@reojohn', href:'https://github.com/reojohn', action:'View repositories', external:true},
+  {id:'email', label:'Email', value:'randohuyan@gmail.com', href:'mailto:randohuyan@gmail.com', action:'Send an email'},
+  {id:'phone', label:'Phone', value:'09151224300', href:'tel:+639151224300', action:'Make a call'},
+];
+function ContactIcon({name}:{name:ContactKind}) {
+  if (name==='github') return <ToolkitIcon name="github"/>;
+  if (name==='facebook') return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.875 11.854v-8.386H7.078V12h3.047V9.356c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953h-1.513c-1.491 0-1.956.925-1.956 1.874V12h3.328l-.532 3.468h-2.796v8.386A12.003 12.003 0 0 0 24 12Z"/></svg>;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{name==='email' ? <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></> : <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72l.52 3.27a2 2 0 0 1-.57 2.11L7.8 10.36a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 2.11-.57l3.11.47A2 2 0 0 1 22 16.92Z"/>}</svg>;
+}
 
 export default class PortfolioSections extends React.Component<Record<string, never>, { selected: Project | null }> {
   state = { selected: null as Project | null };
@@ -107,8 +120,8 @@ export default class PortfolioSections extends React.Component<Record<string, ne
     return <div className="portfolio-body">
       <nav className="portfolio-nav" aria-label="Portfolio navigation">
         <div className="scroll-progress" aria-hidden="true" />
-        <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span>RA</span><b>REO ANDOHUYAN</b></a>
-        <div className="nav-links"><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
+        <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span className="nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/nav-profile.webp`} width={594} height={594} alt="" decoding="async" draggable={false} /></span><b>REO ANDOHUYAN</b></a>
+        <div className="nav-links"><a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
         <a className="nav-github" aria-label="GitHub profile" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
       <main className="portfolio-main" id="portfolio">
@@ -192,7 +205,25 @@ export default class PortfolioSections extends React.Component<Record<string, ne
             </article>
           )}</div>
         </section>
-        <section className="p-section contact-section" id="contact" aria-labelledby="contact-title"><div className="p-kicker"><span>04 / CONTACT</span><span>WHAT'S NEXT?</span></div><p className="p-eyebrow">LET'S CONNECT</p><h2 id="contact-title">Good things<br/>start with <em>an idea.</em></h2><p>Interested in my work, or have something you'd like to build? Find me on GitHub.</p><a className="p-primary" href="https://github.com/reojohn" target="_blank" rel="noreferrer">Connect on GitHub <span aria-hidden="true">↗</span></a></section>
+        <section className="p-section contact-section" id="contact" aria-labelledby="contact-title">
+          <div className="p-kicker"><span>04 / CONTACT</span><span>WHAT'S NEXT?</span></div>
+          <div className="contact-layout">
+            <div className="contact-intro">
+              <p className="p-eyebrow">LET'S CONNECT</p>
+              <h2 id="contact-title">Good things<br/>start with <em>an idea.</em></h2>
+              <p className="contact-description">Interested in my work, or have something you'd like to build? Reach out through any of my contact channels.</p>
+              <div className="contact-invite"><span aria-hidden="true"/> OPEN TO CONVERSATION</div>
+            </div>
+            <div className="contact-grid" aria-label="Contact links">
+              {contactLinks.map(link => <a key={link.id} className={`contact-card contact-${link.id}`} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} aria-label={`${link.label}: ${link.value}${link.external ? ' (opens in a new tab)' : ''}`}>
+                <div className="contact-card-top"><span className="contact-icon"><ContactIcon name={link.id}/></span><span className="contact-arrow" aria-hidden="true">↗</span></div>
+                <div className="contact-card-copy"><span className="contact-label">{link.label}</span><strong>{link.value}</strong></div>
+                <span className="contact-action">{link.action}</span>
+              </a>)}
+            </div>
+          </div>
+          <div className="contact-signoff"><span>DESIGN. DEVELOP. CONNECT.</span><span>REO ANDOHUYAN / CONTACT</span></div>
+        </section>
       </main>
       <dialog className="project-dialog" aria-labelledby="project-dialog-title" ref={node=>{this.dialog=node;}} onClose={this.onClosed} onClick={event=>{if(event.target===event.currentTarget) this.close();}}>
         {selected && <div className="project-dialog-inner">

@@ -297,3 +297,43 @@ html,body{height:auto;min-height:100%;overflow:visible}html{overflow-x:clip;scro
   .portfolio-body .work-section .project-card.card-pointer-active {transform:none;transition:none;}
   .portfolio-body .work-section .project-card::after {transition:none;}
 }
+
+
+/* V5.9.7 — Signature contact channels. Scoped, static glass with lightweight hover transitions. */
+.portfolio-body .contact-section {
+  position:relative; isolation:isolate;
+  background:radial-gradient(ellipse at 82% 88%,#35131f 0%,transparent 56%),radial-gradient(ellipse at 12% 25%,#1b1119 0%,transparent 48%);
+}
+.contact-section .contact-layout {display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(32px,5vw,76px) 0;}
+.contact-section .contact-intro {min-width:0;}
+.contact-section .contact-intro .p-eyebrow {margin:0 0 18px;}
+.contact-section .contact-intro h2 {font-size:clamp(40px,4.7vw,76px);line-height:1.02;letter-spacing:-.065em;margin:0 0 24px;}
+.contact-section .contact-description {font-size:clamp(15px,1.25vw,19px);line-height:1.7;color:var(--p-muted);max-width:430px;margin:0 0 28px;}
+.contact-section .contact-invite {display:inline-flex;align-items:center;gap:10px;border:1px solid #ffffff18;border-radius:999px;background:#ffffff06;padding:10px 14px;font:10px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#c7b7c0;}
+.contact-section .contact-invite>span {width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#ff6977;box-shadow:0 0 10px #ff69776b;}
+.contact-section .contact-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0;}
+.contact-section .contact-card {--contact-accent:#ff8295;position:relative;display:flex;flex-direction:column;min-width:0;gap:19px;padding:clamp(16px,1.65vw,26px);border:1px solid #ffffff19;border-radius:18px;background:linear-gradient(145deg,#1b1922f2,#131218f5 80%);box-shadow:0 14px 32px #0003,inset 0 1px 0 #ffffff0a;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;overflow:hidden;}
+.contact-section .contact-card::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 96% 0%,#f0426024,transparent 72%);opacity:.42;pointer-events:none;transition:opacity .22s ease;}
+.contact-section .contact-facebook {--contact-accent:#68aaff;}
+.contact-section .contact-github {--contact-accent:#f2eef7;}
+.contact-section .contact-email {--contact-accent:#ff8295;}
+.contact-section .contact-phone {--contact-accent:#78dac0;}
+.contact-section .contact-card-top {position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.contact-section .contact-icon {display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #ffffff17;border-radius:13px;background:linear-gradient(145deg,#ffffff12,#ffffff04);color:var(--contact-accent);box-shadow:inset 0 1px 0 #ffffff0c;}
+.contact-section .contact-icon svg {width:24px;height:24px;display:block;}
+.contact-section .contact-github .contact-icon svg path {fill:currentColor;}
+.contact-section .contact-arrow {display:grid;place-items:center;width:31px;height:31px;border:1px solid #ffffff15;border-radius:50%;color:#e892a1;font-size:17px;background:#ffffff03;}
+.contact-section .contact-card-copy {position:relative;display:grid;gap:8px;min-width:0;}
+.contact-section .contact-label {font:10px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#d4a3af;}
+.contact-section .contact-card-copy strong {font-size:clamp(15px,1.35vw,20px);font-weight:600;letter-spacing:-.035em;color:#f4efed;overflow-wrap:anywhere;line-height:1.3;}
+.contact-section .contact-action {position:relative;display:block;margin-top:auto;padding-top:12px;border-top:1px solid #ffffff12;font-size:12px;line-height:1.3;color:#c4b6bf;}
+.contact-section .contact-card:focus-visible {outline:2px solid #ff8295;outline-offset:4px;border-color:#ff6977;}
+@media (hover:hover) and (pointer:fine) {
+  .contact-section .contact-card:hover {transform:translateY(-4px);border-color:#f0637b99;box-shadow:0 0 24px #c52b4930,0 16px 34px #0006,inset 0 1px 0 #ff93a326;}
+  .contact-section .contact-card:hover::before {opacity:1;}
+  .contact-section .contact-card:hover .contact-arrow {color:white;border-color:#ff697780;background:#86243b66;}
+}
+.contact-section .contact-signoff {display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--p-line);padding-top:18px;color:var(--p-muted);font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.1em;}
+@media(max-width:900px) {.contact-section .contact-layout {grid-template-columns:minmax(0,1fr);gap:30px;}.contact-section .contact-intro h2{font-size:clamp(42px,7vw,68px);}.contact-section .contact-card-copy strong{font-size:18px;}}
+@media(max-width:520px) {.contact-section .contact-grid{grid-template-columns:minmax(0,1fr);gap:12px;}.contact-section .contact-card{gap:13px;padding:18px;}.contact-section .contact-intro h2{font-size:clamp(36px,10vw,50px);}.contact-section .contact-signoff{font-size:8px;flex-wrap:wrap;}}
+@media(prefers-reduced-motion:reduce) {.contact-section .contact-card,.contact-section .contact-card::before{transition:none;}.contact-section .contact-card:hover{transform:none;}}

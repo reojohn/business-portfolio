@@ -9,7 +9,7 @@ export default class PortfolioMotion extends React.Component {
     const nav = body.querySelector<HTMLElement>('.portfolio-nav');
     const progress = body.querySelector<HTMLElement>('.scroll-progress');
     const sections = Array.from(body.querySelectorAll<HTMLElement>('.p-section'));
-    const links = Array.from(body.querySelectorAll<HTMLAnchorElement>('.nav-links a'));
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.signature-nav .signature-links a,.portfolio-nav .nav-links a'));
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     const targets = Array.from(body.querySelectorAll<HTMLElement>('.p-kicker,.about-grid > div,.about-foot,.section-heading,.project-card,.skill-card,.contact-section > h2,.contact-section > p,.contact-section > .p-primary'));
@@ -40,7 +40,7 @@ export default class PortfolioMotion extends React.Component {
       const h = document.documentElement.scrollHeight - innerHeight;
       const progressTransform = `scaleX(${h > 0 ? Math.max(0, Math.min(1, scrollY / h)) : 0})`;
       const threshold = (nav?.getBoundingClientRect().height || 60) + Math.min(innerHeight * .25, 160);
-      let id = '';
+      let id = 'hero';
       for (const section of sections) if (section.getBoundingClientRect().top <= threshold) id = section.id;
       if (h > 0 && scrollY >= h - 3) id = sections[sections.length - 1]?.id || '';
       if (progress && progress.style.transform !== progressTransform) progress.style.transform = progressTransform;

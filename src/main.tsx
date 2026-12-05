@@ -6,5 +6,6 @@ import './portfolio.css';
 import './motion.css';
 import './signature-hero.css';
 import './navigation.css';
+import './mobile.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

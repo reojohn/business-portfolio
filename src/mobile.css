@@ -1,0 +1,129 @@
+/* V5.9.9 — Compact responsive layout. Imported last; desktop untouched. */
+@media (max-width: 900px) {
+  .portfolio-body .p-section { padding-inline: clamp(16px,4vw,32px); padding-block: 36px; }
+  .portfolio-body .section-heading { margin: 24px 0 20px; }
+  .portfolio-body .section-heading h2 { font-size: clamp(34px,6vw,54px); line-height: 1.05; letter-spacing: -.06em; }
+  .portfolio-body .section-heading p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
+  .portfolio-body .p-kicker { padding-bottom: 10px; font-size: 9px; letter-spacing: .09em; }
+  .portfolio-body .work-section .project-grid { gap: 14px; }
+  .portfolio-body .work-section .project-card { border-radius: 13px; }
+  .portfolio-body .work-section .project-art { height: auto; aspect-ratio: 16 / 9; flex: none; }
+  /* Native landscape covers at their intended ratio: protect the embedded titles. */
+  .portfolio-body .work-section .project-cover-art.art-cube .project-cover-image,
+  .portfolio-body .work-section .project-cover-art.art-haven .project-cover-image,
+  .portfolio-body .work-section .project-cover-art.art-dengue .project-cover-image,
+  .portfolio-body .work-section .project-cover-art.art-aegis .project-cover-image,
+  .portfolio-body .work-section .project-cover-art.art-weather .project-cover-image,
+  .portfolio-body .work-section .project-cover-art.art-sales .project-cover-image { object-fit: cover; object-position: 50% 50%; transform: none; }
+  .portfolio-body .work-section .project-info { padding: 14px; }
+  .portfolio-body .work-section .project-row-top { margin-bottom: 8px; }
+  .portfolio-body .work-section .project-index-pill,
+  .portfolio-body .work-section .project-category-label { font-size: 9px; padding: 4px 7px; }
+  .portfolio-body .work-section .project-meta { font-size: 9px; gap: 4px 8px; }
+  .portfolio-body .work-section .project-title-row { margin: 9px 0 7px; align-items: center; }
+  .portfolio-body .work-section .project-title-row h3 { font-size: 23px; }
+  .portfolio-body .work-section .project-title-mark { flex-basis: 28px; height: 28px; }
+  .portfolio-body .work-section .project-info p { font-size: 14px; line-height: 1.5; margin-bottom: 12px; }
+  .portfolio-body .work-section .tag-list { margin: auto 0 12px; gap: 5px; }
+  .portfolio-body .work-section .tag-list span { padding: 4px 7px; font-size: 10px; }
+  .portfolio-body .work-section .project-details { min-height: 44px; margin-bottom: 8px; padding: 10px 12px; }
+  .portfolio-body .work-section .project-links { padding-top: 5px; gap: 5px 16px; }
+  .portfolio-body .work-section .project-links a { display:inline-flex; align-items:center; min-height: 44px; }
+  .portfolio-body .work-section .project-private { line-height: 1.5; padding: 8px 0; }
+  .portfolio-body .skills-section .skills-grid { gap: 12px; }
+  .portfolio-body .skills-section .skill-card { padding: 15px; border-radius: 14px; }
+  .portfolio-body .skills-section .skill-card-top { margin-bottom: 9px; }
+  .portfolio-body .skills-section .skill-category-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .portfolio-body .skills-section .skill-category-icon svg { width: 20px; height: 20px; }
+  .portfolio-body .skills-section .skill-card h3 { font-size: 23px; margin: 6px 0; }
+  .portfolio-body .skills-section .skill-card p { margin-bottom: 12px; min-height: 0; }
+  .portfolio-body .skills-section .skill-card .skill-tiles { padding-top: 10px; gap: 7px; }
+  .portfolio-body .skills-section .skill-tiles li { min-height: 48px; flex-direction: row; align-items: center; justify-content:flex-start; gap: 7px; padding: 8px; }
+  .portfolio-body .skills-section .skill-tech-icons { gap: 3px; height: 21px; }
+  .portfolio-body .skills-section .skill-tech-icons svg { width: 20px; height: 20px; }
+  .portfolio-body .skills-section .skill-tech-name { font-size: 12px; overflow-wrap: anywhere; }
+  .portfolio-body .contact-section .contact-layout { gap: 18px; padding: 24px 0; }
+  .portfolio-body .contact-section .contact-intro h2 { font-size: clamp(34px,7vw,54px); margin-bottom: 12px; }
+  .portfolio-body .contact-section .contact-intro .p-eyebrow { margin-bottom: 10px; }
+  .portfolio-body .contact-section .contact-description { margin-bottom: 14px; font-size: 15px; }
+  .portfolio-body .contact-section .contact-grid { gap: 10px; }
+  .portfolio-body .contact-section .contact-card { padding: 13px; gap: 10px; border-radius: 13px; }
+  .portfolio-body .contact-section .contact-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 10px; }
+  .portfolio-body .contact-section .contact-icon svg { width: 20px; height: 20px; }
+  .portfolio-body .contact-section .contact-arrow { width: 25px; height: 25px; font-size: 14px; }
+  .portfolio-body .contact-section .contact-card-copy { gap: 5px; }
+  .portfolio-body .contact-section .contact-card-copy strong { font-size: 14px; }
+  .portfolio-body .contact-section .contact-action { padding-top: 8px; }
+  .portfolio-body .contact-section .contact-signoff { padding-top: 12px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  /* One fixed glass bar: the existing portfolio nav serves both hero and sections. */
+  #hero.signature-hero .signature-nav { display: none; }
+  .portfolio-body .portfolio-nav {
+    position: fixed; z-index: 20; top: max(6px, env(safe-area-inset-top));
+    left: 10px; right: 10px; margin: 0; min-height: 0;
+    grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; padding: 5px 7px 4px;
+    border-radius: 12px; background: linear-gradient(115deg,#29232ef7,#15151cf7 55%,#1d1720f7);
+    backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+  .portfolio-body .portfolio-nav .nav-brand { gap: 7px; min-height: 32px; }
+  .portfolio-body .portfolio-nav .nav-brand b { display: inline; font-size: 10px; }
+  .portfolio-body .portfolio-nav .nav-brand>.nav-avatar { width: 29px; height: 29px; }
+  .portfolio-body .portfolio-nav .nav-github { min-height: 32px; padding: 5px 8px; font-size: 11px; }
+  .portfolio-body .portfolio-nav .nav-links { gap: 1px; padding: 0; font-size: 12px; }
+  .portfolio-body .portfolio-nav .nav-links a { min-height: 40px; padding: 6px 1px; }
+  .portfolio-body .p-section { scroll-margin-top: calc(96px + env(safe-area-inset-top)); }
+  /* Stable mobile viewport while browser chrome expands/collapses. */
+  #hero.signature-hero { height: 100svh; min-height: 560px; }
+  #hero.signature-hero #word { top: 12%; height: 53%; }
+  #hero.signature-hero .intro { left: 16px; bottom: 122px; max-width: calc(100% - 32px); }
+  #hero.signature-hero .intro h1 { font-size: clamp(30px,9vw,42px); margin: 5px 0; }
+  #hero.signature-hero .intro h1 .signature-revealed-name { font-size: .77em; }
+  #hero.signature-hero .intro p { display:block; font-size: 12px; line-height:1.4; max-width: 230px; }
+  #hero.signature-hero #bar { bottom: max(44px,calc(env(safe-area-inset-bottom) + 36px)); gap: 5px; }
+  #hero.signature-hero #toggle { min-height:44px; }
+  #hero.signature-hero .bottom { bottom: max(10px,env(safe-area-inset-bottom)); }
+  #hero.signature-hero .performance-panel { top: calc(94px + env(safe-area-inset-top)); }
+  .portfolio-body .about-section.p-section { padding-block: 30px; }
+  .about-section .about-profile-grid { gap: 19px; padding-block: 18px; }
+  .about-section .about-profile-grid .about-portrait-col { justify-content: center; }
+  .about-section .about-portrait-card { width: min(100%,310px); border-radius: 16px; }
+  .about-section .about-portrait-media { padding: 9px 9px 0; }
+  .about-section .about-portrait-frame { aspect-ratio: 1 / 1; border-radius: 12px; }
+  .about-section .about-portrait-frame img { object-position: 50% 35%; }
+  .about-section .about-portrait-meta { padding: 10px 12px 12px; }
+  .about-section .about-portrait-meta h3 { font-size: 23px; }
+  .about-section .about-portrait-chip { font-size: 8px; padding: 6px 8px; }
+  .about-section .about-portrait-chip-top { left: 15px; top: 15px; }
+  .about-section .about-portrait-chip-bottom { left: 15px; bottom: 10px; }
+  .about-section .about-profile-grid h2.about-headline { font-size: clamp(30px,8.4vw,43px); margin-bottom: 12px; }
+  .about-section .about-copy .p-lead { font-size: 19px; }
+  .about-section .about-copy p:not(.p-eyebrow):not(.p-lead) { font-size: 14px; line-height: 1.55; }
+  .about-section .about-tags { margin: 12px 0; gap: 5px; }
+  .about-section .about-tags span { padding: 6px 8px; font-size: 11px; }
+  .about-section .about-cta { min-height: 44px; width: max-content; max-width: 100%; }
+  .about-section .about-cards { gap: 7px; padding-top: 12px; }
+  .about-section .about-mini-card { padding: 10px; gap: 9px; border-radius: 12px; }
+  .about-section .about-mini-card strong { font-size: 12px; margin-bottom: 2px; }
+  .about-section .about-mini-card p { font-size: 12px; line-height: 1.4; }
+  .portfolio-body .contact-section .contact-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .portfolio-body .project-dialog { width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+  .portfolio-body .project-dialog .project-art { height: auto; aspect-ratio: 16 / 9; }
+  .portfolio-body .project-dialog .project-cover-image { object-fit: contain; transform: none; }
+  .portfolio-body .dialog-copy { padding: 18px; }
+  .portfolio-body .dialog-copy h2 { font-size: 32px; }
+  .portfolio-body .dialog-copy>p:not(.p-eyebrow) { font-size: 14px; }
+  .portfolio-body .portfolio-footer { padding: 18px 16px max(18px,env(safe-area-inset-bottom)); }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+  .portfolio-body .contact-section .contact-grid { grid-template-columns: minmax(0,1fr); }
+  .portfolio-body .portfolio-nav .nav-links { font-size: 11px; }
+  .portfolio-body .skills-section .skill-tiles li { padding-inline: 6px; gap: 5px; }
+}
+@media (hover: none) and (max-width: 900px) {
+  .portfolio-body .work-section .project-card:hover { transform:none; }
+  .portfolio-body .motion-enter { animation-duration: .32s; animation-delay: 0s; }
+}
+@media (min-width:351px) and (max-width:600px) and (orientation:portrait) {
+  .portfolio-body .contact-section .contact-email .contact-card-copy strong { font-size: clamp(11px,3vw,13px); letter-spacing: -.035em; }
+}

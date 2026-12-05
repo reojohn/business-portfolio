@@ -35,7 +35,7 @@
   .portfolio-body .portfolio-nav{top:8px}
   .signature-hero .signature-nav .signature-name,.portfolio-nav .nav-brand b{display:inline;font-size:10px}
   :is(.signature-hero .signature-nav .monogram,.portfolio-nav .nav-brand>span){width:30px;height:30px;font-size:12px}
-  :is(.signature-hero .signature-links,.portfolio-nav .nav-links){grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:1px;font-size:13px}
+  :is(.signature-hero .signature-links,.portfolio-nav .nav-links){grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:1px;font-size:13px}
   :is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding:7px 2px;min-height:38px}
   :is(.signature-hero .signature-github,.portfolio-nav .nav-github){grid-column:2;grid-row:1;min-height:34px;font-size:12px;padding:6px 9px}
   .portfolio-body .p-section{scroll-margin-top:112px}
@@ -51,3 +51,11 @@
   .signature-hero .performance-panel{top:65px}
 }
 @media(prefers-reduced-motion:reduce){:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a,:is(.signature-hero .signature-github,.portfolio-nav .nav-github){transition:none}}
+
+/* V5.9.8 — Profile image and five-link navigation. */
+:is(.signature-hero .signature-nav .nav-avatar,.portfolio-nav .nav-brand>.nav-avatar){overflow:hidden;padding:0;position:relative;background:#18141b;border-color:#ff78866e;box-shadow:0 0 12px #b82a4224;}
+:is(.signature-hero .signature-nav .nav-avatar,.portfolio-nav .nav-brand>.nav-avatar) img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 36%;transform:scale(1.52);transform-origin:50% 32%;}
+:is(.signature-hero .signature-nav .brand,.portfolio-nav .nav-brand):hover .nav-avatar{border-color:#ff8295;box-shadow:0 0 14px #d6415545;}
+@media(min-width:601px) and (max-width:1100px){:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding-inline:10px;}}
+@media(max-width:370px){:is(.signature-hero .signature-links,.portfolio-nav .nav-links){font-size:12px;gap:1px;} :is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding-inline:1px;}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:650px){:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding-inline:6px;}}

@@ -3,9 +3,9 @@ import React from 'react';
 export function PortraitChrome({ revealed }: { revealed: boolean }) {
   return <>
     <header className="top signature-nav">
-      <a className="brand" href="#hero" aria-label="Reo Andohuyan, home"><span className="monogram">RA</span><span className="signature-name">Reo Andohuyan</span></a>
+      <a className="brand" href="#hero" aria-label="Reo Andohuyan, home"><span className="monogram nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/nav-profile.webp`} width={594} height={594} alt="" decoding="async" draggable={false} /></span><span className="signature-name">Reo Andohuyan</span></a>
       <nav className="signature-links" aria-label="Hero navigation">
-        <a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+        <a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
       </nav>
       <a className="signature-github" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
     </header>
