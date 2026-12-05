@@ -3,14 +3,20 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "^18.18.0 || ^20.9.0 || >=22.0.0" },
+  "engines": {
+    "node": "^18.18.0 || ^20.9.0 || >=22.0.0"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": { "react": "18.3.1", "react-dom": "18.3.1" },
+  "dependencies": {
+    "@yogesharc/thinking-orbs": "^0.1.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
   "devDependencies": {
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",

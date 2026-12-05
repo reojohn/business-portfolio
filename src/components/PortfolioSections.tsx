@@ -121,7 +121,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
     return <div className="portfolio-body">
       <nav className="portfolio-nav" aria-label="Portfolio navigation">
         <div className="scroll-progress" aria-hidden="true" />
-        <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span className="nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/nav-profile.webp`} width={594} height={594} alt="" decoding="async" draggable={false} /></span><b>REO ANDOHUYAN</b></a>
+        <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span className="nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/ra-logo.png`} width={256} height={256} alt="" decoding="async" draggable={false} /></span><b>REO ANDOHUYAN</b></a>
         <div className="nav-links"><a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
         <a className="nav-github" aria-label="GitHub profile" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a>
       </nav>

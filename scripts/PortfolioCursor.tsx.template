@@ -1,0 +1,40 @@
+import { useEffect, useState, type ReactNode } from 'react';
+__CURSOR_IMPORT__
+
+const pointerQuery = '(hover: hover) and (pointer: fine)';
+const motionQuery = '(prefers-reduced-motion: reduce)';
+function shouldDisable() {
+  const params = new URLSearchParams(window.location.search);
+  return !window.matchMedia(pointerQuery).matches || window.matchMedia(motionQuery).matches || params.get('record') === '1' || params.get('cursor') === 'native';
+}
+
+export default function PortfolioCursor({ children }: { children: ReactNode }) {
+  const [disabled, setDisabled] = useState(shouldDisable);
+  useEffect(() => {
+    const queries = [window.matchMedia(pointerQuery), window.matchMedia(motionQuery)];
+    const update = () => setDisabled(shouldDisable());
+    queries.forEach(q => q.addEventListener('change', update));
+    return () => queries.forEach(q => q.removeEventListener('change', update));
+  }, []);
+  return <GyroscopeCursor
+    color="#dc143c"
+    outlineColor="#ffd2da"
+    outlineWidth={1.5}
+    size={23}
+    shadow={0.35}
+    turn={1}
+    turnSpeed={1}
+    overshoot={0.22}
+    stretch={0.18}
+    settle={0.3}
+    restAngle={-45}
+    press={true}
+    ripple={false}
+    hover={true}
+    label=""
+    autoplay={false}
+    interactive={!disabled}
+    disabled={disabled}
+    style={{ position:'relative', display:'block', width:'100%', height:'auto', minHeight:'100dvh', overflow:'visible' }}
+  >{children}</GyroscopeCursor>;
+}

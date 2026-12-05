@@ -1,0 +1,32 @@
+/* V5.9.14 — Decorative Thinking Orbs companion. No global layout changes. */
+#hero.signature-hero .hero-thinking-orb {
+  position: absolute;
+  top: calc(50% - 18px);
+  right: 4vw;
+  transform: translateY(-100%);
+  width: var(--orb-size, 110px);
+  height: var(--orb-size, 110px);
+  display: grid;
+  place-items: center;
+  color: #ff637d;
+  background: radial-gradient(circle, #a01b3a26 0%, transparent 70%);
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+}
+#hero.signature-hero .hero-thinking-orb-dots { color: #ff7185; }
+#hero.signature-hero.mode-reveal .hero-thinking-orb-dots { color: #ff9ca8; }
+@media (max-width: 900px) {
+  #hero.signature-hero .hero-thinking-orb {
+    top: 43%; right: 4vw; transform: translateY(-50%);
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #hero.signature-hero .hero-thinking-orb {
+    top: 39%; right: 16px; transform: translateY(-50%);
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #hero.signature-hero .hero-thinking-orb { top: 44%; right: 4vw; transform: translateY(-50%); }
+}
+#hero.signature-hero[data-performance-mode="recording"] .hero-thinking-orb { background: none; }
