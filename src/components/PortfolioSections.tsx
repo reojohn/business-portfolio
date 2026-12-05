@@ -1,6 +1,7 @@
 import React from 'react';
 import ArrowIcon from './ArrowIcon';
 import SoundToggle from './SoundToggle';
+import AboutHobbies from './AboutHobbies';
 
 type Project = { id:string; number:string; name:string; category:string; description:string; tags:string[]; live:string; repo:string; status?:string };
 
@@ -166,6 +167,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
             <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">◧</span><div><strong>Build with purpose</strong><p>Turning ideas into practical systems people can actually use.</p></div></div>
             <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true"><ArrowIcon /></span><div><strong>Keep learning</strong><p>Growing through experimentation, iteration and curiosity.</p></div></div>
           </div>
+          <AboutHobbies />
         </section>
         <section className="p-section work-section" id="work" aria-labelledby="work-title">
           <div className="p-kicker"><span>02 / WORK</span><span>SELECTED PROJECTS</span></div>
