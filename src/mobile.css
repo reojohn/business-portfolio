@@ -187,3 +187,53 @@
 @media (max-width: 600px) and (orientation: portrait) {
   #hero.signature-hero #word { left: 0; right: 0; width: 100%; }
 }
+
+/* V5.9.19 — Keep mobile hero copy, reveal controls and scroll link in one
+   layout. Their spacing no longer depends on independent bottom offsets.
+   The particle canvas and decorative layers remain absolutely positioned. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #hero.signature-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(260px, 1fr) auto auto auto;
+    row-gap: 12px;
+    height: auto;
+    min-height: 560px;
+    min-height: max(560px, 100svh);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  #hero.signature-hero .intro {
+    grid-row: 2;
+    grid-column: 1;
+    position: relative;
+    inset: auto;
+    margin: 0 16px;
+    max-width: none;
+    min-width: 0;
+  }
+  #hero.signature-hero .intro h1 .signature-revealed-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #hero.signature-hero #bar {
+    grid-row: 3;
+    grid-column: 1;
+    position: relative;
+    inset: auto;
+    margin: 0 16px;
+    min-width: 0;
+  }
+  #hero.signature-hero #toggle {
+    max-width: 100%;
+    translate: none;
+  }
+  #hero.signature-hero .bottom {
+    grid-row: 4;
+    grid-column: 1;
+    position: relative;
+    inset: auto;
+    margin: 0 16px max(10px, env(safe-area-inset-bottom));
+    min-width: 0;
+  }
+}
