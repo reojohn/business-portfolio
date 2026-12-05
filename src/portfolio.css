@@ -269,7 +269,7 @@ html,body{height:auto;min-height:100%;overflow:visible}html{overflow-x:clip;scro
 }
 
 
-/* V5.9.6 — Consistent Work card tilt and crimson light. Keep approved image crops fixed. */
+/* V5.9.29 — Full Work card tilt and crimson light. Keep approved image crops fixed. */
 .portfolio-body .work-section .project-card {
   isolation:isolate;
   transition:transform .28s cubic-bezier(.2,.8,.2,1), border-color .22s ease, box-shadow .25s ease;
@@ -277,16 +277,18 @@ html,body{height:auto;min-height:100%;overflow:visible}html{overflow-x:clip;scro
 .portfolio-body .work-section .project-card::after {
   content:""; position:absolute; inset:0; z-index:2; border-radius:inherit;
   pointer-events:none; opacity:0;
-  background:radial-gradient(ellipse at var(--card-x,50%) var(--card-y,50%),#ff60752e 0%,#d52f4912 34%,transparent 70%);
+  background:radial-gradient(ellipse at center,#ff60752e 0%,#d52f4912 34%,transparent 70%);
+  transform:translate3d(calc((var(--card-x,50%) - 50%) * .65),calc((var(--card-y,50%) - 50%) * .65),0);
   transition:opacity .22s ease;
 }
-@media (hover:hover) and (pointer:fine) {
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .portfolio-body .work-section .project-card:hover,
   .portfolio-body .work-section .project-card.card-pointer-active {
     z-index:2; border-color:#f0637ba6;
     box-shadow:0 0 0 1px #ec4b6426,0 0 26px #c52b4938,0 18px 42px #0008,inset 0 1px 0 #ff93a326;
     transform:perspective(1000px) translateY(-4px) rotateX(var(--card-rx,0deg)) rotateY(var(--card-ry,0deg));
   }
+  .portfolio-body .work-section .project-card.card-pointer-active {animation:none;transition:transform .12s ease-out,border-color .22s ease,box-shadow .25s ease;}
   .portfolio-body .work-section .project-card:hover::after,
   .portfolio-body .work-section .project-card.card-pointer-active::after {opacity:1;}
 }
@@ -295,7 +297,7 @@ html,body{height:auto;min-height:100%;overflow:visible}html{overflow-x:clip;scro
   .portfolio-body .work-section .project-card,
   .portfolio-body .work-section .project-card:hover,
   .portfolio-body .work-section .project-card.card-pointer-active {transform:none;transition:none;}
-  .portfolio-body .work-section .project-card::after {transition:none;}
+  .portfolio-body .work-section .project-card::after {transition:none;opacity:0;}
 }
 
 

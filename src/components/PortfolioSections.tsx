@@ -2,6 +2,7 @@ import React from 'react';
 import ArrowIcon from './ArrowIcon';
 import SoundToggle from './SoundToggle';
 import AboutHobbies from './AboutHobbies';
+import './AboutRefined.css';
 
 type Project = { id:string; number:string; name:string; category:string; description:string; tags:string[]; live:string; repo:string; status?:string };
 
@@ -128,7 +129,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
         <div className="ra-nav-actions"><SoundToggle /><a className="nav-github" aria-label="GitHub profile" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a></div>
       </nav>
       <main className="portfolio-main" id="portfolio">
-        <section className="p-section about-section" id="about" aria-labelledby="about-title">
+        <section className="p-section about-section about-refined" id="about" aria-labelledby="about-title">
           <div className="p-kicker"><span>01 / ABOUT</span><span>THE PERSON BEHIND THE PIXELS</span></div>
           <div className="about-grid about-profile-grid">
             <div className="about-portrait-col">
@@ -162,6 +163,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
               <a className="p-text-link about-cta" href="#work">Explore my work <span aria-hidden="true"><ArrowIcon direction="down-right" /></span></a>
             </div>
           </div>
+          <div className="about-values-heading"><span>MY APPROACH</span><span>DESIGN / BUILD / LEARN</span></div>
           <div className="about-foot about-cards">
             <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">✦</span><div><strong>Design with intent</strong><p>Thoughtful interfaces with purpose behind every detail.</p></div></div>
             <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">◧</span><div><strong>Build with purpose</strong><p>Turning ideas into practical systems people can actually use.</p></div></div>

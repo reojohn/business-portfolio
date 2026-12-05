@@ -51,6 +51,7 @@ export default class PortfolioMotion extends React.Component {
       }
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(sync); clearPointer(); };
+    const onVisibility = () => { if (document.hidden) clearPointer(); };
     const animate = () => {
       observer?.disconnect(); observer = null;
       clearPointer();
@@ -84,20 +85,23 @@ export default class PortfolioMotion extends React.Component {
       active.style.setProperty('--mx',`${(u-0.5)*8}px`); active.style.setProperty('--my',`${(v-0.5)*5}px`);
     };
     const onPointer = (e: PointerEvent) => {
-      if (motion.matches || !fine.matches || e.pointerType !== 'mouse') return;
+      if (motion.matches || !fine.matches || e.pointerType !== 'mouse') { clearPointer(); return; }
       const element = e.target instanceof Element ? e.target : null;
-      const card = element?.closest<HTMLElement>('.work-section .project-card') ?? null;
+      const card = element?.closest<HTMLElement>('.work-section .project-card,.about-section .about-portrait-card') ?? null;
       if (card !== activeCard) {
         clearCard(); activeCard = card;
         if (activeCard) {
+          // Stop a one-shot entrance animation from competing with the interactive transform.
+          observer?.unobserve(activeCard);
+          activeCard.classList.remove('motion-enter');
           cardRect = activeCard.getBoundingClientRect();
           activeCard.classList.add('card-pointer-active');
         }
       }
-      // Preserve button magnetism, skill effects and dialog art effects independently.
-      // Work thumbnails move as part of their parent card, never inside the crop.
+      // Keep standalone magnetism, skill effects and dialog art independent.
+      // Inside a tilting card, move only the card; avoid nested transforms and layout reads.
       let target = element?.closest<HTMLElement>('.project-art,.skill-card,.p-primary,.p-text-link,.project-details') ?? null;
-      if (card && target?.classList.contains('project-art')) target = null;
+      if (card && target && card.contains(target)) target = null;
       if (target !== active) { clearControl(); active = target; active?.classList.add('pointer-active'); }
       if (!active && !activeCard) return;
       x=e.clientX; y=e.clientY;
@@ -106,6 +110,7 @@ export default class PortfolioMotion extends React.Component {
     animate(); sync();
     body.addEventListener('pointermove',onPointer,{passive:true}); body.addEventListener('pointerleave',clearPointer);
     window.addEventListener('blur',clearPointer);
+    document.addEventListener('visibilitychange',onVisibility);
     window.addEventListener('scroll',onScroll,{passive:true}); window.addEventListener('resize',onScroll,{passive:true});
     motion.addEventListener('change',animate); fine.addEventListener('change',clearPointer);
     this.cleanup = () => {
@@ -113,6 +118,7 @@ export default class PortfolioMotion extends React.Component {
       for(const el of targets) el.classList.remove('motion-enter');
       body.removeEventListener('pointermove',onPointer); body.removeEventListener('pointerleave',clearPointer);
       window.removeEventListener('blur',clearPointer);
+      document.removeEventListener('visibilitychange',onVisibility);
       window.removeEventListener('scroll',onScroll); window.removeEventListener('resize',onScroll);
       motion.removeEventListener('change',animate); fine.removeEventListener('change',clearPointer);
     };

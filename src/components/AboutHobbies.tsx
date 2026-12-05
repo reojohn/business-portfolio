@@ -25,15 +25,28 @@ function HobbyIcon({ kind }: { kind: 'cube' | 'chess' | 'sudoku' | 'puzzles' }) 
   );
 }
 
+const hobbies = [
+  { kind: 'cube', name: 'Rubik’s Cube', detail: 'Speed & precision' },
+  { kind: 'chess', name: 'Chess', detail: 'Strategy & foresight' },
+  { kind: 'sudoku', name: 'Sudoku', detail: 'Logic & patterns' },
+  { kind: 'puzzles', name: 'Puzzles', detail: 'Creative problem-solving' },
+] as const;
+
 export default function AboutHobbies() {
   return (
     <div className="about-hobbies" role="group" aria-labelledby="about-hobbies-title">
-      <h3 id="about-hobbies-title" className="about-hobbies-title">Hobbies</h3>
+      <div className="about-hobbies-heading">
+        <div><p className="about-hobbies-kicker">BEYOND THE SCREEN</p><h3 id="about-hobbies-title" className="about-hobbies-title">Hobbies<span>.</span></h3></div>
+        <span className="about-hobbies-count" aria-hidden="true">04 / INTERESTS</span>
+      </div>
       <ul className="about-hobbies-list">
-        <li><span className="about-hobby-icon"><HobbyIcon kind="cube" /></span><span>Rubik’s Cube</span></li>
-        <li><span className="about-hobby-icon"><HobbyIcon kind="chess" /></span><span>Chess</span></li>
-        <li><span className="about-hobby-icon"><HobbyIcon kind="sudoku" /></span><span>Sudoku</span></li>
-        <li><span className="about-hobby-icon"><HobbyIcon kind="puzzles" /></span><span>Puzzles</span></li>
+        {hobbies.map((hobby, i) => (
+          <li key={hobby.kind} className={`hobby-${hobby.kind}`}>
+            <span className="about-hobby-number" aria-hidden="true">0{i + 1}</span>
+            <span className="about-hobby-icon"><HobbyIcon kind={hobby.kind} /></span>
+            <span className="about-hobby-copy"><strong>{hobby.name}</strong><small>{hobby.detail}</small></span>
+          </li>
+        ))}
       </ul>
     </div>
   );
