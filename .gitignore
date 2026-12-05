@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.vite/
+*.local
+__pycache__/
+
+# Dependencies
+node_modules/
+
+# Production builds
+dist/
+dist-ssr/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+.vite/
+.cache/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Backups
+*.zip

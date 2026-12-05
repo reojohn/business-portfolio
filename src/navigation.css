@@ -1,0 +1,53 @@
+/* V5.9.1 — shared navigation presentation. No renderer or global overflow changes. */
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav){
+  --nav-inset:4vw; --nav-top:12px; --nav-height:64px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+  gap:14px;padding:8px 14px;min-height:var(--nav-height);border:1px solid #ffffff25;
+  border-radius:15px;background:linear-gradient(115deg,#29232ec9,#15151ce8 55%,#1d1720d9);
+  box-shadow:0 9px 26px #0005,inset 0 1px 0 #ffffff10;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;
+}
+.signature-hero .signature-nav{top:12px;left:4vw;right:4vw}
+.portfolio-body .portfolio-nav{position:sticky;top:12px;margin-inline:4vw;z-index:10}
+:is(.signature-hero .signature-nav .brand,.portfolio-nav .nav-brand){display:flex;align-items:center;gap:11px;width:max-content;max-width:100%;font-size:12px;letter-spacing:.09em;font-weight:700;color:#f5efed;text-decoration:none;white-space:nowrap}
+:is(.signature-hero .signature-nav .monogram,.portfolio-nav .nav-brand>span){display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:linear-gradient(145deg,#492630,#19151d);border:1px solid #ff78864f;color:#fff;font-size:14px;font-weight:800;letter-spacing:-.07em;box-shadow:inset 0 1px 0 #ffffff16}
+:is(.signature-hero .signature-links,.portfolio-nav .nav-links){display:flex;align-items:center;justify-content:center;gap:4px;padding:2px;border:1px solid #ffffff0d;border-radius:11px;background:#09090d38;font-size:14px;font-weight:600;color:#d3cbd2}
+:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{position:relative;display:grid;place-items:center;min-height:40px;padding:8px clamp(12px,1.5vw,24px);border:1px solid transparent;border-radius:8px;line-height:1.2;white-space:nowrap;text-decoration:none;color:inherit;transition:background .18s,border-color .18s,color .18s}
+:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a::after{content:none}
+:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a:hover,:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a[aria-current="location"]{background:linear-gradient(135deg,#b5304638,#ff71850b);border-color:#ff71853b;color:#fff}
+:is(.signature-hero .signature-github,.portfolio-nav .nav-github){display:flex;align-items:center;justify-content:center;justify-self:end;gap:8px;min-height:40px;padding:8px 14px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff06;font-size:13px;font-weight:600;color:#f1e7ec;text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s}
+:is(.signature-hero .signature-github,.portfolio-nav .nav-github):hover{background:#a62b402e;border-color:#ff71855c;color:#fff}
+:is(.signature-hero .signature-github,.portfolio-nav .nav-github) span{color:#ff8295;margin:0}
+:is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav) a:focus-visible{outline:2px solid #ff8295;outline-offset:2px}
+.portfolio-nav .scroll-progress{bottom:0;left:14px;width:calc(100% - 28px);height:2px;border-radius:2px;transform-origin:left}
+.portfolio-body .p-section{scroll-margin-top:84px}
+/* Recording mode retains the same styling, with cheaper backdrop compositing. */
+.signature-hero[data-performance-mode="recording"] .signature-nav,body:has(#hero[data-performance-mode="recording"]) .portfolio-body .portfolio-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(115deg,#29232ef5,#15151cf5 55%,#1d1720f5)}
+.signature-hero .performance-panel{top:86px}
+@media(max-width:900px){
+  .signature-hero .signature-nav .signature-name,.portfolio-nav .nav-brand b{display:none}
+  :is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding-inline:12px}
+}
+@media(max-width:600px){
+  :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav){grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:7px 9px;border-radius:13px;min-height:0}
+  .signature-hero .signature-nav{top:8px;left:4vw;right:4vw}
+  .portfolio-body .portfolio-nav{top:8px}
+  .signature-hero .signature-nav .signature-name,.portfolio-nav .nav-brand b{display:inline;font-size:10px}
+  :is(.signature-hero .signature-nav .monogram,.portfolio-nav .nav-brand>span){width:30px;height:30px;font-size:12px}
+  :is(.signature-hero .signature-links,.portfolio-nav .nav-links){grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:1px;font-size:13px}
+  :is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding:7px 2px;min-height:38px}
+  :is(.signature-hero .signature-github,.portfolio-nav .nav-github){grid-column:2;grid-row:1;min-height:34px;font-size:12px;padding:6px 9px}
+  .portfolio-body .p-section{scroll-margin-top:112px}
+  .signature-hero .performance-panel{top:112px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  :is(.signature-hero .signature-nav,.portfolio-body .portfolio-nav){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-height:0;padding:4px 8px;gap:8px;top:6px}
+  .signature-hero .signature-nav .signature-name,.portfolio-nav .nav-brand b{display:none}
+  :is(.signature-hero .signature-links,.portfolio-nav .nav-links){grid-row:1;grid-column:2;display:flex;font-size:13px}
+  :is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{min-height:34px;padding:5px 10px}
+  :is(.signature-hero .signature-github,.portfolio-nav .nav-github){grid-row:1;grid-column:3;min-height:34px}
+  .portfolio-body .p-section{scroll-margin-top:70px}
+  .signature-hero .performance-panel{top:65px}
+}
+@media(prefers-reduced-motion:reduce){:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a,:is(.signature-hero .signature-github,.portfolio-nav .nav-github){transition:none}}
