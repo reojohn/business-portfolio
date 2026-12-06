@@ -55,8 +55,12 @@ float hash(float n){return fract(sin(n*127.1+311.7)*43758.5453);}
 vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
 vec3 rx(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
 void main(){
-float depth=aPos.z;float head=smoothstep(-.16,.11,aPos.y);float angle=uYaw*(.30+.70*head);float tilt=uPitch*(.25+.75*head);
-vec3 pivot=vec3(0,-.07,0);vec3 p=rx(ry(aPos-pivot,angle),tilt)+pivot;vec3 n=normalize(rx(ry(aNorm,angle),tilt));
+// Full head rotation above the chin; a smooth neck blend to an anchored torso.
+float head=smoothstep(-.19,-.075,aPos.y);
+float body=mix(.05,.20,smoothstep(-.45,-.20,aPos.y));
+float weight=mix(body,1.,head);
+float angle=uYaw*weight;float tilt=uPitch*weight;
+vec3 pivot=vec3(0,-.115,-.04);vec3 p=rx(ry(aPos-pivot,angle),tilt)+pivot;vec3 n=normalize(rx(ry(aNorm,angle),tilt));
 float row=.5-aPos.y;float cut=smoothstep(row-.06,row+.045,uReveal*1.12-.05);
 p=mix(p,vec3(aPos.xy,.025),cut);float ringAngle=aSeed*6.2831853;float ringR=.058+hash(aSeed+.13)*.022;vec3 ring=vec3(cos(ringAngle)*ringR,sin(ringAngle)*ringR,0.);float a=smoothstep(aSeed*.34,aSeed*.34+.66,uAssemble);p=mix(ring,p,a);p.z=mix(0.,p.z,a);
 float facing=smoothstep(-.04,.40,n.z);float rim=pow(1.-abs(n.z),2.);float key=max(0.,dot(n,normalize(vec3(-.45,.65,1.))));float light=exp(-length(p.xy-uMouse)*4.)*(.45+.55*max(0.,n.z));
@@ -76,9 +80,11 @@ function setupCPU(){ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw Error
 // The existing fallback sampling, resolution, color and particle kernel are retained.
 cpuStatic=new Float64Array(count*9);
 for(let i=0,j=0;i<data.length;i+=8,j+=9){
- const x=data[i],y=data[i+1],seed=data[i+6],head=smooth(-.16,.11,y),row=.5-y;
+ const x=data[i],y=data[i+1],seed=data[i+6],head=smooth(-.19,-.075,y),row=.5-y;
  const ra=seed*6.2831853,rr=.058+(seed*71%1)*.022;
- cpuStatic[j]=.30+.70*head;cpuStatic[j+1]=.25+.75*head;
+ // Same neck/body weights as WebGL, cached once for the software fallback.
+ const body=lerp(.05,.20,smooth(-.45,-.20,y)),weight=lerp(body,1,head);
+ cpuStatic[j]=weight;cpuStatic[j+1]=weight;
  cpuStatic[j+2]=Math.cos(ra)*rr;cpuStatic[j+3]=Math.sin(ra)*rr;
  cpuStatic[j+4]=.67+.33*(seed*19%1);cpuStatic[j+5]=1-.78*smooth(.91,1,row);
  cpuStatic[j+6]=1.18+.73*(seed*37%1);
@@ -90,7 +96,7 @@ function renderCPU(w,h,aspect,scale,dpr,a,sweep){
  // Cap software pixel work to a practical resolution, with display-size compositing.
  let ratio=Math.min(1,760/h,1280/w), W=Math.round(w*ratio),H=Math.round(h*ratio);if(W!==pW||H!==pH){pW=W;pH=H;layer.width=W;layer.height=H;photoLayer.width=W;photoLayer.height=H;pix=layerCtx.createImageData(W,H)}
  if(progress>=.999){ctx.clearRect(0,0,w,h);let F=h*scale,off=aspect<.9?-.05:-1+scale,Y=h*(1-off)*.5-F*.5;ctx.drawImage(image,(w-F*1.776)/2,Y,F*1.776,F);return;}const P=pix.data;P.fill(0);const factor=H*scale, cx=W*.5, off=aspect<.9?-.05:-1+scale,cy=H*(1-off)*.5;let mouseX=mx*aspect/(2*scale),mouseY=(my-off)/(2*scale),rad=Math.max(.52,Math.min(1.5,factor/720));
- if(progress<.999){for(let i=0,jc=0;i<data.length;i+=8,jc+=9){if(i%24===16)continue;let x=data[i],y=data[i+1],z=data[i+2],nx=data[i+3],ny=data[i+4],nz=data[i+5],seed=data[i+6],bright=data[i+7],angle=yaw*cpuStatic[jc],tilt=pitch*cpuStatic[jc+1],co=Math.cos(angle),si=Math.sin(angle),cp=Math.cos(tilt),sp=Math.sin(tilt);let tx=co*x+si*z,tz=-si*x+co*z,ty=cp*(y+.07)-sp*tz-.07;let nnx=co*nx+si*nz,nnz=cp*(-si*nx+co*nz)+sp*ny,nny=cp*ny-sp*(-si*nx+co*nz);let row=.5-y,cut=smooth(row-.06,row+.045,progress*1.12-.05);tx=lerp(tx,x,cut);ty=lerp(ty,y,cut);let aa=smooth(seed*.34,seed*.34+.66,a);tx=lerp(cpuStatic[jc+2],tx,aa);ty=lerp(cpuStatic[jc+3],ty,aa);let facing=smooth(-.04,.40,nnz),rim=(1-Math.min(1,Math.abs(nnz)))**2.5,key=Math.max(0,(-.45*nnx+.65*nny+nnz)/1.274),light=Math.exp(-Math.hypot(tx-mouseX,ty-mouseY)*4)*(.45+.55*Math.max(0,nnz)),wave=sweep>1.1?0:Math.exp(-Math.pow((row-sweep)*15,2));let lum=cpuStatic[jc+8]*(.48+.74*key+.50*rim)+.36*light+.75*wave,alpha=lerp((.012+.988*facing)*cpuStatic[jc+4],.75,1-aa)*(1-smooth(.12,1,cut))*cpuStatic[jc+5];if(alpha<.005)continue;
+ if(progress<.999){for(let i=0,jc=0;i<data.length;i+=8,jc+=9){if(i%24===16)continue;let x=data[i],y=data[i+1],z=data[i+2],nx=data[i+3],ny=data[i+4],nz=data[i+5],seed=data[i+6],bright=data[i+7],angle=yaw*cpuStatic[jc],tilt=pitch*cpuStatic[jc+1],co=Math.cos(angle),si=Math.sin(angle),cp=Math.cos(tilt),sp=Math.sin(tilt);let dz=z+.04,tx=co*x+si*dz,tz=-si*x+co*dz,ty=cp*(y+.115)-sp*tz-.115;let nnx=co*nx+si*nz,nnz=cp*(-si*nx+co*nz)+sp*ny,nny=cp*ny-sp*(-si*nx+co*nz);let row=.5-y,cut=smooth(row-.06,row+.045,progress*1.12-.05);tx=lerp(tx,x,cut);ty=lerp(ty,y,cut);let aa=smooth(seed*.34,seed*.34+.66,a);tx=lerp(cpuStatic[jc+2],tx,aa);ty=lerp(cpuStatic[jc+3],ty,aa);let facing=smooth(-.04,.40,nnz),rim=(1-Math.min(1,Math.abs(nnz)))**2.5,key=Math.max(0,(-.45*nnx+.65*nny+nnz)/1.274),light=Math.exp(-Math.hypot(tx-mouseX,ty-mouseY)*4)*(.45+.55*Math.max(0,nnz)),wave=sweep>1.1?0:Math.exp(-Math.pow((row-sweep)*15,2));let lum=cpuStatic[jc+8]*(.48+.74*key+.50*rim)+.36*light+.75*wave,alpha=lerp((.012+.988*facing)*cpuStatic[jc+4],.75,1-aa)*(1-smooth(.12,1,cut))*cpuStatic[jc+5];if(alpha<.005)continue;
  let R=235*lum,G=29*lum+17*Math.max(0,lum-.85),B=36*lum;if(cut>0){let j=cpuStatic[jc+7];R=lerp(R,colors[j],cut);G=lerp(G,colors[j+1],cut);B=lerp(B,colors[j+2],cut)}let sx=cx+tx*factor,sy=cy-ty*factor,ix=Math.floor(sx),iy=Math.floor(sy);if(ix<1||iy<1||ix>=W-2||iy>=H-2)continue;let fx=sx-ix,fy=sy-iy,size=(cpuStatic[jc+6]+.24*rim)*rad, sizeSq=size*size;
  for(let dy=-1;dy<=1;dy++){for(let dx=-1;dx<=1;dx++){let dd=((dx-fx)**2+(dy-fy)**2)/sizeSq,wt=kernel[Math.min(511,Math.floor(dd*64))]*alpha;if(wt<.025)continue;let j=((iy+dy)*W+ix+dx)*4;P[j]=Math.min(255,P[j]+R*wt);P[j+1]=Math.min(255,P[j+1]+G*wt);P[j+2]=Math.min(255,P[j+2]+B*wt);P[j+3]=Math.min(255,P[j+3]+255*wt)}}}}
  for(let j=0;j<P.length;j+=4){let a=P[j+3];if(a>0&&a<255){let k=255/a;P[j]=Math.min(255,P[j]*k);P[j+1]=Math.min(255,P[j+1]*k);P[j+2]=Math.min(255,P[j+2]*k)}}layerCtx.putImageData(pix,0,0);ctx.clearRect(0,0,w,h);
@@ -127,7 +133,7 @@ function render(now){frame=0;if(!ready||disposed||!visible||document.hidden)retu
  if(recording){if(nextDraw&&now+2<nextDraw){requestFrame();return;}const step=1000/30;nextDraw=nextDraw&&now-nextDraw<step?nextDraw+step:now+step;}
  const paintStart=(recording||diagnostics)?performance.now():0;
  let t=(now-start)/1000,dt=Math.min(.15,(now-last)/1000||.016);last=now;let oldW=canvas.width,oldH=canvas.height;let dpr=resize(), w=canvas.width,h=canvas.height;if(!busy&&progress===1&&target===1&&!dirty&&oldW===w&&oldH===h){resetSamples();updateDiagnostics(true);return;}dirty=false;let aspect=w/h,scale=Math.min(.94,aspect/1.15);let active=progress<.001&&target===0&&t>0.85;
-let ty=active?(touched?mx*.44:Math.sin(t*.58)*.055):0, tp=active?(touched?-my*.14:Math.sin(t*.41)*.026):0;if(reduced){ty=0;tp=0}yaw=lerp(yaw,ty,1-Math.exp(-dt*(busy?17:7)));pitch=lerp(pitch,tp,1-Math.exp(-dt*(busy?17:7)));if(busy&&now>=turnUntil){let u=reduced?1:clamp((now-turnUntil)/(target?920:760));progress=lerp(transitionFrom,target,u*u*(3-2*u));}if(busy&&progress===target&&now>=turnUntil){busy=false;enabled=true;onUI({busy:false,enabled:true,revealed:!!target,transition:0});}
+let ty=active?(touched?mx*.52:Math.sin(t*.58)*.055):0, tp=active?(touched?-my*.14:Math.sin(t*.41)*.026):0;if(reduced){ty=0;tp=0}yaw=lerp(yaw,ty,1-Math.exp(-dt*(busy?17:7)));pitch=lerp(pitch,tp,1-Math.exp(-dt*(busy?17:7)));if(busy&&now>=turnUntil){let u=reduced?1:clamp((now-turnUntil)/(target?920:760));progress=lerp(transitionFrom,target,u*u*(3-2*u));}if(busy&&progress===target&&now>=turnUntil){busy=false;enabled=true;onUI({busy:false,enabled:true,revealed:!!target,transition:0});}
 const scanActive=busy&&progress>.025&&progress<.975;if(scanActive!==lastScanActive){scan.classList.toggle('active',scanActive);lastScanActive=scanActive;}if(busy)scan.style.top=(100*((1-scale)/2+scale*progress))+'%';let a=reduced?1:clamp((t-.025)/.78),sweep=reduced?2:clamp((t-.75)/.65,0,2);
 if(progress!==lastGradient){lastGradient=progress;topColor.setAttribute('stop-color',rgb([165,155,153],[235,37,53],progress));middleColor.setAttribute('stop-color',rgb([68,63,70],[86,12,25],progress));}
 // Static portraits need no new frames. For a stationary pointer, stop only
