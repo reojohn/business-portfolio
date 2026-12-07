@@ -19,6 +19,47 @@ let generation = 0;
 let loading: Promise<void> | undefined;
 const buffers = new Map<Clip, AudioBuffer>();
 let abort: AbortController | undefined;
+// Digital Pop uses its own short buffer and gain; it never interrupts hero sounds.
+const UI_VOLUME = 0.45;
+let uiBuffer: AudioBuffer | undefined;
+let uiLoading: Promise<void> | undefined;
+let uiOutput: GainNode | undefined;
+let uiSource: AudioBufferSourceNode | undefined;
+let uiGeneration = 0;
+function stopUiSound() {
+  uiGeneration++;
+  const old = uiSource; uiSource = undefined;
+  if (old) { try { old.stop(); } catch {} old.disconnect(); }
+}
+function playUiSound() {
+  if (!enabled || recording || document.hidden) return;
+  unlock();
+  const ctx = context;
+  if (!ctx) return;
+  stopUiSound();
+  const token = uiGeneration, started = performance.now();
+  const play = () => {
+    if (!enabled || document.hidden || context !== ctx || ctx.state !== 'running' || token !== uiGeneration || performance.now()-started > 180 || !uiBuffer || !uiOutput) return;
+    try {
+      const node = ctx.createBufferSource(); node.buffer = uiBuffer;
+      node.connect(uiOutput); uiSource = node;
+      node.onended = () => { node.disconnect(); if (uiSource === node) uiSource = undefined; };
+      node.start();
+    } catch { /* silent fallback */ }
+  };
+  if (ctx.state === 'running' && uiBuffer) play();
+  else void Promise.all([ctx.resume(), uiLoading]).then(play).catch(() => {});
+}
+function onUiClick(event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0) return;
+  // Use the original event path: React can replace a card during its click handler.
+  const path = event.composedPath();
+  const control = path.find((node): node is Element => node instanceof Element && node.matches('button,a[href],[role="button"]'));
+  if (!control || control.matches('#toggle,:disabled,[aria-disabled="true"]')) return;
+  // Card-background clicks delegate to a real link/button; only that activation sounds.
+  if (!path.some(node => node instanceof Element && node.matches('.signature-nav,.portfolio-nav,#work,.project-dialog'))) return;
+  playUiSound();
+}
 function prepare() {
   if (!enabled || recording || loading) return;
   try {
@@ -32,8 +73,17 @@ function prepare() {
       gain.connect(ctx.destination);
       output = gain;
     }
+    if (!uiOutput) {
+      uiOutput = ctx.createGain(); uiOutput.gain.value = UI_VOLUME;
+      uiOutput.connect(ctx.destination);
+    }
     abort = new AbortController();
     const signal = abort.signal;
+    uiLoading = fetch(`${import.meta.env.BASE_URL}assets/sounds/digital-pop.wav`, {signal})
+      .then(res => { if (!res.ok) throw Error('Sound unavailable'); return res.arrayBuffer(); })
+      .then(data => ctx.decodeAudioData(data))
+      .then(buffer => { if (!signal.aborted && context === ctx) uiBuffer = buffer; })
+      .catch(() => { /* optional sound */ });
     loading = Promise.all(names.map(async name => {
       const res = await fetch(`${import.meta.env.BASE_URL}assets/sounds/${name}.mp3`, {signal});
       if (!res.ok) throw Error('Sound unavailable');
@@ -56,23 +106,26 @@ export function setSoundEnabled(next: boolean) {
   if (recording) return;
   enabled = next;
   try { localStorage.setItem(key, next ? 'on' : 'off'); } catch {}
-  if (next) unlock(); else stopHeroSound();
+  if (next) unlock(); else { stopHeroSound(); stopUiSound(); }
   listeners.forEach(fn => fn());
 }
 export function mountHeroAudio() {
   if (recording) return () => {};
   // Decode short clips ahead of interaction; autoplay permission is still respected.
   prepare();
-  const onHidden = () => { if (document.hidden) stopHeroSound(); };
+  const onHidden = () => { if (document.hidden) { stopHeroSound(); stopUiSound(); } };
   window.addEventListener('pointerup', unlock, {passive:true, capture:true});
   window.addEventListener('keydown', unlock, {capture:true});
   window.addEventListener('click', unlock, {capture:true});
   document.addEventListener('visibilitychange', onHidden);
+  document.addEventListener('click', onUiClick);
   return () => {
     window.removeEventListener('pointerup', unlock, true);
     window.removeEventListener('keydown', unlock, true);
     window.removeEventListener('click', unlock, true);
     document.removeEventListener('visibilitychange', onHidden);
+    document.removeEventListener('click', onUiClick);
+    stopUiSound(); uiOutput?.disconnect(); uiOutput = undefined; uiBuffer = undefined; uiLoading = undefined;
     stopHeroSound(); abort?.abort(); abort = undefined;
     output?.disconnect(); output = undefined;
     const old = context; context = undefined; loading = undefined; buffers.clear();
