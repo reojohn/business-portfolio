@@ -228,3 +228,19 @@
  }
  .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-private {display:block;}
 }
+
+/* V5.9.37 — Clearer Spotlight instruction without affecting other views. */
+.portfolio-body .work-section .work-showcase .work-browser-spotlight .work-browser-hint {
+ margin:12px 0 0;
+ font:600 14px/1.5 Arial,sans-serif;
+ letter-spacing:.01em;
+ color:#f1c5ce;
+ text-align:center;
+}
+@media (max-width:600px) {
+ .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-browser-hint {
+  margin:8px 0 0;
+  font-size:12px;
+  line-height:1.45;
+ }
+}

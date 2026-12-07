@@ -10,9 +10,10 @@ const modes = [
 ] as const;
 type Mode = typeof modes[number]['id'];
 type Item = {id:string; name:string; number:string};
-const storageKey = 'ra-work-view-v1';
+// New default for V5.9.37; subsequent explicit choices are remembered.
+const storageKey = 'ra-work-view-v2';
 function initialMode():Mode {
-  try { const saved = localStorage.getItem(storageKey); return modes.find(m=>m.id===saved)?.id ?? 'grid'; } catch { return 'grid'; }
+  try { const saved = localStorage.getItem(storageKey); return modes.find(m=>m.id===saved)?.id ?? 'spotlight'; } catch { return 'spotlight'; }
 }
 function Glyph({path}:{path:string}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;}
 
