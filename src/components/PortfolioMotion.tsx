@@ -111,6 +111,7 @@ export default class PortfolioMotion extends React.Component {
     body.addEventListener('pointermove',onPointer,{passive:true}); body.addEventListener('pointerleave',clearPointer);
     window.addEventListener('blur',clearPointer);
     document.addEventListener('visibilitychange',onVisibility);
+    window.addEventListener('portfolio:work-layout',onScroll);
     window.addEventListener('scroll',onScroll,{passive:true}); window.addEventListener('resize',onScroll,{passive:true});
     motion.addEventListener('change',animate); fine.addEventListener('change',clearPointer);
     this.cleanup = () => {
@@ -119,6 +120,7 @@ export default class PortfolioMotion extends React.Component {
       body.removeEventListener('pointermove',onPointer); body.removeEventListener('pointerleave',clearPointer);
       window.removeEventListener('blur',clearPointer);
       document.removeEventListener('visibilitychange',onVisibility);
+      window.removeEventListener('portfolio:work-layout',onScroll);
       window.removeEventListener('scroll',onScroll); window.removeEventListener('resize',onScroll);
       motion.removeEventListener('change',animate); fine.removeEventListener('change',clearPointer);
     };

@@ -3,6 +3,7 @@ import ArrowIcon from './ArrowIcon';
 import SoundToggle from './SoundToggle';
 import AboutHobbies from './AboutHobbies';
 import './AboutRefined.css';
+import WorkShowcase from './WorkShowcase';
 
 type Project = { id:string; number:string; name:string; category:string; description:string; tags:string[]; live:string; repo:string; status?:string };
 
@@ -12,7 +13,7 @@ const projects: Project[] = [
   { id:'dengue', number:'03', name:'Dengue Intel', category:'RESEARCH / MACHINE LEARNING', description:'An academic research project comparing eight machine learning models for dengue case prediction, with a focus on evaluation and forecasting.', tags:['Python','Machine learning','Data analysis'], live:'https://dengue-outbreak-monitoring-system.vercel.app', repo:'' },
   { id:'aegis', number:'04', name:'AEGIS AI', category:'CYBERSECURITY / AI & MACHINE LEARNING', description:'An AI-assisted security intelligence platform that analyzes synthetic telemetry, detects suspicious patterns, prioritizes risks and provides defensive mitigation recommendations.', tags:['XGBoost','Autoencoder','Risk analysis'], live:'https://tank-web-dun.vercel.app/', repo:'' },
   { id:'weather', number:'05', name:'Weather Checker', category:'WEATHER / INTERACTIVE WEB APP', description:'An interactive weather application for exploring cities around the world. Select a city to view its weather information and current atmospheric conditions.', tags:['Global cities','Weather data','Interactive UI'], live:'', repo:'', status:'Weather application' },
-  { id:'sales', number:'06', name:'Smart Sales', category:'INVENTORY / SALES ANALYTICS', description:'An inventory and sales management system designed for sari-sari store owners. Monitor stock, track sales and forecast future sales to support everyday business decisions.', tags:['Inventory management','Sales tracking','Forecasting'], live:'', repo:'', status:'Retail management system' },
+  { id:'sales', number:'06', name:'Smart Sales', category:'INVENTORY / SALES ANALYTICS', description:'An inventory and sales management system designed for sari-sari store owners. Monitor stock, track sales and forecast future sales to support everyday business decisions.', tags:['Inventory management','Sales tracking','Forecasting'], live:'https://smart-sales-upgrade.vercel.app/', repo:'', status:'Retail management system' },
 ];
 const skills = [
   {number:'01', title:'Frontend', detail:'Interfaces & interactive experiences', items:['React','TypeScript','JavaScript','Vite','HTML / CSS','WebGL'], label:'Interface systems', icon:'frontend'},
@@ -174,7 +175,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
         <section className="p-section work-section" id="work" aria-labelledby="work-title">
           <div className="p-kicker"><span>02 / WORK</span><span>SELECTED PROJECTS</span></div>
           <div className="section-heading"><h2 id="work-title">Ideas into <em>reality.</em></h2><p>A selection of applications and research projects I've worked on.</p></div>
-          <div className="project-grid">{projects.map(project =>
+          <WorkShowcase projects={projects} renderArt={project=><ProjectArt id={project.id}/>} renderCard={project=>
             <article className="project-card project-card-clickable" key={project.id} onClick={event=>this.openCard(project,event)}>
               <div className="project-card-shell">
                 <ProjectArt id={project.id}/>
@@ -195,7 +196,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
                 </div>
               </div>
             </article>
-          )}</div>
+          } />
         </section>
         <section className="p-section skills-section" id="skills" aria-labelledby="skills-title">
           <div className="p-kicker"><span>03 / TOOLKIT</span><span>TECHNICAL SKILLS</span></div>

@@ -1,0 +1,230 @@
+/* V5.9.33 — Work-only layouts. No autoplay, filters, timers or added libraries. */
+.portfolio-body .work-section .work-showcase {min-width:0; --work-edge:#ffffff19; --work-panel:#15141b; --work-accent:#ff697f;}
+.work-showcase .work-view-toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 0 18px;margin-bottom:16px;border-bottom:1px solid var(--work-edge);}
+.work-showcase .work-view-heading {display:grid;gap:6px;}
+.work-showcase .work-view-heading>span,.work-showcase .work-browser-hint {font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.11em;color:#b8a9b1;}
+.work-showcase .work-view-heading>strong {font:600 15px/1.2 Arial,sans-serif;color:#f3eeeb;}
+.work-showcase .work-view-switch {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--work-edge);border-radius:12px;background:#131219;}
+/* Reset the original hero's globally styled buttons, including generated arrow. */
+.portfolio-body .work-section .work-showcase :where(.work-view-button,.work-arrow,.work-dot,.work-side,.work-thumbnails button) {min-width:0;width:auto;height:auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;font:600 12px/1.25 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#c9bfc6;background:#19171e;border:1px solid transparent;border-radius:8px;box-shadow:none;backdrop-filter:none;transform:none;transition:background .16s ease,border-color .16s ease,color .16s ease;}
+.portfolio-body .work-section .work-showcase :where(.work-view-button,.work-arrow,.work-dot,.work-side,.work-thumbnails button)::after {content:none;}
+.portfolio-body .work-section .work-showcase :where(.work-view-button,.work-arrow,.work-dot,.work-side,.work-thumbnails button):focus-visible {outline:2px solid #ff8195;outline-offset:2px;}
+.portfolio-body .work-section .work-showcase .work-view-button {min-height:44px;background:transparent;white-space:nowrap;}
+.portfolio-body .work-section .work-showcase .work-view-button[aria-pressed=true] {background:linear-gradient(135deg,#562533,#261c25);color:#fff;border-color:#a94b60;}
+.work-showcase :is(.work-view-button,.work-arrow)>svg {width:18px;height:18px;flex:none;color:var(--work-accent);}
+.work-showcase .work-browser {min-width:0;}
+.work-showcase .work-browse-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;}
+.work-showcase .work-counter {display:flex;align-items:center;gap:12px;min-width:0;font-size:13px;color:#d0c4cb;}
+.work-showcase .work-counter strong {font:700 17px/1.1 ui-monospace,Consolas,monospace;color:#ff788d;white-space:nowrap;}
+.work-showcase .work-counter strong span {font-size:12px;color:#9c909b;}
+.work-showcase .work-arrow-group {display:flex;gap:8px;}
+.portfolio-body .work-section .work-showcase .work-arrow {width:46px;height:44px;padding:0;border-color:#ffffff22;background:#201a23;}
+.work-showcase .work-stage {display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.65fr) minmax(0,.72fr);align-items:center;gap:clamp(8px,2vw,24px);min-width:0;}
+.work-showcase .work-active {min-width:0;position:relative;z-index:1;}
+.work-showcase .work-swipe {touch-action:pan-y pinch-zoom;}
+.portfolio-body .work-section .work-showcase .work-side {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-color:#ffffff20;background:var(--work-panel);border-radius:13px;min-width:0;opacity:.73;}
+.portfolio-body .work-section .work-showcase :is(.work-side,.work-thumbnails button) .project-art {height:auto;aspect-ratio:16/9;width:100%;flex:none;pointer-events:none;}
+.portfolio-body .work-section .work-showcase :is(.work-side,.work-thumbnails button) .project-cover-image {object-fit:cover;transform:none;}
+.work-showcase .work-side-caption {display:flex;align-items:center;gap:8px;padding:12px;min-width:0;text-align:left;}
+.work-showcase .work-side-caption small {font:10px ui-monospace,monospace;color:var(--work-accent);}
+.work-showcase .work-side-caption strong {font-size:clamp(12px,1.4vw,17px);overflow-wrap:anywhere;}
+.work-showcase .work-browser-spotlight .work-stage {display:block;}
+.portfolio-body .work-section .work-showcase .work-browser-spotlight .project-card-shell {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);}
+.portfolio-body .work-section .work-showcase .work-browser-spotlight .work-active .project-art {height:auto;min-height:0;aspect-ratio:16/9;align-self:stretch;border-bottom:0;border-right:1px solid var(--work-edge);}
+.portfolio-body .work-section .work-showcase .work-browser-spotlight .project-cover-image {object-fit:cover;transform:none;}
+.work-showcase .work-browser-flow .work-stage {perspective:1000px;grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr) minmax(0,.78fr);}
+.portfolio-body .work-section .work-showcase .work-browser-flow .work-side-prev {transform:rotateY(26deg) scale(.95);transform-origin:right center;}
+.portfolio-body .work-section .work-showcase .work-browser-flow .work-side-next {transform:rotateY(-26deg) scale(.95);transform-origin:left center;}
+.portfolio-body .work-section .work-showcase .work-browser-flow .work-active .project-card {border-color:#aa405e;}
+.work-showcase .work-pagination {display:flex;justify-content:center;gap:1px;margin-top:12px;}
+.portfolio-body .work-section .work-showcase .work-dot {width:36px;height:44px;padding:0;background:transparent;}
+.work-showcase .work-dot>span {display:block;width:8px;height:8px;background:#78656f;border-radius:8px;}
+.work-showcase .work-dot[aria-current=true]>span {width:22px;background:#ff657f;}
+.work-showcase .work-browser-hint {text-align:center;margin:4px 0 0;letter-spacing:.04em;}
+.work-showcase .work-thumbnails {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px;}
+.portfolio-body .work-section .work-showcase .work-thumbnails button {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-color:var(--work-edge);min-width:0;}
+.work-showcase .work-thumbnails button>span {padding:9px 4px;text-align:center;overflow-wrap:anywhere;}
+.portfolio-body .work-section .work-showcase .work-thumbnails button[aria-current=true] {border-color:#ff697f;background:#43222e;color:#fff;}
+.work-showcase .work-list {display:grid;gap:12px;}
+.portfolio-body .work-section .work-showcase .work-list .project-card-shell {display:grid;grid-template-columns:minmax(110px,24%) minmax(0,1fr);}
+.portfolio-body .work-section .work-showcase .work-list .project-art {height:100%;min-height:140px;aspect-ratio:auto;border-right:1px solid var(--work-edge);border-bottom:0;}
+.portfolio-body .work-section .work-showcase .work-list .project-cover-image {object-fit:cover;transform:none;}
+.portfolio-body .work-section .work-showcase .work-list .project-info {padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,23%);align-items:center;gap:8px 18px;}
+.portfolio-body .work-section .work-showcase .work-list .project-row-top,.portfolio-body .work-section .work-showcase .work-list .project-title-mark {display:none;}
+.portfolio-body .work-section .work-showcase .work-list .project-meta {grid-column:1/-1;}
+.portfolio-body .work-section .work-showcase .work-list .project-title-row {grid-column:1;margin:0;min-height:0;}
+.portfolio-body .work-section .work-showcase .work-list .project-title-row h3 {font-size:clamp(19px,2vw,27px);}
+.portfolio-body .work-section .work-showcase .work-list .project-info>p {grid-column:1;margin:0;font-size:13px;}
+.portfolio-body .work-section .work-showcase .work-list .tag-list {grid-column:1;margin:0;}
+.portfolio-body .work-section .work-showcase .work-list .project-action-wrap {grid-column:2;grid-row:2/4;margin:0;}
+.portfolio-body .work-section .work-showcase .work-list .project-details {margin:0;}
+.portfolio-body .work-section .work-showcase .work-list .project-links {grid-column:2;grid-row:4;margin:0;padding:0;border:0;min-height:0;}
+@media (hover:hover) and (pointer:fine) {
+ .portfolio-body .work-section .work-showcase :is(.work-view-button,.work-arrow,.work-side,.work-thumbnails button):hover {border-color:#bc4e68;color:#fff;background:#32202a;opacity:1;}
+}
+@media(max-width:900px){
+ .work-showcase .work-view-switch{width:100%;}
+ .work-showcase .work-stage,.work-showcase .work-browser-flow .work-stage{grid-template-columns:minmax(0,.45fr) minmax(0,2fr) minmax(0,.45fr);gap:8px;}
+ .work-showcase .work-side-caption{padding:8px 4px;flex-direction:column;gap:3px;text-align:center;}
+ .portfolio-body .work-section .work-showcase .work-browser-spotlight .project-card-shell{grid-template-columns:1fr;}
+ .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-active .project-art{height:auto;min-height:0;aspect-ratio:16/9;border-right:0;border-bottom:1px solid var(--work-edge);}
+ .portfolio-body .work-section .work-showcase .work-list .project-info{display:flex;align-items:stretch;gap:5px;padding:12px;}
+ .portfolio-body .work-section .work-showcase .work-list .project-links{padding-top:4px;}
+}
+@media(max-width:600px){
+ .work-showcase .work-view-toolbar{gap:10px;padding:6px 0 10px;margin-bottom:12px;}
+ .work-showcase .work-view-heading{display:flex;align-items:center;justify-content:space-between;width:100%;}
+ .work-showcase .work-view-switch{gap:2px;padding:3px;}
+ .portfolio-body .work-section .work-showcase .work-view-button{flex-direction:column;gap:5px;font-size:10px;padding:6px 1px;white-space:normal;min-height:52px;}
+ .work-showcase .work-stage,.work-showcase .work-browser-flow .work-stage{display:block;}
+ .portfolio-body .work-section .work-showcase .work-side{display:none;}
+ .work-showcase .work-thumbnails{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+ .work-showcase .work-thumbnails button>span{font-size:10px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-info{padding:14px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-title-row{min-height:0;margin:0 0 8px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-title-row h3{font-size:24px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-info>p{display:block;font-size:13px;margin-bottom:12px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-info>.tag-list{display:flex;margin:0 0 12px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-details{justify-content:space-between;text-align:left;padding:9px 12px;font-size:12px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-details span{display:inline-block;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-links{justify-content:flex-start;flex-wrap:wrap;gap:0 12px;font-size:12px;text-align:left;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-links a{display:inline-flex;width:auto;min-height:44px;align-items:center;}
+ .portfolio-body .work-section .work-showcase .work-list .project-card-shell{grid-template-columns:minmax(80px,31%) minmax(0,1fr);}
+ .portfolio-body .work-section .work-showcase .work-list .project-art{min-height:0;height:100%;}
+ .portfolio-body .work-section .work-showcase .work-list .project-title-row h3{font-size:17px;}
+ .portfolio-body .work-section .work-showcase .work-list .project-info>p,.portfolio-body .work-section .work-showcase .work-list .project-info>.tag-list{display:none;}
+}
+@media(prefers-reduced-motion:reduce){
+ .portfolio-body .work-section .work-showcase :where(.work-view-button,.work-arrow,.work-dot,.work-side,.work-thumbnails button){transition:none;}
+}
+.work-showcase .work-counter {justify-content:center;flex-wrap:wrap;text-align:center;gap:6px 12px;}
+.portfolio-body .work-section .work-showcase .work-arrow {flex:0 0 46px;}
+@media(prefers-reduced-motion:no-preference){
+ .work-showcase .work-active {animation:work-view-arrive .18s ease-out;}
+ @keyframes work-view-arrive {from{opacity:.75}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ .portfolio-body .work-section .work-showcase .work-browser-flow .work-side-prev,.portfolio-body .work-section .work-showcase .work-browser-flow .work-side-next{transform:none;}
+}
+/* V5.9.34 — Alternate views fill their panels edge-to-edge without extra zoom. Grid is untouched. */
+.portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-art{height:auto;aspect-ratio:16/9;flex:none;}
+.portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-cover-image{object-fit:cover;transform:none;}
+@media(prefers-reduced-motion:no-preference){
+ .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active.work-from-right {animation:work-slide-right .22s ease-out;}
+ .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active.work-from-left {animation:work-slide-left .22s ease-out;}
+ @keyframes work-slide-right{from{opacity:.65;transform:translateX(12px)}to{opacity:1;transform:none}}
+ @keyframes work-slide-left{from{opacity:.65;transform:translateX(-12px)}to{opacity:1;transform:none}}
+}
+@media(max-width:600px){.work-showcase .work-swipe{overflow-x:clip;overflow-y:visible;}}
+
+/* V5.9.35 — Compact phone layouts, scoped to Work. Full details remain in the overview dialog. */
+@media (max-width:600px) {
+ .portfolio-body .work-section {padding-block:24px;}
+ .portfolio-body .work-section .section-heading {margin:14px 0 10px;}
+ .portfolio-body .work-section .section-heading h2 {font-size:clamp(28px,7.8vw,38px);}
+ .portfolio-body .work-section .section-heading p {margin-top:6px;font-size:12px;line-height:1.4;}
+ .work-showcase .work-view-toolbar {gap:5px;padding:0 0 7px;margin-bottom:8px;}
+ .work-showcase .work-view-heading {display:none;} /* Heading and count are already in the section/counter. */
+ .work-showcase .work-view-switch {gap:2px;padding:2px;}
+ .portfolio-body .work-section .work-showcase .work-view-button {min-height:44px;gap:3px;padding:3px 1px;font-size:10px;line-height:1.1;}
+ .work-showcase .work-view-button>svg {width:16px;height:16px;}
+ .work-showcase .work-browse-controls {margin-bottom:6px;gap:6px;}
+ .portfolio-body .work-section .work-showcase .work-arrow {width:44px;flex-basis:44px;}
+ .work-showcase .work-counter {gap:3px 7px;font-size:12px;}
+ .work-showcase .work-counter strong {font-size:14px;}
+ .work-showcase .work-counter strong span {font-size:10px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-info {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;padding:9px 10px;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-info>p,
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-info>.tag-list {display:none;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-title-row {grid-column:1/-1;margin:0;min-height:0;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-title-row h3 {font-size:clamp(18px,5vw,23px);line-height:1.15;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-action-wrap {grid-column:1;grid-row:auto;margin:0;padding:0;min-width:0;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-details {min-height:44px;margin:0;padding:5px 7px;font-size:11px;gap:4px;line-height:1.2;justify-content:center;text-align:center;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-details span {display:none;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-links {grid-column:2;grid-row:auto;margin:0;padding:0;border:0;gap:0;min-height:0;flex-wrap:nowrap;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-links a:not(.project-live-link),
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-private {display:none;}
+ .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-links .project-live-link {display:inline-flex;width:auto;min-height:44px;justify-content:center;padding:4px 2px;font-size:11px;line-height:1.2;gap:3px;white-space:nowrap;}
+ .work-showcase .work-pagination {margin-top:0;gap:0;}
+ .work-showcase .work-browser-hint {margin:0;font-size:9px;letter-spacing:0;}
+ /* All six thumbnail targets in a single strip; project names remain in accessible labels and the active counter. */
+ .work-showcase .work-thumbnails {grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:7px;}
+ .portfolio-body .work-section .work-showcase .work-thumbnails button {min-height:44px;justify-content:center;border-radius:5px;}
+ .portfolio-body .work-section .work-showcase .work-thumbnails button .project-art {height:100%;min-height:42px;aspect-ratio:auto;flex:1;}
+ .portfolio-body .work-section .work-showcase .work-thumbnails button>span {display:none;}
+ /* List: a compact landscape artwork panel with title and accessible actions. */
+ .work-showcase .work-list {gap:6px;}
+ .portfolio-body .work-section .work-showcase .work-list .project-card-shell {grid-template-columns:minmax(72px,32%) minmax(0,1fr);}
+ .portfolio-body .work-section .work-showcase .work-list .project-art {height:100%;min-height:0;aspect-ratio:auto;}
+ .portfolio-body .work-section .work-showcase .work-list .project-info {padding:6px 7px;gap:3px 5px;}
+ .portfolio-body .work-section .work-showcase .work-list .project-title-row h3 {font-size:clamp(13px,4vw,18px);}
+ .portfolio-body .work-section .work-showcase .work-list .project-details {font-size:10px;padding-inline:3px;}
+ .portfolio-body .work-section .work-showcase .work-list .project-links .project-live-link {font-size:10px;padding-inline:1px;}
+ /* Keep the familiar three-across Grid; trim only vertical gaps. */
+ .portfolio-body .work-section .work-showcase[data-view=grid] .project-grid {gap:6px;}
+ .portfolio-body .work-section .work-showcase[data-view=grid] .project-info {padding:6px;}
+ .portfolio-body .work-section .work-showcase[data-view=grid] .project-title-row {margin-bottom:3px;}
+ .portfolio-body .work-section .work-showcase[data-view=grid] .project-links {margin-top:2px;}
+}
+
+/* V5.9.36 — Phone Carousel and Cover Flow retain the desktop three-card
+   composition. Responsive tracks, not a fixed desktop canvas, prevent overflow.
+   Grid, Spotlight and List retain the V5.9.35 compact styling. */
+@media (max-width:600px) {
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-stage {
+  display:grid;grid-template-columns:minmax(0,.56fr) minmax(0,2fr) minmax(0,.56fr);
+  align-items:center;gap:clamp(4px,1.3vw,8px);
+ }
+ .portfolio-body .work-section .work-showcase .work-browser-flow .work-stage {
+  grid-template-columns:minmax(0,.60fr) minmax(0,2fr) minmax(0,.60fr);
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-side {
+  display:flex;min-height:44px;border-radius:7px;
+ }
+ .portfolio-body .work-section .work-showcase .work-side-caption {
+  flex-direction:column;align-items:center;gap:2px;padding:5px 2px;text-align:center;
+ }
+ .portfolio-body .work-section .work-showcase .work-side-caption small {font-size:8px;}
+ .portfolio-body .work-section .work-showcase .work-side-caption strong {font-size:clamp(9px,2.5vw,12px);line-height:1.2;overflow-wrap:anywhere;}
+ /* The active card shows the desktop content hierarchy at readable phone sizes. */
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-info {
+  display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(7px,2.4vw,14px);
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-row-top {
+  display:flex;gap:4px;margin-bottom:6px;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-label-group {gap:4px;}
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active :is(.project-index-pill,.project-category-label) {font-size:8px;padding:3px 5px;}
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-meta {
+  display:flex;font-size:8px;gap:2px 5px;overflow-wrap:anywhere;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-title-row {
+  display:flex;align-items:center;gap:4px;margin:6px 0;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-title-row h3 {
+  font-size:clamp(16px,4.5vw,25px);line-height:1.12;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-title-mark {
+  display:grid;flex:0 0 22px;height:22px;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-info>p {
+  display:block;font-size:clamp(11px,3vw,14px);line-height:1.45;margin:0 0 8px;overflow-wrap:anywhere;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .tag-list {
+  display:flex;gap:3px;margin:0 0 8px;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .tag-list span {
+  font-size:9px;padding:3px 5px;overflow-wrap:anywhere;max-width:100%;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-details {
+  justify-content:space-between;text-align:left;margin:0 0 5px;padding:6px 7px;min-height:44px;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-details span {display:inline-flex;}
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-links {
+  display:flex;justify-content:flex-start;flex-wrap:wrap;gap:0 8px;border-top:1px solid var(--work-edge);text-align:left;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-links a {
+  display:inline-flex;align-items:center;justify-content:flex-start;width:auto;min-height:44px;padding:3px 0;font-size:11px;white-space:normal;
+ }
+ .portfolio-body .work-section .work-showcase :is(.work-browser-carousel,.work-browser-flow) .work-active .project-private {display:block;}
+}
