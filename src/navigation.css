@@ -59,3 +59,12 @@
 @media(min-width:601px) and (max-width:1100px){:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding-inline:10px;}}
 @media(max-width:370px){:is(.signature-hero .signature-links,.portfolio-nav .nav-links){font-size:12px;gap:1px;} :is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding-inline:1px;}}
 @media(max-height:480px) and (orientation:landscape) and (max-width:650px){:is(.signature-hero .signature-links,.portfolio-nav .nav-links) a{padding-inline:6px;}}
+
+/* V5.9.39 — Rounded Reo branding, shared by both navigation bars. */
+:is(.signature-hero .signature-nav .nav-avatar,.portfolio-nav .nav-brand>.nav-avatar){
+  border-radius:40%;
+  overflow:hidden;
+}
+:is(.signature-hero .signature-nav .nav-avatar,.portfolio-nav .nav-brand>.nav-avatar) img{
+  border-radius:inherit;
+}
