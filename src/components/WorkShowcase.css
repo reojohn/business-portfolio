@@ -41,7 +41,23 @@
 .work-showcase .work-dot>span {display:block;width:8px;height:8px;background:#78656f;border-radius:8px;}
 .work-showcase .work-dot[aria-current=true]>span {width:22px;background:#ff657f;}
 .work-showcase .work-browser-hint {text-align:center;margin:4px 0 0;letter-spacing:.04em;}
-.work-showcase .work-thumbnails {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px;}
+/* Spotlight thumbnails: fixed-size, non-shrinking cards in one scrollable row. */
+.portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails {
+ display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;
+ width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+ margin-top:16px;padding:4px 4px 9px;
+ overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+ scrollbar-width:thin;scrollbar-color:#a34b60 #18151c;
+}
+.work-showcase .work-thumbnails::-webkit-scrollbar {height:7px;}
+.work-showcase .work-thumbnails::-webkit-scrollbar-track {background:#18151c;border-radius:8px;}
+.work-showcase .work-thumbnails::-webkit-scrollbar-thumb {background:#a34b60;border-radius:8px;}
+.portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails>button {
+ flex:0 0 clamp(196px,16vw,232px);min-width:0;width:auto;
+}
+.portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails>button:focus-visible {
+ outline-offset:1px;
+}
 .portfolio-body .work-section .work-showcase .work-thumbnails button {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-color:var(--work-edge);min-width:0;}
 .work-showcase .work-thumbnails button>span {padding:9px 4px;text-align:center;overflow-wrap:anywhere;}
 .portfolio-body .work-section .work-showcase .work-thumbnails button[aria-current=true] {border-color:#ff697f;background:#43222e;color:#fff;}
@@ -78,7 +94,6 @@
  .portfolio-body .work-section .work-showcase .work-view-button{flex-direction:column;gap:5px;font-size:10px;padding:6px 1px;white-space:normal;min-height:52px;}
  .work-showcase .work-stage,.work-showcase .work-browser-flow .work-stage{display:block;}
  .portfolio-body .work-section .work-showcase .work-side{display:none;}
- .work-showcase .work-thumbnails{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
  .work-showcase .work-thumbnails button>span{font-size:10px;}
  .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-info{padding:14px;}
  .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-title-row{min-height:0;margin:0 0 8px;}
@@ -147,11 +162,19 @@
  .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-links .project-live-link {display:inline-flex;width:auto;min-height:44px;justify-content:center;padding:4px 2px;font-size:11px;line-height:1.2;gap:3px;white-space:nowrap;}
  .work-showcase .work-pagination {margin-top:0;gap:0;}
  .work-showcase .work-browser-hint {margin:0;font-size:9px;letter-spacing:0;}
- /* Seven project thumbnails wrap on phones to retain comfortable touch targets. */
- .work-showcase .work-thumbnails {grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:7px;}
- .portfolio-body .work-section .work-showcase .work-thumbnails button {min-height:44px;justify-content:center;border-radius:5px;}
- .portfolio-body .work-section .work-showcase .work-thumbnails button .project-art {height:100%;min-height:42px;aspect-ratio:auto;flex:1;}
- .portfolio-body .work-section .work-showcase .work-thumbnails button>span {display:none;}
+ /* Keep Spotlight in a single swipeable row, with readable labels on phones. */
+ .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails {
+  gap:7px;margin-top:7px;padding:4px 4px 7px;
+ }
+ .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails>button {
+  flex-basis:clamp(132px,40vw,164px);min-height:44px;border-radius:7px;
+ }
+ .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails>button .project-art {
+  height:auto;min-height:0;aspect-ratio:16/9;flex:none;
+ }
+ .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails>button>span {
+  display:block;font-size:11px;padding:6px 4px;
+ }
  /* List: a compact landscape artwork panel with title and accessible actions. */
  .work-showcase .work-list {gap:6px;}
  .portfolio-body .work-section .work-showcase .work-list .project-card-shell {grid-template-columns:minmax(72px,32%) minmax(0,1fr);}

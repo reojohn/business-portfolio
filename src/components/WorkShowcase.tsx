@@ -22,6 +22,7 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
   const [mode,setMode] = useState<Mode>(initialMode);
   const [index,setIndex] = useState(0);
   const direction = useRef(1);
+  const thumbnailStrip = useRef<HTMLDivElement>(null);
   const swipe = useRef<{x:number;y:number;id:number}|null>(null);
   const suppressClick = useRef(0);
   const count = projects.length;
@@ -31,6 +32,18 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
   const chooseProject = (i:number) => { direction.current=i<index?-1:1;setIndex(i); };
   const chooseMode = (next:Mode) => { swipe.current=null; setMode(next); try{localStorage.setItem(storageKey,next);}catch{/* storage unavailable */} };
   useEffect(()=>{ window.dispatchEvent(new Event('portfolio:work-layout')); },[mode,index]);
+  // Keep arrow-key/button selections in view without scrolling the page itself.
+  useEffect(()=>{
+    if(mode!=='spotlight') return;
+    const strip=thumbnailStrip.current;
+    const selected=strip?.querySelector<HTMLButtonElement>('button[aria-current="true"]');
+    if(!strip||!selected) return;
+    const viewport=strip.getBoundingClientRect(), card=selected.getBoundingClientRect();
+    const left=viewport.left+strip.clientLeft+4;
+    const right=viewport.left+strip.clientLeft+strip.clientWidth-4;
+    if(card.left<left) strip.scrollLeft+=card.left-left;
+    else if(card.right>right) strip.scrollLeft+=card.right-right;
+  },[mode,index,count]);
   const previous = projects[(index+count-1)%count], next = projects[(index+1)%count];
   const preview = (p:T, offset:number) => <button type="button" key={`${offset}-${p.id}`} className={`work-side work-side-${offset<0?'prev':'next'}`} aria-label={`Show ${p.name}`} onClick={e=>{if(e.detail===0) e.currentTarget.closest('.work-browser')?.querySelector<HTMLButtonElement>(offset<0?'[aria-label="Previous project"]':'[aria-label="Next project"]')?.focus();step(offset);}}>{renderArt(p)}<span className="work-side-caption"><small>/{p.number}</small><strong>{p.name}</strong></span></button>;
   if(!active) return null;
@@ -66,9 +79,9 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
           <div className={`work-active${direction.current<0?' work-from-left':' work-from-right'}`} key={active.id}>{renderCard(active)}</div>
           {swipable&&count>1&&preview(next,1)}
         </div>
-        {mode==='spotlight'?<div className="work-thumbnails" role="group" aria-label="Choose project">{projects.map((p,i)=><button type="button" key={p.id} aria-current={i===index?'true':undefined} aria-label={`Show ${p.name}`} onClick={()=>chooseProject(i)}>{renderArt(p)}<span>{p.name}</span></button>)}</div>:
+        {mode==='spotlight'?<div ref={thumbnailStrip} className="work-thumbnails" role="group" aria-label="Scrollable project thumbnails">{projects.map((p,i)=><button type="button" key={p.id} aria-current={i===index?'true':undefined} aria-label={`Show ${p.name}`} onClick={()=>chooseProject(i)}>{renderArt(p)}<span>{p.name}</span></button>)}</div>:
           <div className="work-pagination" role="group" aria-label="Choose project">{projects.map((p,i)=><button type="button" key={p.id} className="work-dot" aria-current={i===index?'true':undefined} aria-label={`Show ${p.name}`} onClick={()=>chooseProject(i)}><span/></button>)}</div>}
-        <p className="work-browser-hint">{swipable?'Swipe or use the arrow controls to explore.':'Select a project or use the arrow controls.'}</p>
+        <p className="work-browser-hint">{swipable?'Swipe or use the arrow controls to explore.':'Scroll to browse, select a project, or use the arrow controls.'}</p>
       </div>}
   </div>;
 }
