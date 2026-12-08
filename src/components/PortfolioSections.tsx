@@ -14,6 +14,7 @@ const projects: Project[] = [
   { id:'aegis', number:'04', name:'AEGIS AI', category:'CYBERSECURITY / AI & MACHINE LEARNING', description:'An AI-assisted security intelligence platform that analyzes synthetic telemetry, detects suspicious patterns, prioritizes risks and provides defensive mitigation recommendations.', tags:['XGBoost','Autoencoder','Risk analysis'], live:'https://tank-web-dun.vercel.app/', repo:'' },
   { id:'weather', number:'05', name:'Weather Checker', category:'WEATHER / INTERACTIVE WEB APP', description:'An interactive weather application for exploring cities around the world. Select a city to view its weather information and current atmospheric conditions.', tags:['Global cities','Weather data','Interactive UI'], live:'https://weather-checker-upgrade.vercel.app/', repo:'', status:'Weather application' },
   { id:'sales', number:'06', name:'Smart Sales', category:'INVENTORY / SALES ANALYTICS', description:'An inventory and sales management system designed for sari-sari store owners. Monitor stock, track sales and forecast future sales to support everyday business decisions.', tags:['Inventory management','Sales tracking','Forecasting'], live:'https://smart-sales-upgrade.vercel.app/', repo:'', status:'Retail management system' },
+  { id:'jurassify', number:'07', name:'Jurassify', category:'EDUCATION / INTERACTIVE WEB APP', description:'A cinematic prehistoric exploration platform with an interactive fossil atlas, creature encyclopedia, geological timeline and personal learning tools. Explore, discover and test your knowledge without an account.', tags:['React','Interactive atlas','Gamified learning'], live:'https://jurassify-upgrade.vercel.app/', repo:'https://github.com/reojohn/-Jurassify-Upgrade' },
 ];
 const skills = [
   {number:'01', title:'Frontend', detail:'Interfaces & interactive experiences', items:['React','TypeScript','JavaScript','Vite','HTML / CSS','WebGL'], label:'Interface systems', icon:'frontend'},
@@ -50,6 +51,7 @@ const projectCovers: Partial<Record<string, {file:string; width:number; height:n
   aegis: {file:'aegis-ai.webp', width:1280, height:854},
   weather: {file:'weather-checker.webp', width:1280, height:720},
   sales: {file:'smart-sales.webp', width:1280, height:720},
+  jurassify: {file:'jurassify.webp', width:1280, height:720},
 };
 
 function ProjectArt({id}:{id:string}) {

@@ -41,7 +41,7 @@
 .work-showcase .work-dot>span {display:block;width:8px;height:8px;background:#78656f;border-radius:8px;}
 .work-showcase .work-dot[aria-current=true]>span {width:22px;background:#ff657f;}
 .work-showcase .work-browser-hint {text-align:center;margin:4px 0 0;letter-spacing:.04em;}
-.work-showcase .work-thumbnails {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px;}
+.work-showcase .work-thumbnails {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px;}
 .portfolio-body .work-section .work-showcase .work-thumbnails button {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-color:var(--work-edge);min-width:0;}
 .work-showcase .work-thumbnails button>span {padding:9px 4px;text-align:center;overflow-wrap:anywhere;}
 .portfolio-body .work-section .work-showcase .work-thumbnails button[aria-current=true] {border-color:#ff697f;background:#43222e;color:#fff;}
@@ -147,8 +147,8 @@
  .portfolio-body .work-section .work-showcase:not([data-view=grid]) .project-links .project-live-link {display:inline-flex;width:auto;min-height:44px;justify-content:center;padding:4px 2px;font-size:11px;line-height:1.2;gap:3px;white-space:nowrap;}
  .work-showcase .work-pagination {margin-top:0;gap:0;}
  .work-showcase .work-browser-hint {margin:0;font-size:9px;letter-spacing:0;}
- /* All six thumbnail targets in a single strip; project names remain in accessible labels and the active counter. */
- .work-showcase .work-thumbnails {grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:7px;}
+ /* Seven project thumbnails wrap on phones to retain comfortable touch targets. */
+ .work-showcase .work-thumbnails {grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:7px;}
  .portfolio-body .work-section .work-showcase .work-thumbnails button {min-height:44px;justify-content:center;border-radius:5px;}
  .portfolio-body .work-section .work-showcase .work-thumbnails button .project-art {height:100%;min-height:42px;aspect-ratio:auto;flex:1;}
  .portfolio-body .work-section .work-showcase .work-thumbnails button>span {display:none;}
@@ -243,4 +243,14 @@
   font-size:12px;
   line-height:1.45;
  }
+}
+
+/* Keep the full Jurassify poster visible even in narrow list and grid panels. */
+.portfolio-body .work-section .work-showcase .project-cover-art.art-jurassify .project-cover-image {
+ object-fit:contain;object-position:center;transform:none;
+}
+
+/* Fill the Jurassify cover in Grid mode only; retain the full poster in other views. */
+.portfolio-body .work-section .work-showcase .project-grid .project-cover-art.art-jurassify .project-cover-image {
+ object-fit:cover;object-position:center;transform:none;
 }

@@ -339,3 +339,9 @@ html,body{height:auto;min-height:100%;overflow:visible}html{overflow-x:clip;scro
 @media(max-width:900px) {.contact-section .contact-layout {grid-template-columns:minmax(0,1fr);gap:30px;}.contact-section .contact-intro h2{font-size:clamp(42px,7vw,68px);}.contact-section .contact-card-copy strong{font-size:18px;}}
 @media(max-width:520px) {.contact-section .contact-grid{grid-template-columns:minmax(0,1fr);gap:12px;}.contact-section .contact-card{gap:13px;padding:18px;}.contact-section .contact-intro h2{font-size:clamp(36px,10vw,50px);}.contact-section .contact-signoff{font-size:8px;flex-wrap:wrap;}}
 @media(prefers-reduced-motion:reduce) {.contact-section .contact-card,.contact-section .contact-card::before{transition:none;}.contact-section .contact-card:hover{transform:none;}}
+
+/* Jurassify shares the existing card motion and crimson hover; keep its poster uncropped. */
+.portfolio-body .project-art.project-cover-art.art-jurassify {background:#0b1410;}
+.portfolio-body .project-cover-art.art-jurassify .project-cover-image {
+ --cover-scale:1;--hover-scale:1;object-fit:contain;object-position:center;transform:none;
+}
