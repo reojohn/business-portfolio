@@ -277,3 +277,11 @@
 .portfolio-body .work-section .work-showcase .project-grid .project-cover-art.art-jurassify .project-cover-image {
  object-fit:cover;object-position:center;transform:none;
 }
+
+/* AERIS AI: retain the full approved cover and embedded title in every view. */
+.portfolio-body .work-section .work-showcase .project-cover-art.art-aeris,
+.portfolio-body .project-dialog .project-cover-art.art-aeris {background:#07141e;}
+.portfolio-body .work-section .work-showcase .project-cover-art.art-aeris .project-cover-image,
+.portfolio-body .project-dialog .project-cover-art.art-aeris .project-cover-image {
+ object-fit:contain;object-position:center;transform:none;
+}
