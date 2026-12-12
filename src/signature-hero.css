@@ -108,3 +108,42 @@ html::-webkit-scrollbar{width:9px}html::-webkit-scrollbar-track{background:#0a0a
 /* A lower blur radius reduces live backdrop sampling in capture mode, while retaining glass styling. */
 .signature-hero[data-performance-mode="recording"] .signature-nav{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @media(max-width:600px){.signature-hero .performance-panel{top:105px;font-size:9px;}}
+
+/* V5.9.50 — static decorative crest behind the completed portrait.
+   Same stacking level as the banner, below the transparent engine canvas. */
+.signature-hero .signature-reveal-crest {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 9%;
+  width: min(72vw, 130vh);
+  height: auto;
+  transform: translateX(-50%) translateZ(0);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(0.8px) saturate(.92);
+  will-change: opacity;
+  backface-visibility: hidden;
+}
+.signature-hero .signature-reveal-crest.is-visible {
+  visibility: visible;
+  opacity: .34;
+  transition: opacity .24s ease-out;
+}
+@media (max-aspect-ratio: 9/10) {
+  .signature-hero .signature-reveal-crest {
+    width: 112%;
+    top: calc(52.5% - 40vw); /* Align crest with portrait renderer on narrow screens. */
+    opacity: 0;
+    filter: blur(1px) saturate(.88);
+  }
+  .signature-hero .signature-reveal-crest.is-visible { opacity: .26; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .signature-hero .signature-reveal-crest { top: 7%; width: min(66vw, 122vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature-hero .signature-reveal-crest.is-visible { transition: none; }
+}

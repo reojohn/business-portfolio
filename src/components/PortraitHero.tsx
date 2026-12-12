@@ -96,6 +96,7 @@ export default class PortraitHero extends React.Component<Record<string, never>,
     return <section id="hero" ref={this.setRoot} className={`signature-hero${revealed ? ' mode-reveal' : ''}${loaded ? ' signature-loaded' : ''}`} aria-label="Interactive developer portrait" data-renderer={renderer}>
       <div className="signature-atmosphere" aria-hidden="true"><div className="signature-halo" /><div className="signature-orbit" /><div className="signature-orbit signature-orbit-outer" /></div>
       <PortraitBanner />
+      {loaded && !error && <img className={`signature-reveal-crest${revealed && transition === 0 ? ' is-visible' : ''}`} src={`${import.meta.env.BASE_URL}assets/portrait-reveal-crest.webp`} alt="" aria-hidden="true" width={1280} height={853} decoding="async" draggable={false} />}
       <div id="stage-host" ref={this.setHost} />
       <div className="dust" id="dust" aria-hidden="true">{dust.map((style, i) => <i key={i} style={style} />)}</div>
       <div id="grain" />

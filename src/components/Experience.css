@@ -263,3 +263,70 @@
  .portfolio-body .journey-tabs button.experience-control::after{content:none;display:none}
  .portfolio-body .journey-tabs button.experience-control{min-height:58px}
 }
+
+/* V5.9.48 — four visitor profiles in one compact phone row. */
+@media (max-width: 600px) {
+  .visitor-intro .visitor-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(4px, 1.5vw, 9px);
+    width: 100%;
+  }
+  .visitor-intro .visitor-card {
+    align-items: stretch;
+    text-align: center;
+    border-radius: 10px;
+    gap: 0;
+    padding: 0 0 9px;
+    min-height: 44px;
+    min-width: 0;
+  }
+  .visitor-intro .visitor-card .visitor-art { aspect-ratio: 1; }
+  .visitor-intro .visitor-medallion { inset: 15% 15%; }
+  .visitor-intro .visitor-medallion > span { width: 4px; height: 4px; }
+  .visitor-intro .visitor-medallion > span + span { width: 3px; height: 3px; }
+  .visitor-intro .visitor-art > svg { width: 42%; height: 42%; }
+  .visitor-intro .visitor-art > small,
+  .visitor-intro .visitor-arrow { display: none; }
+  .visitor-intro .visitor-card > strong {
+    padding: 8px 2px 0;
+    font-size: clamp(10px, 3vw, 15px);
+    line-height: 1.25;
+    letter-spacing: -.035em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Keep the original descriptions available to assistive technology. */
+  .visitor-intro .visitor-card > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .visitor-intro .visitor-content > p:not(.experience-eyebrow) { margin-bottom: 18px; }
+  .visitor-intro .visitor-skip { margin-top: 18px; }
+}
+
+/* V5.9.49 — approved avatar artwork; reserved layout, no animation or blur. */
+.visitor-intro .visitor-art > .visitor-avatar {
+  display: block;
+  width: 88%;
+  height: 88%;
+  max-width: 100%;
+  min-width: 0;
+  object-fit: contain;
+  object-position: center;
+  grid-area: 1 / 1;
+  pointer-events: none;
+  user-select: none;
+}
+.visitor-intro .visitor-art > small,
+.visitor-intro .visitor-arrow { z-index: 2; }
+@media (max-width: 600px) {
+  .visitor-intro .visitor-art > .visitor-avatar { width: 100%; height: 100%; }
+}

@@ -6,6 +6,23 @@
     <meta name="theme-color" content="#08070a" />
     <meta name="description" content="Reo Andohuyan — developer portfolio featuring interactive experiences, full-stack projects and machine learning research." />
     <link rel="icon" type="image/png" sizes="128x128" href="%BASE_URL%assets/reo-glossy-favicon.png" />
+    <script>
+      // Fetch the small first-screen avatars before React starts, only for intro visits.
+      (() => {
+        const params = new URLSearchParams(location.search);
+        if (location.hash || params.get('record') === '1' || params.get('diagnostics') === '1') return;
+        try { if (sessionStorage.getItem('reo-visitor-intro-v1') === 'entered') return; } catch {}
+        for (const role of ['guest', 'recruiter', 'developer', 'collaborator']) {
+          const link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.type = 'image/webp';
+          link.href = '%BASE_URL%assets/visitor-avatars/' + role + '.webp';
+          link.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(link);
+        }
+      })();
+    </script>
     <title>Reo Andohuyan — Developer Portfolio</title>
   </head>
   <body>
