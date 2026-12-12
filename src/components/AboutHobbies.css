@@ -1,45 +1,29 @@
-/* Four square hobby tiles. No canvas, filters, timers or JS animation. */
-.about-section .about-hobbies { max-width: 1160px; margin: 30px auto 0; min-width: 0; }
-.about-section .about-hobbies-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 15px; }
-.about-section .about-hobbies-kicker { margin: 0 0 6px; color: #ff8ea0; font: 700 10px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .13em; }
-.about-section .about-hobbies-title { margin: 0; font: 700 clamp(25px,3vw,38px)/1.05 Arial,Helvetica,sans-serif; letter-spacing: -.045em; color: #f3ebed; }
-.about-section .about-hobbies-title span { color: #ff7187; }
-.about-section .about-hobbies-count { color: #b7a8b0; font: 10px/1.4 ui-monospace,Consolas,monospace; letter-spacing: .12em; white-space: nowrap; }
-.about-section .about-hobbies-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; min-width: 0; }
-.about-section .about-hobbies-list li {
-  position: relative; box-sizing: border-box; aspect-ratio: 1; display: grid;
-  grid-template-rows: auto minmax(0,1fr) auto; min-width: 0; padding: clamp(11px,1.45vw,21px);
-  border: 1px solid #ffffff20; border-radius: 19px; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 42%, #6123374d, transparent 70%), linear-gradient(145deg,#1b1820,#111116);
-  color: #f3ebed;
+/* V5.9.57 — square, uncropped hobby artwork; static surfaces only. */
+.about-section .about-hobbies { max-width:1160px; margin:30px auto 0; min-width:0; }
+.about-section .about-hobbies-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:15px; }
+.about-section .about-hobbies-kicker { margin:0 0 6px; color:#ff8ea0; font:700 10px/1.4 ui-monospace,Consolas,monospace; letter-spacing:.13em; }
+.about-section .about-hobbies-title { margin:0; font:700 clamp(25px,3vw,38px)/1.05 Arial,Helvetica,sans-serif; letter-spacing:-.045em; color:#f3ebed; }
+.about-section .about-hobbies-title span { color:#ff7187; }
+.about-section .about-hobbies-count { color:#b7a8b0; font:10px/1.4 ui-monospace,Consolas,monospace; letter-spacing:.12em; white-space:nowrap; }
+.about-section .about-hobbies-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; list-style:none; margin:0; padding:0; min-width:0; }
+.about-section .about-hobbies-list li { position:relative; box-sizing:border-box; display:flex; flex-direction:column; min-width:0; padding:0; border:1px solid #ffffff20; border-radius:19px; overflow:hidden; background:linear-gradient(145deg,#201820,#111116); color:#f3ebed; }
+.about-section .about-hobby-art { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:contain; background:#18090e; flex:none; }
+.about-section .about-hobby-number { position:absolute; top:9px; right:9px; z-index:1; padding:4px 6px; border-radius:5px; background:#10090de6; border:1px solid #ff718733; color:#ffc1cc; font:600 9px/1.2 ui-monospace,Consolas,monospace; letter-spacing:.1em; }
+.about-section .about-hobby-copy { display:block; min-width:0; flex:1; padding:13px 15px 15px; border-top:1px solid #ff71872b; }
+.about-section .about-hobby-copy strong { display:block; font:700 clamp(16px,1.65vw,23px)/1.2 Arial,Helvetica,sans-serif; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.about-section .about-hobby-copy small { display:block; margin-top:5px; font:12px/1.35 Arial,Helvetica,sans-serif; color:#c5b6be; overflow-wrap:anywhere; }
+@media (max-width:760px) {
+ .about-section .about-hobbies { margin-top:26px; }
+ .about-section .about-hobbies-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+ .about-section .about-hobbies-list li { border-radius:12px; }
+ .about-section .about-hobby-copy { padding:9px 10px 10px; }
+ .about-section .about-hobby-copy strong { font-size:clamp(14px,3.9vw,19px); }
+ .about-section .about-hobby-copy small { font-size:11px; margin-top:3px; }
+ .about-section .about-hobby-number { top:5px; right:5px; font-size:8px; padding:3px 4px; }
+ .about-section .about-hobbies-count { font-size:9px; }
 }
-.about-section .about-hobby-number { color: #d58b9c; font: 600 10px/1.2 ui-monospace,Consolas,monospace; letter-spacing: .12em; }
-.about-section .about-hobby-icon { position: relative; align-self: center; justify-self: center; display: grid; place-items: center; width: clamp(60px,8vw,112px); aspect-ratio: 1; border: 1px solid #ff748246; border-radius: 25%; background: linear-gradient(145deg,#63253888,#251a24); color: #ff94a6; }
-.about-section .about-hobby-icon::before { content: ''; position: absolute; inset: -9px; border: 1px solid #ff748219; border-radius: 28%; pointer-events: none; }
-.about-section .about-hobby-icon svg { display: block; width: 61%; height: 61%; }
-.about-section .about-hobby-copy { display: block; min-width: 0; }
-.about-section .about-hobby-copy strong { display: block; font: 700 clamp(16px,1.65vw,23px)/1.2 Arial,Helvetica,sans-serif; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.about-section .about-hobby-copy small { display: block; margin-top: 5px; font: 12px/1.35 Arial,Helvetica,sans-serif; color: #c5b6be; overflow-wrap: anywhere; }
-@media (max-width: 760px) {
-  .about-section .about-hobbies-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-  .about-section .about-hobby-icon { width: clamp(48px,17vw,100px); }
-}
-@media (min-width: 761px) and (max-width: 1000px) {
-  .about-section .about-hobby-icon { width: clamp(60px,8vw,78px); }
-  .about-section .about-hobby-copy small { font-size: 11px; }
-}
-@media (max-width: 760px) {
-  .about-section .about-hobbies { margin-top: 26px; }
-  .about-section .about-hobbies-list li { border-radius: 15px; padding: 11px; }
-  .about-section .about-hobby-copy strong { font-size: clamp(14px,3.9vw,19px); }
-  .about-section .about-hobby-copy small { font-size: 11px; margin-top: 3px; }
-  .about-section .about-hobby-icon::before { inset: -5px; }
-  .about-section .about-hobby-number { font-size: 9px; }
-  .about-section .about-hobbies-count { font-size: 9px; }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .about-section .about-hobbies-list li { transition: transform 180ms ease,border-color 180ms ease; }
-  .about-section .about-hobby-icon { transition: transform 180ms ease; }
-  .about-section .about-hobbies-list li:hover { transform: translateY(-3px); border-color: #c74e67; }
-  .about-section .about-hobbies-list li:hover .about-hobby-icon { transform: scale(1.055); }
+@media (min-width:761px) and (max-width:1000px) { .about-section .about-hobby-copy small { font-size:11px; } }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .about-section .about-hobbies-list li { transition:transform 180ms ease,border-color 180ms ease; }
+ .about-section .about-hobbies-list li:hover { transform:translateY(-3px); border-color:#c74e67; }
 }
