@@ -57,7 +57,7 @@ function onUiClick(event: MouseEvent) {
   const control = path.find((node): node is Element => node instanceof Element && node.matches('button,a[href],[role="button"]'));
   if (!control || control.matches('#toggle,:disabled,[aria-disabled="true"]')) return;
   // Card-background clicks delegate to a real link/button; only that activation sounds.
-  if (!path.some(node => node instanceof Element && node.matches('.signature-nav,.portfolio-nav,#work,.project-dialog'))) return;
+  if (!path.some(node => node instanceof Element && node.matches('.signature-nav,.portfolio-nav,#work,#skills,#journey,#top-picks,.project-dialog'))) return;
   playUiSound();
 }
 function prepare() {

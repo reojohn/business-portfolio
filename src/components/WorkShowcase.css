@@ -4,7 +4,7 @@
 .work-showcase .work-view-heading {display:grid;gap:6px;}
 .work-showcase .work-view-heading>span,.work-showcase .work-browser-hint {font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.11em;color:#b8a9b1;}
 .work-showcase .work-view-heading>strong {font:600 15px/1.2 Arial,sans-serif;color:#f3eeeb;}
-.work-showcase .work-view-switch {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--work-edge);border-radius:12px;background:#131219;}
+.work-showcase .work-view-switch {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--work-edge);border-radius:12px;background:#131219;}
 /* Reset the original hero's globally styled buttons, including generated arrow. */
 .portfolio-body .work-section .work-showcase :where(.work-view-button,.work-arrow,.work-dot,.work-side,.work-thumbnails button) {min-width:0;width:auto;height:auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;font:600 12px/1.25 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#c9bfc6;background:#19171e;border:1px solid transparent;border-radius:8px;box-shadow:none;backdrop-filter:none;transform:none;transition:background .16s ease,border-color .16s ease,color .16s ease;}
 .portfolio-body .work-section .work-showcase :where(.work-view-button,.work-arrow,.work-dot,.work-side,.work-thumbnails button)::after {content:none;}

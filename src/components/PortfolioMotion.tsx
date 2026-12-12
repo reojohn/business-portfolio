@@ -9,7 +9,7 @@ export default class PortfolioMotion extends React.Component {
     const nav = body.querySelector<HTMLElement>('.portfolio-nav');
     const progress = body.querySelector<HTMLElement>('.scroll-progress');
     const sections = Array.from(body.querySelectorAll<HTMLElement>('.p-section'));
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.signature-nav .signature-links a,.portfolio-nav .nav-links a'));
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.signature-nav .signature-links a,.portfolio-nav .nav-links a,.mobile-drawer-links a'));
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     const targets = Array.from(body.querySelectorAll<HTMLElement>('.p-kicker,.about-grid > div,.about-foot,.section-heading,.project-card,.skill-card,.contact-section > h2,.contact-section > p,.contact-section > .p-primary'));

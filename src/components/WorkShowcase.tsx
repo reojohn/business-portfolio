@@ -6,6 +6,7 @@ const modes = [
   {id:'carousel', label:'Carousel', path:'M7 4h10v16H7z M3 7v10 M21 7v10'},
   {id:'spotlight', label:'Spotlight', path:'M3 4h18v16H3z M13 4v16 M16 9h2 M16 13h2'},
   {id:'flow', label:'Cover Flow', path:'M8 3h8v18H8z M5 6L2 8v8l3 2 M19 6l3 2v8l-3 2'},
+  {id:'originals', label:'Originals', path:'M3 4h5v16H3z M10 4h5v16h-5z M17 4h4v16h-4z'},
   {id:'list', label:'List', path:'M3 5h3v3H3z M9 6.5h12 M3 11h3v3H3z M9 12.5h12 M3 17h3v3H3z M9 18.5h12'},
 ] as const;
 type Mode = typeof modes[number]['id'];
@@ -18,7 +19,7 @@ function initialMode():Mode {
 function Glyph({path}:{path:string}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;}
 
 // Only the active layout is mounted; all project data and actions are shared by the parent.
-export default function WorkShowcase<T extends Item>({projects,renderCard,renderArt}:{projects:readonly T[];renderCard:(p:T)=>React.ReactNode;renderArt:(p:T)=>React.ReactNode}) {
+export default function WorkShowcase<T extends Item>({projects,renderCard,renderArt,renderOriginals}:{renderOriginals:()=>React.ReactNode;projects:readonly T[];renderCard:(p:T)=>React.ReactNode;renderArt:(p:T)=>React.ReactNode}) {
   const [mode,setMode] = useState<Mode>(initialMode);
   const [index,setIndex] = useState(0);
   const direction = useRef(1);
@@ -54,7 +55,7 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
         {modes.map(m=><button type="button" key={m.id} aria-pressed={mode===m.id} className="work-view-button" onClick={()=>chooseMode(m.id)}><Glyph path={m.path}/><span>{m.label}</span></button>)}
       </div>
     </div>
-    {mode==='grid'||mode==='list' ? <div className={mode==='grid'?'project-grid':'work-list'} key={mode}>{projects.map(p=>renderCard(p))}</div> :
+    {mode==='originals' ? renderOriginals() : mode==='grid'||mode==='list' ? <div className={mode==='grid'?'project-grid':'work-list'} key={mode}>{projects.map(p=>renderCard(p))}</div> :
       <div className={`work-browser work-browser-${mode}`} role="region" aria-label={`${modes.find(m=>m.id===mode)?.label} project browser`} onKeyDown={e=>{
         if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
         e.preventDefault();
