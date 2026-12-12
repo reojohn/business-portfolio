@@ -147,3 +147,75 @@ html::-webkit-scrollbar{width:9px}html::-webkit-scrollbar-track{background:#0a0a
 @media (prefers-reduced-motion: reduce) {
   .signature-hero .signature-reveal-crest.is-visible { transition: none; }
 }
+
+
+/* V5.9.54 — prominent ceremonial frame, scoped to the two-state portrait button. */
+#hero.signature-hero #toggle {
+  width: 320px;
+  min-width: 0;
+  min-height: 80px;
+  height: 80px;
+  padding: 0 40px;
+  gap: 12px;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  color: #fff8f8;
+  transition: translate .2s ease, opacity .2s ease;
+}
+#hero.signature-hero #toggle::before,
+#hero.signature-hero #toggle::after { content: none; }
+#hero.signature-hero #toggle .signature-button-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: -1;
+}
+#hero.signature-hero #toggle .signature-button-label {
+  position: relative;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-shadow: 0 1px 3px #24040e;
+  letter-spacing: .11em;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+#hero.signature-hero #toggle .signature-button-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #ffe3e8;
+  font-size: 18px;
+  transition: none;
+}
+#hero.signature-hero #toggle:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+#hero.signature-hero #toggle:hover:not(:disabled) .signature-button-face { fill: #a32846; }
+#hero.signature-hero #toggle:hover:not(:disabled) .signature-button-icon { background: transparent; transform: none; color: #fff1f5; }
+#hero.signature-hero #toggle:focus-visible { outline: 2px solid #ff8da6; outline-offset: 4px; border-radius: 10px; }
+#hero.signature-hero #toggle:disabled { opacity: .62; }
+@media(max-width:600px) {
+  #hero.signature-hero #toggle { width: min(258px, 100%); height: 68px; min-height: 68px; padding: 0 34px; gap: 8px; }
+  #hero.signature-hero #toggle .signature-button-label { font-size: 11.5px; letter-spacing: .09em; }
+  #hero.signature-hero #toggle .signature-button-icon { width: 20px; height: 20px; }
+}
+@media(max-height:480px) and (orientation:landscape) {
+  #hero.signature-hero #toggle { width: 240px; height: 56px; min-height: 56px; padding: 0 30px; }
+  #hero.signature-hero #toggle .signature-button-label { font-size: 11px; }
+}
+@media(prefers-reduced-motion:reduce) { #hero.signature-hero #toggle { transition: none; } }
