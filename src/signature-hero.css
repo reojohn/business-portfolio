@@ -219,3 +219,41 @@ html::-webkit-scrollbar{width:9px}html::-webkit-scrollbar-track{background:#0a0a
   #hero.signature-hero #toggle .signature-button-label { font-size: 11px; }
 }
 @media(prefers-reduced-motion:reduce) { #hero.signature-hero #toggle { transition: none; } }
+
+
+/* V5.9.56 — same pixel artwork, pre-rasterized at build time and embedded.
+   No hover animation, filter, extra network request, or permanent GPU layer. */
+#hero.signature-hero .intro h1 .signature-pixel-code {
+  display: inline-block;
+  position: relative;
+  vertical-align: -.22em;
+  width: 2.311em;
+  height: 1em;
+  line-height: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: none;
+  background: url("data:image/png;base64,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") center / 100% 100% no-repeat;
+}
+#hero.signature-hero .signature-pixel-code-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (forced-colors: active) {
+  #hero.signature-hero .intro h1 .signature-pixel-code {
+    width: auto; height: auto; vertical-align: baseline; line-height: inherit;
+    background: none; color: CanvasText;
+  }
+  #hero.signature-hero .signature-pixel-code-label {
+    position: static; width: auto; height: auto; margin: 0;
+    overflow: visible; clip: auto; clip-path: none;
+  }
+}

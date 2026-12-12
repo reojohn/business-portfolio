@@ -2,6 +2,12 @@ import React from 'react';
 import ArrowIcon from './ArrowIcon';
 import SoundToggle from './SoundToggle';
 
+// Static pixel wordmark: real text for assistive technology, artwork in CSS.
+// No animated SVG subtree or pointer interaction in the particle hero.
+const PixelCode = React.memo(function PixelCode() {
+  return <em className="signature-pixel-code"><span className="signature-pixel-code-label">code.</span></em>;
+});
+
 export function PortraitChrome({ revealed }: { revealed: boolean }) {
   return <>
     <header className="top signature-nav">
@@ -13,7 +19,7 @@ export function PortraitChrome({ revealed }: { revealed: boolean }) {
     </header>
     <section className="intro">
       <div className="micro signature-kicker"><span aria-hidden="true" />01 / Digital identity</div>
-      <h1>{revealed ? <>Hi, I am<br /><span className="signature-revealed-name">Reo Andohuyan</span></> : <>Behind<br />the <em className="signature-glitch" data-text="code."><span>code.</span></em></>}</h1>
+      <h1>{revealed ? <>Hi, I am<br /><span className="signature-revealed-name">Reo Andohuyan</span></> : <>Behind<br />the <PixelCode /></>}</h1>
       <p>A portrait of the person behind the pixels.</p>
       <div className="signature-intro-rule" aria-hidden="true" />
     </section>
