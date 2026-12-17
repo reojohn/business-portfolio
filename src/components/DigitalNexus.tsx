@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import './DigitalNexus.css';
+import ArrowIcon from './ArrowIcon';
 
 type NexusProject = {id:string; name:string; description:string; tags:string[]; live:string};
 type Vec = [number,number,number];
@@ -182,14 +183,14 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
           <span className="nexus-eyebrow">A CONNECTED PORTFOLIO <i/></span>
           <h2 id="nexus-title">Everything<br/><em>connects.</em></h2>
           <p>Ideas become systems. Technologies become experiences. Explore the connections behind my work.</p>
-          <div className="nexus-stats"><a href="#work"><strong>{String(projects.length).padStart(2,'0')}</strong><span>Projects ↗</span></a><a href="#skills"><strong>06</strong><span>Skill domains ↗</span></a><a href="#journey"><strong>03</strong><span>Chapters ↗</span></a></div>
+          <div className="nexus-stats"><a href="#work"><strong>{String(projects.length).padStart(2,'0')}</strong><span>Projects <ArrowIcon /></span></a><a href="#skills"><strong>06</strong><span>Skill domains <ArrowIcon /></span></a><a href="#journey"><strong>03</strong><span>Chapters <ArrowIcon /></span></a></div>
           <div className="nexus-hint"><span aria-hidden="true">◎</span> Select a node to trace its connections.</div>
         </div>
         <div className="nexus-visual">
           <div className="nexus-stage" ref={stage} role="group" aria-label="Interactive 3D project and technology map">
             <canvas className="nexus-energy" ref={energy} aria-hidden="true"/>
             <div className="nexus-world" ref={world}>
-            <div className="nexus-floating-panel" aria-hidden="true"><div className="nexus-panel-header"><span><i/> NEXUS / SYSTEM MAP</span><span>● ONLINE</span></div><div className="nexus-panel-grid"/><div className="nexus-panel-footer"><span>01 / CONNECTED SYSTEMS</span><span>X / Y / Z ↗</span></div></div>
+            <div className="nexus-floating-panel" aria-hidden="true"><div className="nexus-panel-header"><span><i/> NEXUS / SYSTEM MAP</span><span>● ONLINE</span></div><div className="nexus-panel-grid"/><div className="nexus-panel-footer"><span>01 / CONNECTED SYSTEMS</span><span>X / Y / Z <ArrowIcon /></span></div></div>
             <svg className="nexus-fallback" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#a74662" opacity=".5">{nodes.map(n=><path key={n.id} d={`M320 210 Q320 ${210+n.position[1]} ${320+n.position[0]} ${210+n.position[1]}`}/>)}<ellipse cx="320" cy="210" rx="78" ry="55"/><path d="M0 330 Q170 365 290 200 T640 80" stroke="#ce365f" strokeWidth="3"/></g></svg>
             <canvas className="nexus-wires" ref={canvas} aria-hidden="true"/>
 
@@ -197,10 +198,10 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
             {nodes.map(n=><button type="button" key={n.id} ref={el=>{buttons.current[n.id]=el;}} className={`nexus-node nexus-${n.kind}${related.includes(n.id)?' nexus-related':''}`} style={{left:`${50+n.position[0]/640*100}%`,top:`${50+n.position[1]/420*100}%`}} aria-pressed={selected===n.id} onClick={()=>setSelected(n.id)} onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(n.id);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null);}}><span className="nexus-node-kind"><i/>{n.kind==='skill'?'TECHNOLOGY':'PROJECT'}</span><strong>{n.label}</strong><small>{n.sub}</small></button>)}
             </div>
           </div>
-          <div className="nexus-inspector" aria-live="polite"><div><span className="nexus-inspector-label">{selected==='hub'?'SELECT A CONNECTION':node?.kind==='skill'?'TECHNOLOGY / CONNECTIONS':'PROJECT / ARCHIVE'}</span><strong>{title}</strong><p>{project?.description||node?.detail||'Four featured projects and two technologies, connected to a shared creative practice.'}</p></div>{project?<button type="button" className="nexus-action" onClick={e=>onOpen(project.id,e)}>Overview <span aria-hidden="true">↗</span></button>:<a className="nexus-action" href={node?.kind==='skill'?'#skills':'#work'}>{node?.kind==='skill'?'Explore skills':'Explore work'} <span aria-hidden="true">↗</span></a>}</div>
+          <div className="nexus-inspector" aria-live="polite"><div><span className="nexus-inspector-label">{selected==='hub'?'SELECT A CONNECTION':node?.kind==='skill'?'TECHNOLOGY / CONNECTIONS':'PROJECT / ARCHIVE'}</span><strong>{title}</strong><p>{project?.description||node?.detail||'Four featured projects and two technologies, connected to a shared creative practice.'}</p></div>{project?<button type="button" className="nexus-action" onClick={e=>onOpen(project.id,e)}>Overview <span aria-hidden="true"><ArrowIcon /></span></button>:<a className="nexus-action" href={node?.kind==='skill'?'#skills':'#work'}>{node?.kind==='skill'?'Explore skills':'Explore work'} <span aria-hidden="true"><ArrowIcon /></span></a>}</div>
         </div>
       </div>
-      <div className="nexus-bottom"><span><i/> {reduced?'REDUCED MOTION':paused?'MOTION PAUSED':'SPATIAL NETWORK / ACTIVE'}</span><button type="button" disabled={reduced} onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>{reduced?'Motion reduced':paused?'▶  Resume motion':'Ⅱ  Pause motion'}</button></div>
+      <div className="nexus-bottom"><span><i/> {reduced?'REDUCED MOTION':paused?'MOTION PAUSED':'SPATIAL NETWORK / ACTIVE'}</span><button type="button" disabled={reduced} onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>{reduced?'Motion reduced':<><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{display:'inline-block',verticalAlign:'-0.125em'}}>{paused?<path d="M8 5l12 7-12 7Z"/>:<path d="M9 5v14 M15 5v14"/>}</svg>{paused?' Resume motion':' Pause motion'}</>}</button></div>
     </div>
   </aside>;
 }

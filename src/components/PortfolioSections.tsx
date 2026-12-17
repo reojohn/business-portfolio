@@ -139,24 +139,8 @@ export default class PortfolioSections extends React.Component<Record<string, ne
           <div className="p-kicker"><span>01 / ABOUT</span><span>THE PERSON BEHIND THE PIXELS</span></div>
           <div className="about-grid about-profile-grid">
             <div className="about-portrait-col">
-              <figure className="about-portrait-card">
-                <div className="about-portrait-media">
-                  <div className="about-portrait-frame">
-                    <img src={`${import.meta.env.BASE_URL}assets/about-portrait.webp`} width={594} height={682} alt="Studio portrait of Reo Andohuyan smiling in a dark background while wearing a maroon-accented academic robe and tie." decoding="async" loading="lazy" />
-                    <span className="about-portrait-glow" aria-hidden="true" />
-                    <span className="about-portrait-watermark" aria-hidden="true">RA</span>
-                  </div>
-                  <div className="about-portrait-orbit" aria-hidden="true" />
-                  <div className="about-portrait-chip about-portrait-chip-top" aria-hidden="true"><span className="about-dot" /> PROFILE</div>
-                  <div className="about-portrait-chip about-portrait-chip-bottom" aria-hidden="true">DESIGN WITH INTENT</div>
-                </div>
-                <figcaption className="about-portrait-meta">
-                  <div>
-                    <p className="about-portrait-kicker">PROFILE / STUDIO PORTRAIT</p>
-                    <h3>Reo Andohuyan</h3>
-                    <p>Indie Developer • Designer • Student builder</p>
-                  </div>
-                </figcaption>
+              <figure className="about-portrait-card about-cyber-id">
+                <img className="about-cyber-id-art" src={`${import.meta.env.BASE_URL}assets/crimson-profile-card.png`} width={800} height={1013} alt="Reo Andohuyan — Indie Developer, Designer, Student Builder. Dark crimson creative systems profile ID." decoding="async" loading="lazy" draggable={false} />
               </figure>
             </div>
             <div className="about-copy">

@@ -80,3 +80,138 @@
   .portfolio-body .about-section.about-refined .about-portrait-card:hover::after,
   .portfolio-body .about-section.about-refined .about-portrait-card.card-pointer-active::after {opacity:1;}
 }
+
+
+/* Cyber ID artwork supplies its own frame, identity text and accents.
+   Preserve the existing pointer-tilt controller, but remove the old rectangular shell. */
+.portfolio-body .about-section.about-refined .about-profile-grid .about-portrait-card.about-cyber-id {
+  width: min(100%, 400px);
+  padding: 0;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id::before,
+.portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id::after {
+  display: none;
+  content: none;
+}
+.portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  user-select: none;
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-portrait-card.about-cyber-id {
+    width: min(100%, 290px);
+  }
+}
+@media (max-width: 360px) {
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-portrait-card.about-cyber-id {
+    width: min(100%, 260px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-portrait-card.about-cyber-id {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Cyber ID / magnetic foil. The figure remains a stationary pointer hitbox;
+   only its artwork and light layers move. Reuse PortfolioMotion's existing
+   cursor coordinates and animation-frame scheduler, without another listener. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-portrait-card.about-cyber-id {
+    --id-pose: perspective(1050px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg) scale(1);
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-portrait-card.about-cyber-id:is(:hover,.card-pointer-active) {
+    --id-pose: perspective(1050px) translate3d(calc((var(--card-x,50%) - 50%) * .10),calc((var(--card-y,50%) - 50%) * .08 - 5px),0) rotateX(calc(var(--card-rx,0deg) * 3.4)) rotateY(calc(var(--card-ry,0deg) * 3.6)) scale(1);
+    transform: none;
+    box-shadow: none;
+    border-color: transparent;
+    z-index: 4;
+  }
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id-art {
+    position: relative;
+    z-index: 1;
+    transform: var(--id-pose);
+    transform-origin: center;
+    transition: transform 380ms cubic-bezier(.2,.75,.25,1);
+    pointer-events: none;
+    /* Keep the source pixels unfiltered during perspective changes. */
+    filter: none;
+    -webkit-filter: none;
+    image-rendering: auto;
+    backface-visibility: visible;
+  }
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id:is(:hover,.card-pointer-active) .about-cyber-id-art {
+    transition: transform 130ms cubic-bezier(.16,1,.3,1);
+    filter: none;
+    -webkit-filter: none;
+  }
+  /* Soft ambient reflection underneath the transparent silhouette, not a box. */
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id::before {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: -5%;
+    width: auto;
+    height: auto;
+    z-index: 0;
+    border-radius: 0;
+    background: radial-gradient(ellipse at center, #b3194040 0%, #b3194020 36%, transparent 69%);
+    opacity: 0;
+    transform: translate3d(calc((var(--card-x,50%) - 50%) * .15),calc((var(--card-y,50%) - 50%) * .10),0);
+    transition: opacity 300ms ease, transform 180ms ease-out;
+    pointer-events: none;
+  }
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id:is(:hover,.card-pointer-active)::before { opacity: 1; }
+}
+/* A single foil sweep per hover, clipped to the existing PNG alpha channel.
+   No strobing, backdrop blur, new image, or continuously running animation. */
+@supports ((mask-image: url('/assets/crimson-profile-card.png')) or (-webkit-mask-image: url('/assets/crimson-profile-card.png'))) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id::after {
+      content: '';
+      display: block;
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      z-index: 3;
+      border-radius: 0;
+      pointer-events: none;
+      -webkit-mask: url('/assets/crimson-profile-card.png') center / 100% 100% no-repeat;
+      mask: url('/assets/crimson-profile-card.png') center / 100% 100% no-repeat;
+      /* A thin, translucent reflection rather than a bright veil over the face. */
+      -webkit-mask-composite: source-over;
+      mask-composite: add;
+      background: linear-gradient(115deg, transparent 40%, #ff819d05 46%, #ffc3d318 49%, #fff0f229 50%, #ff879b12 52%, transparent 58%);
+      background-size: 260% 100%;
+      background-position: 135% 0;
+      opacity: 0;
+      transform: var(--id-pose);
+      transform-origin: center;
+      transition: transform 380ms cubic-bezier(.2,.75,.25,1), opacity 160ms ease;
+    }
+    .portfolio-body .about-section.about-refined .about-profile-grid .about-cyber-id:is(:hover,.card-pointer-active)::after {
+      opacity: 1;
+      transition: transform 130ms cubic-bezier(.16,1,.3,1), opacity 160ms ease;
+      animation: cyber-id-foil-sweep 850ms cubic-bezier(.18,.65,.25,1) both;
+    }
+  }
+}
+@keyframes cyber-id-foil-sweep {
+  0% { background-position: 135% 0; opacity: 0; }
+  16%, 75% { opacity: 1; }
+  100% { background-position: -35% 0; opacity: 0; }
+}
