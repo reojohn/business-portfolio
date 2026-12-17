@@ -54,10 +54,10 @@ function onUiClick(event: MouseEvent) {
   if (event.defaultPrevented || event.button !== 0) return;
   // Use the original event path: React can replace a card during its click handler.
   const path = event.composedPath();
-  const control = path.find((node): node is Element => node instanceof Element && node.matches('button,a[href],[role="button"]'));
+  const control = path.find((node): node is Element => node instanceof Element && node.matches('button,a[href],[role="button"],summary'));
   if (!control || control.matches('#toggle,:disabled,[aria-disabled="true"]')) return;
   // Card-background clicks delegate to a real link/button; only that activation sounds.
-  if (!path.some(node => node instanceof Element && node.matches('.signature-nav,.portfolio-nav,#work,#skills,#journey,#top-picks,.project-dialog'))) return;
+  if (!path.some(node => node instanceof Element && node.matches('.signature-nav,.portfolio-nav,#work,#skills,#journey,#top-picks,.project-dialog,.reo-plate'))) return;
   playUiSound();
 }
 function prepare() {

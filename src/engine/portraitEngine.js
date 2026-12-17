@@ -4,6 +4,8 @@ export function createPortraitEngine({root, host, assetBase, onUI, onSound = (/*
 let disposed=false,enabled=false,visible=true,replayArmed=false;const abort=new AbortController();
 const params=new URLSearchParams(location.search);
 const recording=params.get('record')==='1', diagnostics=params.get('diagnostics')==='1';
+const mobile=matchMedia('(max-width: 1024px) and (pointer: coarse)');
+const mobileLimited=()=>mobile.matches&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4);
 root.dataset.performanceMode=recording?'recording':'normal';
 let qualityScale=0.75, nextDraw=0, sampleStart=0, sampleFrames=0, sampleCost=0, lastSamplePaint=0, goodWindows=0, measuredFPS=null;
 const panel=diagnostics?root.querySelector('[data-performance-panel]'):null;
@@ -108,7 +110,7 @@ let pp,ip,pbuf,qbuf,tex,count,locP={},locI={},attrP={},attrI={};
 function setup(){pp=program(pointV,pointF);ip=program(photoV,photoF);for(let s of ['uSize','uMouse','uScale','uAspect','uYaw','uPitch','uTime','uAssemble','uReveal','uDpr','uSweep','uPhoto'])locP[s]=gl.getUniformLocation(pp,s);for(let s of ['uScale','uAspect','uReveal','uDpr','uPhoto'])locI[s]=gl.getUniformLocation(ip,s);for(const n of ['aPos','aNorm','aSeed','aBright'])attrP[n]=gl.getAttribLocation(pp,n);attrI.aQuad=gl.getAttribLocation(ip,'aQuad');pbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);count=data.length/8;qbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);for(let k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);for(let k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);gl.enable(gl.BLEND);gl.clearColor(0,0,0,0);}
 let resizeDirty=true, previousDpr=0;
 function resize(){
- let dpr=Math.min(devicePixelRatio||1,1.75);
+ let dpr=Math.min(devicePixelRatio||1,!recording&&mobile.matches?(mobileLimited()?1:1.25):1.75);
  if(recording)dpr=Math.min(dpr,.75,1280/Math.max(1,canvas.clientWidth),720/Math.max(1,canvas.clientHeight))*(qualityScale/.75);
  if(resizeDirty||dpr!==previousDpr){resizeDirty=false;previousDpr=dpr;let w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
  return dpr;
@@ -130,7 +132,7 @@ function rgb(a,b,t){return '#'+a.map((x,i)=>Math.round(lerp(x,b[i],t)).toString(
 function render(now){frame=0;if(!ready||disposed||!visible||document.hidden)return;
  // A 30 Hz draw budget leaves time for desktop capture/encoding. Animation math
  // still uses wall-clock time; skipped draws do not lengthen the transition.
- if(recording){if(nextDraw&&now+2<nextDraw){requestFrame();return;}const step=1000/30;nextDraw=nextDraw&&now-nextDraw<step?nextDraw+step:now+step;}
+ if(recording||mobile.matches){if(nextDraw&&now+2<nextDraw){requestFrame();return;}const step=1000/(!recording&&mobileLimited()?24:30);nextDraw=nextDraw&&now-nextDraw<step?nextDraw+step:now+step;}
  const paintStart=(recording||diagnostics)?performance.now():0;
  let t=(now-start)/1000,dt=Math.min(.15,(now-last)/1000||.016);last=now;let oldW=canvas.width,oldH=canvas.height;let dpr=resize(), w=canvas.width,h=canvas.height;if(!busy&&progress===1&&target===1&&!dirty&&oldW===w&&oldH===h){resetSamples();updateDiagnostics(true);return;}dirty=false;let aspect=w/h,scale=Math.min(.94,aspect/1.15);let active=progress<.001&&target===0&&t>0.85;
 let ty=active?(touched?mx*.52:Math.sin(t*.58)*.055):0, tp=active?(touched?-my*.14:Math.sin(t*.41)*.026):0;if(reduced){ty=0;tp=0}yaw=lerp(yaw,ty,1-Math.exp(-dt*(busy?17:7)));pitch=lerp(pitch,tp,1-Math.exp(-dt*(busy?17:7)));if(busy&&now>=turnUntil){let u=reduced?1:clamp((now-turnUntil)/(target?920:760));progress=lerp(transitionFrom,target,u*u*(3-2*u));}if(busy&&progress===target&&now>=turnUntil){busy=false;enabled=true;onUI({busy:false,enabled:true,revealed:!!target,transition:0});}

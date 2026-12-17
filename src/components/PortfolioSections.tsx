@@ -1,11 +1,14 @@
 import React from 'react';
 import ArrowIcon from './ArrowIcon';
+import {SignatureFlow} from './SignatureFlow';
+import DigitalNexus from './DigitalNexus';
 import SoundToggle from './SoundToggle';
 import MobileNavigation from './MobileNavigation';
 import AboutHobbies from './AboutHobbies';
+import ApproachTerminal from './ApproachTerminal';
 import './AboutRefined.css';
 import WorkShowcase from './WorkShowcase';
-import {SkillUniverse, Journey, ProjectShelf} from './ExperienceSections';
+import {SkillUniverse, Journey, ProjectShelf, CuratedPicks} from './ExperienceSections';
 
 type Project = { id:string; number:string; name:string; category:string; description:string; tags:string[]; live:string; repo:string; status?:string };
 
@@ -131,6 +134,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
         <div className="ra-nav-actions"><SoundToggle /><a className="nav-github" aria-label="GitHub profile" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a></div>
       </nav>
       <main className="portfolio-main" id="portfolio">
+        <SignatureFlow/>
         <section className="p-section about-section about-refined" id="about" aria-labelledby="about-title">
           <div className="p-kicker"><span>01 / ABOUT</span><span>THE PERSON BEHIND THE PIXELS</span></div>
           <div className="about-grid about-profile-grid">
@@ -166,17 +170,13 @@ export default class PortfolioSections extends React.Component<Record<string, ne
             </div>
           </div>
           <div className="about-values-heading"><span>MY APPROACH</span><span>DESIGN / BUILD / LEARN</span></div>
-          <div className="about-foot about-cards">
-            <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">✦</span><div><strong>Design with intent</strong><p>Thoughtful interfaces with purpose behind every detail.</p></div></div>
-            <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">◧</span><div><strong>Build with purpose</strong><p>Turning ideas into practical systems people can actually use.</p></div></div>
-            <div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true"><ArrowIcon /></span><div><strong>Keep learning</strong><p>Growing through experimentation, iteration and curiosity.</p></div></div>
-          </div>
+          <ApproachTerminal />
           <AboutHobbies />
         </section>
         <section className="p-section work-section" id="work" aria-labelledby="work-title">
           <div className="p-kicker"><span>02 / WORK</span><span>SELECTED PROJECTS</span></div>
           <div className="section-heading"><h2 id="work-title">Ideas into <em>reality.</em></h2><p>A selection of applications and research projects I've worked on.</p></div>
-          <WorkShowcase projects={projects} renderOriginals={()=> <ProjectShelf projects={projects} renderArt={p=><ProjectArt id={p.id} defer/>} onOpen={this.open}/>} renderArt={project=><ProjectArt id={project.id}/>} renderCard={project=>
+          <WorkShowcase projects={projects} onOpen={this.open} renderOriginals={()=> <ProjectShelf projects={projects} renderArt={p=><ProjectArt id={p.id} defer/>} onOpen={this.open}/>} renderArt={project=><ProjectArt id={project.id}/>} renderCard={project=>
             <article className="project-card project-card-clickable" key={project.id} onClick={event=>this.openCard(project,event)}>
               <div className="project-card-shell">
                 <ProjectArt id={project.id}/>
@@ -199,6 +199,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
             </article>
           } />
         </section>
+        <DigitalNexus projects={projects} onOpen={(id,event)=>{const project=projects.find(p=>p.id===id);if(project)this.open(project,event);}}/>
         <section className="p-section skills-section" id="skills" aria-labelledby="skills-title">
           <div className="p-kicker"><span>03 / TOOLKIT</span><span>TECHNICAL SKILLS</span></div>
           <div className="section-heading"><h2 id="skills-title">My skill <em>universe.</em></h2><p>Explore the technologies and tools behind my digital experiences.</p></div>
@@ -208,7 +209,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
         <section className="p-section top-picks-section" id="top-picks" aria-labelledby="picks-title">
           <div className="p-kicker"><span>05 / TOP PICKS</span><span>PROJECT HIGHLIGHTS</span></div>
           <div className="section-heading"><h2 id="picks-title">My top <em>picks.</em></h2><p>A closer look at a selection of my applications and research.</p></div>
-          <ProjectShelf ranked projects={['cube','aegis','dengue','haven','jurassify'].map(id=>projects.find(p=>p.id===id)!)} renderArt={p=><ProjectArt id={p.id} defer/>} onOpen={this.open}/>
+          <CuratedPicks projects={['cube','aegis','dengue','haven','jurassify'].map(id=>projects.find(p=>p.id===id)!)} renderArt={p=><ProjectArt id={p.id} defer/>} onOpen={this.open}/>
         </section>
         <section className="p-section contact-section" id="contact" aria-labelledby="contact-title">
           <div className="p-kicker"><span>06 / CONTACT</span><span>WHAT'S NEXT?</span></div>

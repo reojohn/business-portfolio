@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import './WorkShowcase.css';
+import WorkConcaveWall from './WorkConcaveWall';
 
 const modes = [
   {id:'grid', label:'Grid', path:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
@@ -10,7 +11,7 @@ const modes = [
   {id:'list', label:'List', path:'M3 5h3v3H3z M9 6.5h12 M3 11h3v3H3z M9 12.5h12 M3 17h3v3H3z M9 18.5h12'},
 ] as const;
 type Mode = typeof modes[number]['id'];
-type Item = {id:string; name:string; number:string};
+type Item = {id:string; name:string; number:string; category:string; description:string; tags:string[]; live:string; repo:string; status?:string};
 // New default for V5.9.37; subsequent explicit choices are remembered.
 const storageKey = 'ra-work-view-v2';
 function initialMode():Mode {
@@ -19,7 +20,7 @@ function initialMode():Mode {
 function Glyph({path}:{path:string}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;}
 
 // Only the active layout is mounted; all project data and actions are shared by the parent.
-export default function WorkShowcase<T extends Item>({projects,renderCard,renderArt,renderOriginals}:{renderOriginals:()=>React.ReactNode;projects:readonly T[];renderCard:(p:T)=>React.ReactNode;renderArt:(p:T)=>React.ReactNode}) {
+export default function WorkShowcase<T extends Item>({projects,renderCard,renderArt,renderOriginals,onOpen}:{renderOriginals:()=>React.ReactNode;projects:readonly T[];renderCard:(p:T)=>React.ReactNode;renderArt:(p:T)=>React.ReactNode;onOpen:(p:T,e:React.MouseEvent<HTMLButtonElement>)=>void}) {
   const [mode,setMode] = useState<Mode>(initialMode);
   const [index,setIndex] = useState(0);
   const direction = useRef(1);
@@ -27,7 +28,7 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
   const swipe = useRef<{x:number;y:number;id:number}|null>(null);
   const suppressClick = useRef(0);
   const count = projects.length;
-  const swipable = mode==='carousel'||mode==='flow';
+  const swipable = mode==='flow';
   const active = projects[index % Math.max(1,count)];
   const step = (delta:number) => { if(count>1){direction.current=delta;setIndex(i=>(i+delta+count)%count);} };
   const chooseProject = (i:number) => { direction.current=i<index?-1:1;setIndex(i); };
@@ -55,9 +56,9 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
         {modes.map(m=><button type="button" key={m.id} aria-pressed={mode===m.id} className="work-view-button" onClick={()=>chooseMode(m.id)}><Glyph path={m.path}/><span>{m.label}</span></button>)}
       </div>
     </div>
-    {mode==='originals' ? renderOriginals() : mode==='grid'||mode==='list' ? <div className={mode==='grid'?'project-grid':'work-list'} key={mode}>{projects.map(p=>renderCard(p))}</div> :
+    {mode==='carousel' ? <WorkConcaveWall projects={projects} index={index} onChange={chooseProject} renderArt={renderArt} onOpen={onOpen}/> : mode==='originals' ? renderOriginals() : mode==='grid'||mode==='list' ? <div className={mode==='grid'?'project-grid':'work-list'} key={mode}>{projects.map(p=>renderCard(p))}</div> :
       <div className={`work-browser work-browser-${mode}`} role="region" aria-label={`${modes.find(m=>m.id===mode)?.label} project browser`} onKeyDown={e=>{
-        if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
+        if(e.target instanceof HTMLInputElement || e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
         e.preventDefault();
         if(e.target instanceof Element && e.target.closest('.work-stage')) e.currentTarget.querySelector<HTMLButtonElement>(e.key==='ArrowLeft'?'[aria-label="Previous project"]':'[aria-label="Next project"]')?.focus();
         step(e.key==='ArrowLeft'?-1:1);
@@ -82,6 +83,7 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
         </div>
         {mode==='spotlight'?<div ref={thumbnailStrip} className="work-thumbnails" role="group" aria-label="Scrollable project thumbnails">{projects.map((p,i)=><button type="button" key={p.id} aria-current={i===index?'true':undefined} aria-label={`Show ${p.name}`} onClick={()=>chooseProject(i)}>{renderArt(p)}<span>{p.name}</span></button>)}</div>:
           <div className="work-pagination" role="group" aria-label="Choose project">{projects.map((p,i)=><button type="button" key={p.id} className="work-dot" aria-current={i===index?'true':undefined} aria-label={`Show ${p.name}`} onClick={()=>chooseProject(i)}><span/></button>)}</div>}
+        <div className="reo-scrubber"><label htmlFor="reo-project-index"><small>ARCHIVE / SEEK</small><strong>{active.name}</strong></label><input id="reo-project-index" type="range" min={0} max={count-1} step={1} value={index} disabled={count<2} aria-valuetext={`${active.name}, ${index+1} of ${count}`} onChange={e=>chooseProject(Number(e.currentTarget.value))} style={{'--seek':`${index/Math.max(1,count-1)*100}%`} as React.CSSProperties}/><output htmlFor="reo-project-index">{active.number} / {String(count).padStart(2,'0')}</output></div>
         <p className="work-browser-hint">{swipable?'Swipe or use the arrow controls to explore.':'Scroll to browse, select a project, or use the arrow controls.'}</p>
       </div>}
   </div>;

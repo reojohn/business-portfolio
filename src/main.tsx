@@ -7,5 +7,9 @@ import './motion.css';
 import './signature-hero.css';
 import './navigation.css';
 import './mobile.css';
+import './high-end.css';
+import './royal-background.css';
+import './luxury-edition.css';
+import './mobile-first.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

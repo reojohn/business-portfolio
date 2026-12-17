@@ -1,0 +1,33 @@
+// Optional licensed adapter. Copy over src/components/HobbyAlbumRail.tsx
+// only AFTER the licensed component is installed. Check the generated path
+// and export name; adjust this import if the installer uses a different one.
+import { useEffect, useRef, useState } from 'react';
+import AlbumRail from '@/components/ui/album-rail';
+
+export type HobbyAlbum = { src: string; alt: string; title: string; subtitle: string };
+
+export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[] }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [pageVisible, setPageVisible] = useState(!document.hidden);
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width:760px)').matches);
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: .25 });
+    observer.observe(node);
+    const screen = window.matchMedia('(max-width:760px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const resize = () => setMobile(screen.matches);
+    const changeMotion = () => setReduced(motion.matches);
+    const changePage = () => setPageVisible(!document.hidden);
+    screen.addEventListener('change', resize);
+    motion.addEventListener('change', changeMotion);
+    document.addEventListener('visibilitychange', changePage);
+    return () => { observer.disconnect(); screen.removeEventListener('change', resize); motion.removeEventListener('change', changeMotion); document.removeEventListener('visibilitychange', changePage); };
+  }, []);
+  return <div ref={root} style={{ minWidth: 0, height: mobile ? 420 : 480, border: '1px solid #bda19730', borderRadius: 16, overflow: 'hidden', background: '#130f15' }}>
+    <AlbumRail items={[...items]} aspect={1} size={mobile ? .52 : .62} spread={mobile ? .46 : .58} stack={.5} fan={6} turn={22} depth={.5} visible={mobile ? 1 : 2} radius={10} dim={.35} shadow={.6} vinyl vinylColor="#151117" accentColor="#ec8199" rpm={33} autoplay={!reduced} interval={4.8} pauseOnHover loop draggable wheel={false} captions controls backgroundColor="#130f15" paused={!visible || !pageVisible || reduced} dpr={mobile ? 1 : 1.5} ariaLabel="Browse my four hobbies as album sleeves" />
+  </div>;
+}

@@ -1,0 +1,132 @@
+/* Work carousel only — an open, curved exhibition wall. */
+.portfolio-body .work-section .work-concave{min-width:0;position:relative;--wall-metal:#c9a89b;--wall-rose:#f08da4;--wall-edge:#c2a39442;color:#f4edf1}
+.work-concave-kicker{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--wall-metal);font:600 10px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.13em;padding:8px 0 0}
+.work-concave-kicker i{display:inline-block;width:5px;height:5px;background:var(--wall-rose);border-radius:50%;margin-right:8px;box-shadow:0 0 9px #ef819b99;vertical-align:middle}
+.work-concave-stage{position:relative;min-width:0;width:100%;height:clamp(235px,28vw,350px);mask-image:linear-gradient(#000 0 76%,transparent 100%);overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
+.work-concave-stage[data-dragging=true]{cursor:grabbing}
+.work-concave-stage::before{content:'';position:absolute;inset:4% 0 0;background:radial-gradient(ellipse at 50% 72%,#a52a4322,transparent 62%);pointer-events:none}
+.work-concave-wall{position:absolute;inset:0;perspective:850px;perspective-origin:50% 44%;transform-style:preserve-3d}
+.portfolio-body .work-section .work-concave .work-concave-panel{appearance:none;position:absolute;left:50%;top:43%;width:clamp(200px,25.5%,355px);height:auto;aspect-ratio:16/9;min-width:0;min-height:0;padding:0;margin:0;display:block;border:0;background:none;box-shadow:none;border-radius:13px;overflow:visible;cursor:pointer;transform:translate(-50%,-50%) translateX(var(--wall-x)) translateZ(var(--wall-z)) rotateY(var(--wall-turn));opacity:var(--wall-opacity);transition:transform .62s cubic-bezier(.22,.75,.2,1),opacity .35s;backface-visibility:hidden;touch-action:pan-y pinch-zoom;outline-offset:5px}
+.portfolio-body .work-section .work-concave .work-concave-panel[data-far=true]{visibility:hidden;pointer-events:none;opacity:0;transition:none}
+.portfolio-body .work-section .work-concave [data-dragging=true] .work-concave-panel{transition:none;cursor:grabbing}
+.portfolio-body .work-section .work-concave .work-concave-panel::before,.portfolio-body .work-section .work-concave .work-concave-panel::after{content:none}
+.work-concave-art{position:absolute;inset:0;display:block;overflow:hidden;border:1px solid #bda39460;border-radius:13px;background:#171219;box-shadow:0 14px 30px #0006;pointer-events:none;-webkit-box-reflect:below 8px linear-gradient(transparent 52%,#0002 100%)}
+.portfolio-body .work-section .work-concave .work-concave-art .project-art{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;border:0;border-radius:0;overflow:hidden;margin:0;padding:0}
+.portfolio-body .work-section .work-concave .work-concave-art .project-cover-image{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transform:none!important;border:0;border-radius:0}
+.portfolio-body .work-section .work-concave .work-concave-art .project-art::before,.portfolio-body .work-section .work-concave .work-concave-art .project-art::after{content:none}
+.work-concave-edition{position:absolute;right:10px;top:10px;border:1px solid #e9c9b650;border-radius:5px;padding:5px 7px;background:#130e16d9;color:#f0cfca;font:600 9px/1 ui-monospace,monospace;letter-spacing:.08em}
+.work-concave-panel[data-center=true] .work-concave-art{border-color:#e8a0aeaa;box-shadow:0 16px 34px #0009,0 0 24px #a8334c28}
+.work-concave-caption{text-align:center;position:relative;margin:0 auto;max-width:680px;padding:0 12px;min-height:105px}
+.work-concave-caption>span{color:var(--wall-metal);font:600 10px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.13em}
+.portfolio-body .work-section .work-concave-caption h3{font-size:clamp(25px,3vw,38px);line-height:1.1;letter-spacing:-.045em;margin:8px 0;color:#f5eff2}
+.portfolio-body .work-section .work-concave-caption p{margin:0;color:#bdb0b9;font:13px/1.6 Arial,sans-serif}
+.work-concave-navigation{display:flex;align-items:center;justify-content:center;gap:20px;margin:14px 0}
+.work-concave-counter{display:flex;align-items:center;gap:9px;color:#b7a6b0;font:12px/1 ui-monospace,monospace;letter-spacing:.08em}
+.work-concave-counter strong{color:#f2a1b3;font-size:19px}
+.work-concave-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 8px}
+.portfolio-body .work-section .work-concave .work-concave-overview,.portfolio-body .work-section .work-concave .work-concave-actions a{appearance:none;display:inline-flex;justify-content:center;align-items:center;gap:16px;min-width:0;min-height:44px;padding:10px 16px;margin:0;border-radius:8px;border:1px solid #c2a39440;color:#f3e4e9;background:linear-gradient(140deg,#3b2330,#1d151e);font:600 12px/1.2 Arial,sans-serif;letter-spacing:0;text-transform:none;box-shadow:none;transform:none;cursor:pointer}
+.portfolio-body .work-section .work-concave .work-concave-actions a{background:#171218;border-color:#c2a39424;color:#d7c4cc}
+.work-concave-actions span[aria-hidden]{color:var(--wall-rose)}
+.work-concave-index{display:flex;align-items:center;justify-content:center;gap:2px;margin:5px 0}
+.portfolio-body .work-section .work-concave .work-concave-index button{appearance:none;display:grid;place-items:center;min-width:0;min-height:36px;width:30px;height:36px;padding:0;margin:0;background:none;border:0;box-shadow:none;transform:none;cursor:pointer}
+.work-concave-index button span{width:6px;height:6px;border-radius:10px;background:#685761;transition:width .2s,background .2s}
+.work-concave-index button[aria-current=true] span{width:21px;background:var(--wall-rose)}
+.portfolio-body .work-section .work-concave :is(.work-concave-overview,.work-concave-index button)::before,.portfolio-body .work-section .work-concave :is(.work-concave-overview,.work-concave-index button)::after{content:none}
+.portfolio-body .work-section .work-concave button:not(.work-arrow):focus-visible{outline:2px solid #ffc2d0;outline-offset:3px}
+.work-concave-hint{text-align:center;color:#a99aa4;font:11px/1.5 Arial,sans-serif;margin:0 0 10px}.work-concave-hint span{color:var(--wall-rose);margin:0 3px}
+@media(hover:hover){.portfolio-body .work-section .work-concave .work-concave-panel:hover{opacity:1}.portfolio-body .work-section .work-concave :is(.work-concave-overview,.work-concave-actions a):hover{border-color:#d98ca0;color:#fff}}
+@media(max-width:760px){.work-concave-kicker{font-size:8px;letter-spacing:.08em}.work-concave-stage{height:clamp(190px,52vw,305px)}.work-concave-wall{perspective:650px}.portfolio-body .work-section .work-concave .work-concave-panel{width:72%;top:43%;border-radius:9px}.work-concave-art{border-radius:9px;-webkit-box-reflect:below 5px linear-gradient(transparent 65%,#0001)}.work-concave-edition{font-size:8px;right:7px;top:7px;padding:4px 5px}.work-concave-caption{min-height:0;padding:0 4px}.work-concave-caption>span{font-size:9px}.portfolio-body .work-section .work-concave-caption h3{font-size:25px;margin:6px 0}.portfolio-body .work-section .work-concave-caption p{font-size:12px;line-height:1.55}.work-concave-navigation{margin:10px 0;gap:15px}.work-concave-actions{gap:6px}.portfolio-body .work-section .work-concave :is(.work-concave-overview,.work-concave-actions a){padding:10px 11px;gap:7px;font-size:11px}.work-concave-hint{font-size:10px}}
+@media(max-width:370px){.work-concave-stage{height:185px}.work-concave-actions{gap:4px}.portfolio-body .work-section .work-concave :is(.work-concave-overview,.work-concave-actions a){padding:9px 8px;gap:5px}.work-concave-index{gap:0}.portfolio-body .work-section .work-concave .work-concave-index button{width:27px}}
+@media(prefers-reduced-motion:reduce){.portfolio-body .work-section .work-concave .work-concave-panel,.work-concave-index button span{transition:none!important}}
+
+.work-concave-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}.work-concave-tags span{border:1px solid #c2a39428;border-radius:5px;padding:5px 8px;background:#181219;color:#cbbac2;font:10px/1.25 Arial,sans-serif}
+
+/* Exhibition edition: generous panoramic artwork, compact editorial dossier. */
+.portfolio-body .work-section .work-concave{--wall-metal:#d5b5a5;--wall-rose:#f49ab0}
+.work-concave-kicker{padding:10px 0 0}
+.work-concave-stage{height:clamp(300px,34vw,460px);mask-image:linear-gradient(#000 0 78%,transparent 100%)}
+.work-concave-wall{perspective:1100px;perspective-origin:50% 43%}
+.portfolio-body .work-section .work-concave .work-concave-panel{width:clamp(245px,34%,520px);top:43%;border-radius:16px}
+.work-concave-art{border-radius:16px;border-color:#bda39478;box-shadow:0 18px 45px #000a;-webkit-box-reflect:below 10px linear-gradient(transparent 48%,#0003 100%)}
+.work-concave-panel[data-center=true] .work-concave-art{border-color:#e7b2b6bd;box-shadow:0 20px 50px #000a,0 0 24px #b5355128}
+.work-concave-edition{right:13px;top:13px;padding:7px 9px;font-size:10px;border-radius:6px}
+.work-concave-dossier{position:relative;width:min(100%,1040px);margin:-6px auto 0;isolation:isolate;min-width:0;border:1px solid #c2a39442;border-radius:17px;background:radial-gradient(ellipse at 4% 0%,#70304824,transparent 57%),linear-gradient(145deg,#201922,#121016 68%);box-shadow:0 15px 48px #0004,inset 0 1px #e5c4b51a;overflow:hidden}
+.work-concave-dossier-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 24px;border-bottom:1px solid #c2a39425;color:var(--wall-metal);font:600 10px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.13em}
+.work-concave-dossier-head i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--wall-rose);box-shadow:0 0 10px #ef819b80;margin-right:6px;vertical-align:middle}
+.work-concave-dossier-head b{color:var(--wall-rose);font-size:12px;margin-left:6px}
+.work-concave-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px, .36fr);gap:28px;align-items:center;padding:23px 24px 25px}
+.work-concave-caption{text-align:left;margin:0;max-width:none;padding:0;min-height:0;min-width:0}
+.work-concave-caption>span{font-size:10px;letter-spacing:.12em;display:block;color:#d4b4a9}
+.portfolio-body .work-section .work-concave-caption h3{font-size:clamp(30px,3.4vw,46px);line-height:1.04;margin:9px 0 12px;letter-spacing:-.047em;overflow-wrap:anywhere}
+.portfolio-body .work-section .work-concave-caption p{font:14px/1.65 Arial,sans-serif;color:#d0c2ca;max-width:66ch}
+.work-concave-tags{justify-content:flex-start;gap:7px;margin-top:15px}
+.work-concave-tags span{padding:6px 9px;border-radius:5px;background:#d3a6ac0a;border:1px solid #d0aa9e38;color:#e0ccd2;font-size:11px}
+.work-concave-side{display:grid;align-content:center;gap:9px;min-width:0;padding-left:22px;border-left:1px solid #c2a39429}
+.work-concave-side-label{color:#bfa5a1;font:600 9px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.13em}
+.work-concave-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:0;width:100%}
+.portfolio-body .work-section .work-concave .work-concave-overview,.portfolio-body .work-section .work-concave .work-concave-actions a{justify-content:space-between;width:100%;min-height:44px;padding:10px 13px;font-size:12px;gap:8px;text-align:left;text-decoration:none}
+.portfolio-body .work-section .work-concave .work-concave-overview{background:linear-gradient(135deg,#633045,#351c2b);border-color:#ce82967a;box-shadow:inset 0 1px #f3c1c41c}
+.portfolio-body .work-section .work-concave .work-concave-actions a{background:#d9b1b506;border-color:#c2a39429}
+.work-concave-actions>span{font-size:12px;color:#cbbac2}
+.work-concave-gallery-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:12px 24px;border-top:1px solid #c2a39425;background:#0e0b1133}
+.work-concave-navigation{margin:0;gap:11px}
+.work-concave-counter{gap:6px}
+.work-concave-counter strong{font-size:20px}
+.work-concave-index{margin:0;gap:3px}
+.portfolio-body .work-section .work-concave .work-concave-index button{width:23px;min-height:44px;height:44px}
+.work-concave-index button span{width:100%;max-width:18px;height:3px;border-radius:4px;background:#66505d}
+.work-concave-index button[aria-current=true] span{width:100%;background:var(--wall-rose);box-shadow:0 0 8px #e6789240}
+.work-concave-hint{margin:0;text-align:right;max-width:23ch;color:#b9aab4;font-size:11px;line-height:1.5}
+@media(max-width:1000px){.work-concave-gallery-controls{gap:12px}.work-concave-detail{gap:18px}.work-concave-stage{height:clamp(280px,39vw,410px)}}
+@media(max-width:760px){
+  .work-concave-kicker{padding:5px 0 0;font-size:8px}
+  .work-concave-stage{height:clamp(205px,62vw,350px)}
+  .work-concave-wall{perspective:760px}
+  .portfolio-body .work-section .work-concave .work-concave-panel{width:84%;top:43%;border-radius:11px}
+  .work-concave-art{border-radius:11px;-webkit-box-reflect:below 6px linear-gradient(transparent 65%,#0002)}
+  .work-concave-edition{right:8px;top:8px;font-size:9px;padding:5px 6px}
+  .work-concave-dossier{margin:-3px auto 0;border-radius:13px}
+  .work-concave-dossier-head{padding:10px 12px;font-size:8px;letter-spacing:.08em;gap:6px}
+  .work-concave-dossier-head b{margin-left:2px}
+  .work-concave-detail{grid-template-columns:minmax(0,1fr);padding:15px 13px;gap:14px}
+  .work-concave-caption>span{font-size:9px;letter-spacing:.08em}
+  .portfolio-body .work-section .work-concave-caption h3{font-size:28px;margin:6px 0 8px}
+  .portfolio-body .work-section .work-concave-caption p{font-size:13px;line-height:1.55}
+  .work-concave-tags{gap:5px;margin-top:10px}
+  .work-concave-tags span{font-size:10px;padding:5px 7px}
+  .work-concave-side{padding:12px 0 0;border-left:0;border-top:1px solid #c2a39425;gap:6px}
+  .work-concave-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .portfolio-body .work-section .work-concave .work-concave-overview{grid-column:1/-1}
+  .work-concave-actions a:only-of-type{grid-column:1/-1}
+  .portfolio-body .work-section .work-concave .work-concave-actions a{font-size:11px;padding:9px 10px}
+  .work-concave-gallery-controls{grid-template-columns:minmax(0,1fr);padding:9px 12px 12px;gap:5px}
+  .work-concave-index{gap:2px}
+  .portfolio-body .work-section .work-concave .work-concave-index button{width:clamp(20px,8vw,32px);height:34px;min-height:34px}
+  .work-concave-hint{text-align:center;max-width:none;font-size:10px}
+}
+@media(max-width:370px){.work-concave-stage{height:200px}.work-concave-dossier-head{letter-spacing:.04em;font-size:8px}.work-concave-detail{padding:12px 10px}.work-concave-gallery-controls{padding-inline:10px}.work-concave-index{gap:1px}}
+/* Keep indicators visible despite shared portfolio button/span rules. */
+.portfolio-body .work-section .work-concave .work-concave-index button>span{display:block;flex:none;min-width:12px;width:18px;max-width:100%;height:3px;min-height:3px;padding:0;margin:0;opacity:1;visibility:visible;background:#765c6b;border-radius:4px;transform:none}
+.portfolio-body .work-section .work-concave .work-concave-index button[aria-current=true]>span{background:var(--wall-rose);box-shadow:0 0 9px #e6789250}
+@media(max-width:760px){
+  .portfolio-body .work-section .work-concave .work-concave-panel{transform:translate(-50%,-50%) translateX(calc(var(--wall-x) * .78)) translateZ(var(--wall-z)) rotateY(var(--wall-turn))}
+  .portfolio-body .work-section .work-concave .work-concave-index button{min-height:44px;height:44px}
+}
+
+/* Gallery navigation belongs to the artwork, not the project information panel. */
+.work-concave-gallery-controls{
+  width:min(100%,1040px);box-sizing:border-box;margin:0 auto 16px;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-areas:"index navigation hint";gap:16px;
+  padding:0 12px;border:0;background:transparent;
+}
+.work-concave-gallery-controls .work-concave-navigation{grid-area:navigation;justify-self:center;margin:0}
+.work-concave-gallery-controls .work-concave-index{grid-area:index;justify-self:start}
+.work-concave-gallery-controls .work-concave-hint{grid-area:hint;justify-self:end}
+.work-concave-dossier{margin:0 auto}
+@media(max-width:760px){
+  .work-concave-gallery-controls{grid-template-columns:minmax(0,1fr);grid-template-areas:"navigation" "index" "hint";gap:0;padding:0 4px;margin-bottom:12px}
+  .work-concave-gallery-controls .work-concave-index,.work-concave-gallery-controls .work-concave-hint{justify-self:center}
+  .work-concave-gallery-controls .work-concave-hint{text-align:center;max-width:none}
+  .work-concave-gallery-controls .work-concave-navigation{gap:14px}
+}

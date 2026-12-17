@@ -1,0 +1,222 @@
+/* Royal Obsidian — editorial collection surfaces. Scope deliberately excludes Home,
+   navigation, ambient/portrait canvases and welcome screen. No new animation loops. */
+.portfolio-body {
+  --lux-surface:#111014; --lux-raised:#1b171c; --lux-ink:#f5eff0;
+  --lux-muted:#c1b4bc; --lux-metal:#c2a394; --lux-rose:#ef8299;
+  --lux-edge:#a88c7c40; --lux-seam:#ffffff12;
+  --lux-panel:linear-gradient(145deg,#21191e 0%,#151217 38%,#100f13 100%);
+  --lux-card:linear-gradient(155deg,#21191e,#151218 47%,#100f13);
+  --lux-shadow:0 18px 45px #0005,inset 0 1px #ffffff12;
+}
+/* Editorial hierarchy: a single fine rule and quiet numbered labels. */
+.portfolio-body .portfolio-main .p-section {border-bottom-color:#b9a39520;color:var(--lux-ink)}
+.portfolio-body .portfolio-main .p-kicker {border-bottom-color:#c2a39435;padding-bottom:14px;letter-spacing:.16em;color:#b4a6ad}
+.portfolio-body .portfolio-main .p-kicker>span:first-child {color:var(--lux-metal)}
+.portfolio-body .portfolio-main .p-kicker>span:first-child::before {background:var(--lux-metal);box-shadow:0 0 9px #c2a39444}
+.portfolio-body .portfolio-main .p-kicker::after {background:linear-gradient(90deg,#d4b7a5,#ab465e 65%,transparent);width:clamp(90px,17vw,240px)}
+.portfolio-body .portfolio-main .section-heading h2 {font-weight:600;letter-spacing:-.065em;line-height:1.03}
+.portfolio-body .portfolio-main .p-section h2 em {color:#ec8199;background:linear-gradient(115deg,#f3d4d1,#e58b9c 48%,#bb455f);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.portfolio-body .portfolio-main .section-heading p {border-color:#bda08b67;color:var(--lux-muted);line-height:1.65}
+.portfolio-body .portfolio-main :is(.p-eyebrow,.experience-eyebrow,.about-portrait-kicker,.about-hobbies-kicker) {color:var(--lux-metal)}
+/* An inset metal edge, dark lacquer and restrained depth; no heavy blur. */
+.portfolio-body .portfolio-main :is(.about-profile-grid,.journey-timeline,.experience-shelf,.universe-menu,.universe-panel,.work-view-toolbar) {
+  background:var(--lux-panel);border:1px solid var(--lux-edge);border-radius:20px;box-shadow:var(--lux-shadow);
+}
+.portfolio-body .portfolio-main :is(.about-mini-card,.about-hobbies-list>li,.contact-card,.project-card,.shelf-poster,.journey-card,.universe-tiles li) {
+  border:1px solid var(--lux-edge);background:var(--lux-card);border-radius:15px;box-shadow:inset 0 1px #ffffff10,0 8px 20px #0003;
+}
+/* About: gallery-style portrait mat, editorial biography and framed hobby prints. */
+.portfolio-body .about-section.about-refined .about-profile-grid {background:radial-gradient(ellipse at 0% 0%,#61303c30,transparent 58%),var(--lux-panel);padding:clamp(22px,3.2vw,48px)}
+.portfolio-body .about-section.about-refined .about-portrait-card {background:linear-gradient(150deg,#261b21,#111014);border:1px solid #c2a3945c;border-radius:12px;box-shadow:0 16px 36px #0006,inset 0 0 0 4px #0d0b0f}
+.portfolio-body .about-section.about-refined .about-portrait-frame {border:1px solid #ad8e7b65;border-radius:7px}
+.portfolio-body .about-section.about-refined .about-portrait-orbit {opacity:.45}
+.portfolio-body .about-section.about-refined .about-portrait-meta h3 {color:var(--lux-ink);letter-spacing:-.045em}
+.portfolio-body .about-section.about-refined .about-copy .p-lead {color:#f1e7e7}
+.portfolio-body .about-section.about-refined .about-copy>p:not(.p-eyebrow):not(.p-lead) {color:var(--lux-muted)}
+.portfolio-body .about-section.about-refined .about-tags span {border-color:#bca18e40;background:#ffffff04;color:#dfc8c8;border-radius:5px}
+.portfolio-body .about-section .about-mini-card {padding:clamp(15px,2vw,23px);border-left:2px solid #aa7f76}
+.portfolio-body .about-section .about-mini-icon {color:#e3b7a6;border-color:#ad8e7b4d;background:#241b20}
+.portfolio-body .about-section .about-hobbies-list {gap:clamp(10px,1.5vw,20px)}
+.portfolio-body .about-section .about-hobbies-list li {padding:6px;border-radius:13px}
+.portfolio-body .about-section .about-hobby-art {border-radius:7px}
+.portfolio-body .about-section .about-hobby-copy {border-top:0;padding:15px 11px 12px}
+.portfolio-body .about-section .about-hobby-number {top:13px;right:13px;border-color:#c2a39470;color:#e9cab8;background:#151015e8}
+/* Work: presentation frame and an unobtrusive control rail. Retain all view layouts. */
+.portfolio-body .work-section .work-showcase .work-view-toolbar {background:linear-gradient(115deg,#20191e,#121116 64%);border-radius:12px;box-shadow:inset 0 1px #ffffff10}
+.portfolio-body .work-section .work-showcase .work-active .project-card {border-color:#c2a39472;box-shadow:0 20px 44px #0006,inset 0 1px #fff1}
+.portfolio-body .work-section .work-showcase .project-card {border-radius:16px;overflow:hidden}
+.portfolio-body .work-section .project-info {background:linear-gradient(150deg,#231a20,#141217 60%,#101014);color:var(--lux-ink)}
+.portfolio-body .work-section .project-meta {color:#c5a896}
+.portfolio-body .work-section .project-index-pill {color:#f0c4b6;border-color:#c2a39450;background:#332329}
+.portfolio-body .work-section .project-title-row h3 {font-weight:650;letter-spacing:-.045em}
+.portfolio-body .work-section .project-info>p {color:var(--lux-muted)}
+.portfolio-body .portfolio-main .tag-list span {background:#ffffff04;border-color:#b8a29138;border-radius:5px;color:#d5c6cc}
+.portfolio-body .work-section .work-showcase :is(.work-arrow,.work-side,.work-thumbnails button) {border-color:#bda18e40;background:#171319;border-radius:9px}
+.portfolio-body .work-section .work-showcase .work-thumbnails button[aria-current=true] {border-color:#ed92a4;background:#352129;box-shadow:inset 0 -2px #e98a9b}
+.portfolio-body .portfolio-main .reo-scrubber {background:#141116;border-color:var(--lux-edge);border-radius:10px}
+.portfolio-body .portfolio-main .reo-plate details {background:var(--lux-panel);border-color:var(--lux-edge);border-radius:14px;box-shadow:var(--lux-shadow)}
+.portfolio-body .portfolio-main .reo-plate-content a {background:#151216;border-color:var(--lux-edge)}
+/* Skills: compact index, inset technical tiles and restrained active-state accent. */
+.portfolio-body .skills-section .universe-layout {gap:clamp(10px,1.7vw,24px)}
+.portfolio-body .skills-section .universe-menu {background:#121015;padding:12px}
+.portfolio-body .skills-section .universe-panel {background:radial-gradient(ellipse at 100% 0%,#56313b44,transparent 62%),var(--lux-panel)}
+.portfolio-body .skills-section .universe-panel::before {opacity:.42}
+.portfolio-body .skills-section .universe-count {color:#e2b5a7}
+.portfolio-body .skills-section .universe-tiles li {border-radius:11px;background:linear-gradient(150deg,#211b21,#111014);border-color:#b59b8b36}
+.portfolio-body .skills-section .universe-icon {border:1px solid #bca08d40;background:#0e0d11;border-radius:10px}
+.portfolio-body .skills-section .universe-tile-copy p {color:var(--lux-muted)}
+.portfolio-body .skills-section .universe-tab {border-radius:8px;background:#19151a;border-color:#ffffff10}
+.portfolio-body .skills-section .universe-tab>small {background:#241a1e;border-color:#c2a39442;color:#d6b6a7}
+/* Journey: chapter tabs and poster cards, without changing the timeline behaviour. */
+.portfolio-body .journey-section .journey-timeline {padding:clamp(12px,1.9vw,26px)}
+.portfolio-body .journey-section .journey-tabs {background:#0f0d11;border-color:#c2a3942e;border-radius:12px}
+.portfolio-body .journey-section .journey-tabs .experience-control {background:#1b161b;border-color:#ffffff13;border-radius:8px}
+.portfolio-body .journey-section .journey-intro {background:linear-gradient(100deg,#39232a,#19151a 67%);border-color:#c2a39447;border-radius:12px}
+.portfolio-body .journey-section .journey-intro>span {color:#edb8aa}
+.portfolio-body .journey-section .journey-card>.journey-card-art {padding:0;border-bottom:1px solid #bca18d40}
+.portfolio-body .journey-section .journey-card-copy p:not(.experience-eyebrow) {color:var(--lux-muted)}
+.portfolio-body .journey-section .journey-art-index {background:#120d11e8;border-color:#c2a39470;color:#eacbb7}
+/* Picks: collectable numbered plaques, flush project artwork and quiet rank bands. */
+.portfolio-body .top-picks-section .ranked-shelf {background:var(--lux-panel)}
+.portfolio-body .top-picks-section .shelf-rankband {background:linear-gradient(110deg,#35232a,#19151a 72%);border-bottom-color:#bda08b40}
+.portfolio-body .top-picks-section .shelf-rankband .shelf-rank {color:#20161b;-webkit-text-stroke:1.3px #d8b3a0}
+.portfolio-body .top-picks-section .shelf-rankband>div small,.portfolio-body .top-picks-section .shelf-rankmark {color:#d5ad9e}
+.portfolio-body .top-picks-section .shelf-copy h4 {color:var(--lux-ink);letter-spacing:-.04em}
+.portfolio-body .top-picks-section .shelf-pick-description {color:var(--lux-muted)}
+/* Contact: architectural closing panel, with compact inset contact channels. */
+.portfolio-body .portfolio-main .contact-section {background:radial-gradient(ellipse at 95% 100%,#361b293f,transparent 66%)}
+.portfolio-body .contact-section .contact-layout {margin-top:26px;padding:clamp(24px,4vw,60px);border:1px solid var(--lux-edge);border-radius:20px;background:radial-gradient(ellipse at 100% 100%,#542b382c,transparent 70%),var(--lux-panel);box-shadow:var(--lux-shadow)}
+.portfolio-body .contact-section .contact-card {gap:clamp(12px,1.5vw,20px);background:linear-gradient(145deg,#241b22,#131116);border-radius:12px}
+.portfolio-body .contact-section .contact-card::before {background:radial-gradient(ellipse at 100% 0%,#c0978320,transparent 70%)}
+.portfolio-body .contact-section .contact-arrow {border-color:#c2a39449;color:#e0b6a7;background:#20171d}
+.portfolio-body .contact-section .contact-description {color:var(--lux-muted)}
+/* Controls share one pressed state; keyboard outline remains visible. */
+.portfolio-body .work-section .work-showcase .work-view-button[aria-pressed=true],
+.portfolio-body .skills-section .universe-tab[aria-pressed=true],
+.portfolio-body .journey-section .journey-tabs .experience-control[aria-pressed=true] {background:linear-gradient(125deg,#4c2734,#291b23);border-color:#c48992;color:#fff;box-shadow:inset 0 1px #fff2,inset 0 -2px #ce7288}
+.portfolio-body .portfolio-main :is(.experience-link,.project-details) {background:linear-gradient(110deg,#35232a,#20171d);border-color:#c2a39450;color:#f4e8e9;border-radius:7px}
+.portfolio-body .portfolio-main :is(.experience-link,.project-details):focus-visible {outline:2px solid #ff94ad;outline-offset:3px}
+.portfolio-body .project-dialog {border-color:#c2a39465;background:#141116;border-radius:16px;box-shadow:0 28px 80px #0009}
+@media(hover:hover) and (pointer:fine) {
+  .portfolio-body .portfolio-main :is(.about-hobbies-list li,.project-card,.journey-card,.shelf-poster,.contact-card,.universe-tiles li):hover {border-color:#d2a897a6;box-shadow:0 10px 25px #0005,inset 0 1px #ffffff18}
+  .portfolio-body .portfolio-main :is(.experience-link,.project-details):hover {border-color:#e8b4a5;background:linear-gradient(110deg,#55303a,#2b1a23)}
+}
+@media(min-width:901px) {
+  .portfolio-body .portfolio-main .p-section:not(.about-section) {padding-block:clamp(62px,6.8vw,108px)}
+  .portfolio-body .portfolio-main .section-heading {margin:36px 0 30px}
+  .portfolio-body .portfolio-main .section-heading h2 {font-size:clamp(45px,5.5vw,84px)}
+  .portfolio-body .portfolio-main .section-heading p {max-width:320px}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .project-info {padding:clamp(22px,2.6vw,40px)}
+}
+@media(max-width:900px) {
+  .portfolio-body .portfolio-main :is(.about-profile-grid,.journey-timeline,.experience-shelf,.universe-menu,.universe-panel) {border-radius:14px;box-shadow:inset 0 1px #ffffff10}
+  .portfolio-body .contact-section .contact-layout {padding:clamp(14px,3vw,25px);border-radius:15px}
+  .portfolio-body .portfolio-main .p-section h2 em {background:none;-webkit-text-fill-color:currentColor;color:#ee8ca0}
+}
+@media(max-width:600px) {
+  .portfolio-body .portfolio-main .p-kicker {padding-bottom:10px;letter-spacing:.09em}
+  .portfolio-body .portfolio-main .p-section {padding-block:34px}
+  .portfolio-body .portfolio-main .section-heading {margin:22px 0 18px}
+  .portfolio-body .portfolio-main .section-heading h2 {font-size:clamp(31px,8vw,43px)}
+  .portfolio-body .portfolio-main .section-heading p {border-left:0;padding-left:0;font-size:13px;line-height:1.55}
+  .portfolio-body .about-section.about-refined .about-profile-grid {padding:15px}
+  .portfolio-body .about-section .about-mini-card {padding:12px}
+  .portfolio-body .about-section .about-hobbies-list li {padding:4px;border-radius:10px}
+  .portfolio-body .about-section .about-hobby-copy {padding:10px 6px 8px}
+  .portfolio-body .about-section .about-hobby-number {top:8px;right:8px}
+  .portfolio-body .skills-section .universe-menu {padding:7px}
+  .portfolio-body .portfolio-main :is(.project-card,.journey-card,.shelf-poster,.universe-tiles li) {border-radius:10px;box-shadow:inset 0 1px #ffffff0c}
+  .portfolio-body .contact-section .contact-layout {padding:12px;margin-top:17px;gap:20px}
+  .portfolio-body .contact-section .contact-card {padding:11px;gap:10px;min-width:0}
+  .portfolio-body .contact-section .contact-grid {gap:8px}
+  .portfolio-body .contact-section .contact-card-copy strong {overflow-wrap:anywhere}
+  .portfolio-body .contact-section .contact-intro .p-eyebrow {margin-top:0}
+}
+@media(prefers-reduced-motion:reduce) {
+  .portfolio-body .portfolio-main :is(.project-card,.contact-card,.about-hobbies-list li,.journey-card,.shelf-poster) {transition:none;transform:none}
+}
+/* Desktop gallery mount: art is inset like a framed print, not a full-bleed widget. */
+@media(min-width:901px) {
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .project-card-shell {padding:8px;gap:8px;background:#0e0c10}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-active .project-art {border:1px solid #c2a39448;border-radius:10px;min-width:0}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .project-info {border:1px solid #ffffff0c;border-radius:10px}
+  .portfolio-body .portfolio-main .section-heading p {padding-left:20px}
+  .portfolio-body .skills-section .universe-tiles li {min-height:120px}
+  .portfolio-body .journey-section .journey-card>.journey-card-copy {padding:clamp(16px,1.9vw,26px)}
+  .portfolio-body .top-picks-section .ranked-shelf .shelf-copy {padding:clamp(14px,1.5vw,22px)}
+}
+@media(max-width:450px) {
+  .portfolio-body .contact-section .contact-grid {grid-template-columns:minmax(0,1fr)}
+  .portfolio-body .contact-section .contact-card {padding:14px}
+}
+
+/* Curated Picks — a standalone, image-led collector's gallery. */
+.portfolio-body .top-picks-section .curated-picks {
+  --pick-edge:#c2a39442;--pick-muted:#bdb1b8;--pick-metal:#d7b8a6;
+  --pick-rose:#ef8ba0;--pick-ink:#f7f1f1;min-width:0;
+}
+.curated-picks .picks-toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 17px;border-bottom:1px solid var(--pick-edge);margin-bottom:20px}
+.curated-picks .picks-collection {display:flex;align-items:center;gap:13px;min-width:0}
+.curated-picks .picks-diamond {width:12px;height:12px;flex:none;transform:rotate(45deg);border:1px solid var(--pick-metal);box-shadow:inset 0 0 0 3px #110e12;background:#c08083}
+.curated-picks .picks-label,.curated-picks .picks-count small {display:block;font:600 10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--pick-metal)}
+.curated-picks .picks-subtitle {display:block;color:var(--pick-muted);font-size:12px;line-height:1.5;margin-top:4px}
+.curated-picks .picks-controls {display:flex;align-items:center;gap:8px;flex:none}
+.curated-picks .picks-count {display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-right:9px}
+.curated-picks .picks-count strong {font:400 28px/.95 Georgia,serif;color:var(--pick-ink);font-variant-numeric:lining-nums tabular-nums}
+.curated-picks .picks-count small {font-size:8px;letter-spacing:.1em}
+.portfolio-body .curated-picks .picks-nav {display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--pick-edge);border-radius:50%;background:#171318;color:var(--pick-metal);box-shadow:none;transform:none;cursor:pointer;transition:background-color .18s,border-color .18s,color .18s}
+.curated-picks .picks-nav svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.curated-picks .picks-track {display:flex;position:relative;gap:clamp(12px,1.5vw,22px);overflow-x:auto;overflow-y:hidden;min-width:0;max-width:100%;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0 6px}
+.curated-picks .picks-track::-webkit-scrollbar {display:none}
+.curated-picks .picks-card {position:relative;isolation:isolate;flex:0 0 calc((100% - 2 * clamp(12px,1.5vw,22px))/3);min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;padding:clamp(10px,1.15vw,16px);border:1px solid var(--pick-edge);border-radius:13px;background:linear-gradient(155deg,#261b22 0%,#181419 34%,#111014 75%);box-shadow:inset 0 1px #ffffff12;transition:border-color .2s,background-color .2s}
+.curated-picks .picks-card::before {content:"";position:absolute;top:0;left:17%;right:17%;height:1px;background:linear-gradient(90deg,transparent,#e2b4a5a0,transparent);pointer-events:none}
+.curated-picks .picks-card-meta {display:flex;justify-content:space-between;align-items:center;gap:9px;padding:2px 3px 12px;min-height:43px}
+.curated-picks .picks-index {display:flex;align-items:baseline;gap:5px;font:400 clamp(25px,2.7vw,38px)/1 Georgia,serif;letter-spacing:-.07em;color:var(--pick-metal);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.curated-picks .picks-index small {font:500 9px/1 ui-monospace,monospace;letter-spacing:0;color:#aa9299}
+.curated-picks .picks-category {font:600 9px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.09em;color:#d9c5c9;text-align:right;overflow-wrap:anywhere}
+.curated-picks .picks-art-frame {position:relative;isolation:isolate;overflow:hidden;border:1px solid #d8b3a45c;border-radius:8px;background:#0c0b10}
+.portfolio-body .curated-picks .picks-art-frame .project-art {width:100%;height:auto;min-height:0;aspect-ratio:16/9;border:0}
+.portfolio-body .curated-picks .picks-art-frame .project-cover-image {object-fit:contain;object-position:center;transform:none;transition:none}
+.curated-picks .picks-art-corner {position:absolute;right:7px;bottom:7px;width:12px;height:12px;border-right:1px solid #f1d4c8b0;border-bottom:1px solid #f1d4c8b0;pointer-events:none}
+.curated-picks .picks-card-body {flex:1;display:flex;flex-direction:column;min-width:0;padding:19px 4px 0}
+.curated-picks .picks-card-body h4 {color:var(--pick-ink);font-size:clamp(23px,2.4vw,34px);font-weight:600;line-height:1.1;letter-spacing:-.045em;margin:0 0 10px;overflow-wrap:anywhere}
+.curated-picks .picks-card-body p {color:var(--pick-muted);font-size:clamp(12px,1.05vw,14px);line-height:1.65;margin:0 0 22px;overflow-wrap:anywhere}
+.curated-picks .picks-card-actions {display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--pick-edge)}
+.portfolio-body .curated-picks .picks-overview,.portfolio-body .curated-picks .picks-live {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border:1px solid transparent;border-radius:6px;font:600 12px/1.3 Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--pick-ink);background:transparent;box-shadow:none;transform:none;text-decoration:none;cursor:pointer;transition:color .18s,background-color .18s,border-color .18s}
+.portfolio-body .curated-picks .picks-overview {flex:1;min-width:0;padding:9px 10px;background:linear-gradient(110deg,#402630,#24191f);border-color:#ad78855c;text-align:left}
+.portfolio-body .curated-picks .picks-live {flex:none;padding:9px 3px;color:var(--pick-metal)}
+.curated-picks .picks-card-actions svg {width:15px;height:15px;color:var(--pick-rose);flex:none}
+.curated-picks .picks-footer {display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:clamp(12px,2vw,26px);align-items:center;padding-top:16px;margin-top:10px;border-top:1px solid var(--pick-edge)}
+.curated-picks .picks-position {font:600 11px/1.4 ui-monospace,Consolas,monospace;color:var(--pick-metal);white-space:nowrap;font-variant-numeric:tabular-nums}
+.curated-picks .picks-position span {color:#a79aa3}
+.curated-picks .picks-progress {display:flex;gap:5px;max-width:220px;justify-self:center;width:100%}
+.curated-picks .picks-progress span {height:2px;flex:1;background:#c2a39432;border-radius:2px;transition:background-color .2s}
+.curated-picks .picks-progress span[data-visible=true] {background:linear-gradient(90deg,#c2a394,#e88ba1)}
+.curated-picks .picks-hint {font-size:11px;color:var(--pick-muted);white-space:nowrap}.curated-picks .picks-hint span {color:var(--pick-rose);margin-left:4px}
+.portfolio-body .curated-picks :is(.picks-nav,.picks-track,.picks-overview,.picks-live):focus-visible {outline:2px solid var(--pick-rose);outline-offset:2px}
+@media(hover:hover) and (pointer:fine) {
+  .curated-picks .picks-card:hover {border-color:#d7b8a694}
+  .portfolio-body .curated-picks .picks-nav:hover,.portfolio-body .curated-picks .picks-overview:hover {background:#49303a;border-color:#e5adac;color:white}
+  .portfolio-body .curated-picks .picks-live:hover {color:#fff;border-color:var(--pick-edge)}
+}
+@media(max-width:900px) {.curated-picks .picks-card {flex-basis:calc((100% - clamp(12px,1.5vw,22px))/2)}.curated-picks .picks-card-body h4 {font-size:27px}}
+@media(max-width:600px) {
+  .curated-picks .picks-toolbar {gap:8px;padding-bottom:12px;margin-bottom:12px}.curated-picks .picks-collection {gap:8px}.curated-picks .picks-diamond {width:9px;height:9px}.curated-picks .picks-label {font-size:9px;letter-spacing:.07em}.curated-picks .picks-subtitle {font-size:10px}.curated-picks .picks-count {display:none}.curated-picks .picks-controls {gap:5px}
+  .curated-picks .picks-card {flex-basis:88%;padding:11px;border-radius:11px}.curated-picks .picks-card-meta {padding-bottom:9px;min-height:36px}.curated-picks .picks-index {font-size:29px}.curated-picks .picks-card-body {padding-top:14px}.curated-picks .picks-card-body h4 {font-size:25px}.curated-picks .picks-card-body p {font-size:12px;line-height:1.55;margin-bottom:16px}.curated-picks .picks-card-actions {padding-top:10px;gap:8px}.curated-picks .picks-footer {gap:9px;margin-top:7px;padding-top:11px}.curated-picks .picks-hint {font-size:10px}.curated-picks .picks-progress {gap:3px}
+}
+@media(prefers-reduced-motion:reduce) {.curated-picks * {transition:none!important;scroll-behavior:auto!important}}
+/* Do not inherit the Home reveal button's decorative arrow or grid spacing. */
+.portfolio-body .curated-picks :is(.picks-nav,.picks-overview)::after {content:none}
+.portfolio-body .curated-picks .picks-nav {justify-content:center;align-content:center;gap:0}
+.portfolio-body .curated-picks .picks-art-frame .project-cover-image {object-fit:cover}
+
+
+/* Top Picks — oversized outline ranking, partially tucked behind the art. */
+.curated-picks .picks-card-meta {justify-content:flex-end;min-height:0;padding:3px 3px 10px}
+.curated-picks .picks-ranked-art {position:relative;isolation:isolate;min-width:0;display:grid;grid-template-columns:23% minmax(0,1fr);align-items:stretch}
+.curated-picks .picks-rank {position:absolute;z-index:0;left:-3px;top:0;width:36%;height:100%;overflow:visible;pointer-events:none;color:#bea9ab;transition:color .2s}
+.curated-picks .picks-rank text {font-family:Arial,Helvetica,sans-serif;font-size:164px;font-weight:900;fill:#171318;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;paint-order:stroke fill}
+.curated-picks .picks-ranked-art .picks-art-frame {grid-column:2;z-index:1;box-shadow:-8px 0 18px #0c0a0e80}
+@media(hover:hover) and (pointer:fine) {.curated-picks .picks-card:hover .picks-rank {color:var(--pick-rose)}}
+@media(max-width:600px) {.curated-picks .picks-card-meta {padding:1px 2px 9px;min-height:0}.curated-picks .picks-rank {left:-2px}}
+@media(prefers-reduced-motion:reduce) {.curated-picks .picks-rank {transition:none}}

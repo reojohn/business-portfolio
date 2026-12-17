@@ -1,0 +1,102 @@
+/* Standalone portrait effect. No changes to the portrait engine or global cursor. */
+#hero .portrait-peer-layer{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;isolation:isolate;opacity:1}
+#hero .portrait-peer-layer[data-ready=false]{visibility:hidden}
+#hero .portrait-peer{position:absolute;width:0;height:0;color:var(--peer-color);animation:portrait-peer-enter .78s cubic-bezier(.19,1,.22,1) var(--peer-delay) both}
+#hero .portrait-peer-follow{transform:translate(var(--hero-x,0px),var(--hero-y,0px));transition:transform .26s cubic-bezier(.2,.75,.3,1)}
+#hero .portrait-peer-motion{position:absolute;width:0;height:0;animation:portrait-peer-roam var(--peer-duration) cubic-bezier(.45,.04,.55,.96) var(--peer-phase) infinite both;will-change:transform}
+/* Rich, static surfaces with compositor-only motion: no backdrop-filter. */
+#hero .portrait-peer-pointer{position:absolute;width:25px;height:30px;top:-2px;left:-2px;overflow:visible;filter:drop-shadow(0 2px 3px #0008)}
+#hero .portrait-peer[data-side=left] .portrait-peer-pointer{transform:scaleX(-1);left:-22px}
+#hero .portrait-peer-label{position:absolute;top:25px;left:14px;display:flex;align-items:center;width:max-content;max-width:none;white-space:nowrap;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--peer-color) 65%,#30242e);border-radius:9px;background:linear-gradient(145deg,color-mix(in srgb,var(--peer-color) 17%,#20151e),#18121bea);box-shadow:inset 0 1px #ffffff12,0 7px 18px #0008;color:#fff2f4;padding:8px 11px}
+#hero .portrait-peer[data-side=left] .portrait-peer-label{left:auto;right:14px}
+#hero .portrait-peer-label strong{display:flex;align-items:center;gap:7px;font:700 15px/1.25 Arial,sans-serif;color:var(--peer-color);letter-spacing:.01em}
+#hero .portrait-peer-status{display:block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--peer-color);box-shadow:0 0 7px color-mix(in srgb,var(--peer-color) 45%,transparent)}
+/* Distinct message surfaces; no changing layout during animation. */
+#hero .portrait-peer-message{position:absolute;top:calc(100% + 6px);left:0;display:block;width:max-content;max-width:184px;box-sizing:border-box;white-space:normal;padding:10px 12px;border:1px solid color-mix(in srgb,var(--peer-color) 38%,#201923);border-left:2px solid var(--peer-color);border-radius:9px;background:linear-gradient(145deg,#29212bfa,#15121afc);box-shadow:inset 0 1px #ffffff0d,0 9px 20px #0006;color:#fff5f7;font:500 15px/1.4 Arial,sans-serif;letter-spacing:.005em;opacity:0;animation:portrait-peer-comment calc(var(--peer-duration) * .66) ease var(--peer-phase) infinite both}
+#hero .portrait-peer[data-side=left] .portrait-peer-message{left:auto;right:0;border-left-width:1px;border-right:2px solid var(--peer-color)}
+#hero .portrait-peer-selection{position:absolute;opacity:0;animation:portrait-peer-select 10.4s ease-in-out .3s infinite both;color:#f6a8bb80}
+#hero .portrait-peer-selection i{position:absolute;width:17px;height:17px;border:solid currentColor;border-width:0}
+#hero .portrait-peer-selection i:nth-child(1){left:0;top:0;border-left-width:1px;border-top-width:1px}
+#hero .portrait-peer-selection i:nth-child(2){right:0;top:0;border-right-width:1px;border-top-width:1px}
+#hero .portrait-peer-selection i:nth-child(3){left:0;bottom:0;border-left-width:1px;border-bottom-width:1px}
+#hero .portrait-peer-selection i:nth-child(4){right:0;bottom:0;border-right-width:1px;border-bottom-width:1px}
+#hero .portrait-peer-demo{position:absolute;left:50%;top:9%;transform:translateX(-50%);color:#d6b1bd;font:600 8px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.13em;opacity:.75;white-space:nowrap}
+#hero .portrait-peer-layer[data-running=false] :is(.portrait-peer,.portrait-peer-motion,.portrait-peer-message,.portrait-peer-selection){animation-play-state:paused}
+#hero .portrait-peer-layer[data-running=false] .portrait-peer-motion{will-change:auto}
+@keyframes portrait-peer-enter{from{opacity:0;transform:translate(var(--peer-entry),-16px) scale(.9)}to{opacity:1;transform:translate(0,0) scale(1)}}
+/* Continuous waypoint motion. Only transform changes during the travel. */
+@keyframes portrait-peer-roam{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(var(--peer-x1),var(--peer-y1),0)}40%{transform:translate3d(var(--peer-x2),var(--peer-y2),0)}60%{transform:translate3d(var(--peer-x3),var(--peer-y3),0)}80%{transform:translate3d(var(--peer-x4),var(--peer-y4),0)}}
+@keyframes portrait-peer-comment{0%,8%,100%{opacity:0;transform:translate3d(0,-4px,0)}14%,79%{opacity:1;transform:translate3d(0,0,0)}86%,99%{opacity:0;transform:translate3d(0,3px,0)}}
+@keyframes portrait-peer-select{0%,69%,100%{opacity:0;transform:scale(1.06)}78%,89%{opacity:1;transform:scale(1)}96%{opacity:0;transform:scale(1)}}
+@media(max-width:1050px){
+  #hero .portrait-peer-label{padding:7px 9px}
+  #hero .portrait-peer-label strong{font-size:14px}
+  #hero .portrait-peer-message{max-width:142px;font-size:14px;padding:8px 10px}
+}
+@media(max-width:740px){
+  #hero .portrait-peer[data-peer="2"],#hero .portrait-peer[data-peer="3"]{display:none}
+  #hero .portrait-peer-pointer{width:19px;height:23px}
+  #hero .portrait-peer[data-side=left] .portrait-peer-pointer{left:-17px}
+  #hero .portrait-peer-label{top:19px;left:7px;padding:5px 7px;border-radius:7px;max-width:100px}
+  #hero .portrait-peer[data-side=left] .portrait-peer-label{right:7px}
+  #hero .portrait-peer-label strong{font-size:12px;gap:4px}
+  #hero .portrait-peer-status{width:5px;height:5px}
+  #hero .portrait-peer-message{max-width:100px;font-size:13px;line-height:1.35;padding:7px 8px;top:calc(100% + 5px);border-radius:7px}
+  #hero .portrait-peer-demo{top:14%;font-size:7px}
+  #hero .portrait-peer-selection i{width:12px;height:12px}
+  #hero .portrait-peer-follow{transform:none;transition:none}
+  #hero .portrait-peer[data-peer="0"] .portrait-peer-motion{animation-duration:11s}
+  #hero .portrait-peer[data-peer="1"] .portrait-peer-motion{animation-duration:12.5s}
+}
+@media(max-width:360px){
+  #hero .portrait-peer-label{padding:5px 6px;max-width:90px}
+  #hero .portrait-peer-label strong{font-size:12px;gap:3px}
+  #hero .portrait-peer-message{max-width:91px;padding:6px 7px;font-size:12px}
+}
+@media(max-height:480px) and (orientation:landscape){#hero .portrait-peer-layer{display:none}}
+@media(prefers-reduced-motion:reduce){#hero .portrait-peer-layer :is(.portrait-peer,.portrait-peer-motion,.portrait-peer-message,.portrait-peer-selection){animation:none!important}#hero .portrait-peer-follow{transform:none;transition:none}#hero .portrait-peer-message{opacity:1;transform:none}#hero .portrait-peer-selection{display:none}}
+
+/* Small, local WebP portraits. Static images move with their existing cursor layer. */
+#hero .portrait-peer-label{padding:5px 11px 5px 5px;min-height:42px}
+#hero .portrait-peer-label strong{gap:8px}
+#hero .portrait-peer-avatar{position:relative;display:block;flex:0 0 32px;width:32px;height:32px;border:1px solid color-mix(in srgb,var(--peer-color) 75%,#251b25);border-radius:50%;box-sizing:border-box;background:#211923;box-shadow:0 0 0 2px #0d0a114d}
+#hero .portrait-peer-avatar img{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover;pointer-events:none}
+#hero .portrait-peer-avatar .portrait-peer-status{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border:2px solid #201722;box-sizing:content-box;box-shadow:none}
+@media(max-width:1050px){
+  #hero .portrait-peer-avatar{flex-basis:28px;width:28px;height:28px}
+  #hero .portrait-peer-label{min-height:38px;padding:4px 9px 4px 4px}
+  #hero .portrait-peer-label strong{gap:6px}
+}
+@media(max-width:740px){
+  #hero .portrait-peer-label{min-height:30px;padding:3px 6px 3px 3px;max-width:none}
+  #hero .portrait-peer-avatar{flex-basis:22px;width:22px;height:22px}
+  #hero .portrait-peer-label strong{gap:5px}
+  #hero .portrait-peer-avatar .portrait-peer-status{width:5px;height:5px;border-width:1px}
+}
+@media(max-width:360px){
+  #hero .portrait-peer-avatar{flex-basis:20px;width:20px;height:20px}
+  #hero .portrait-peer-label{min-height:28px;padding:3px 5px 3px 3px}
+  #hero .portrait-peer-label strong{gap:4px}
+}
+
+/* Exit in sync with Back to dots: preserve the current roaming position and
+   move the nested follow layer independently, without restarting its keyframes.
+   Normally completes during the reverse morph; layer retention handles slow frames. */
+#hero .portrait-peer-layer{transition:opacity .60s cubic-bezier(.4,0,.25,1)}
+#hero .portrait-peer-layer[data-exiting=true]{opacity:0}
+#hero .portrait-peer-layer[data-exiting=true] .portrait-peer-follow{
+  transform:translate3d(calc(var(--hero-x,0px) + var(--peer-entry) * 1.25),calc(var(--hero-y,0px) - 18px),0) scale(.94);
+  transition:transform .60s cubic-bezier(.22,.65,.35,1);
+}
+/* Freeze the current comment/selection phase so no new message appears mid-exit.
+   Roaming keeps flowing on its own compositor layer while the cursors fade. */
+#hero .portrait-peer-layer[data-exiting=true] :is(.portrait-peer-message,.portrait-peer-selection){animation-play-state:paused}
+@media(max-width:740px){
+  #hero .portrait-peer-layer[data-exiting=true] .portrait-peer-follow{
+    transform:translate3d(calc(var(--peer-entry) * .6),-12px,0) scale(.96);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #hero .portrait-peer-layer{transition:none}
+  #hero .portrait-peer-layer[data-exiting=true] .portrait-peer-follow{transform:none;transition:none}
+}

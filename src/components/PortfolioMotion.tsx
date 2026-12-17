@@ -12,7 +12,7 @@ export default class PortfolioMotion extends React.Component {
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.signature-nav .signature-links a,.portfolio-nav .nav-links a,.mobile-drawer-links a'));
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const targets = Array.from(body.querySelectorAll<HTMLElement>('.p-kicker,.about-grid > div,.about-foot,.section-heading,.project-card,.skill-card,.contact-section > h2,.contact-section > p,.contact-section > .p-primary'));
+    const targets = Array.from(body.querySelectorAll<HTMLElement>('.p-kicker,.about-copy,.section-heading,.contact-intro'));
     let observer: IntersectionObserver | null = null, frame = 0, pointerFrame = 0;
     let active: HTMLElement | null = null, activeCard: HTMLElement | null = null, x = 0, y = 0;
     let cardRect: DOMRect | null = null;
@@ -56,7 +56,7 @@ export default class PortfolioMotion extends React.Component {
       observer?.disconnect(); observer = null;
       clearPointer();
       for (const el of targets) el.classList.remove('motion-enter');
-      if (motion.matches || !('IntersectionObserver' in window)) return;
+      if (motion.matches || !fine.matches || matchMedia('(max-width: 900px)').matches || new URLSearchParams(location.search).get('record')==='1' || !('IntersectionObserver' in window)) return;
       observer = new IntersectionObserver(entries => {
         for (const entry of entries) if (entry.isIntersecting) {
           const el = entry.target as HTMLElement;

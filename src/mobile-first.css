@@ -1,0 +1,167 @@
+/* Mobile First — final cascade, deliberately scoped to phone/tablet widths.
+   Desktop (>1024px) keeps the approved Royal Obsidian design. */
+@media (max-width:1024px) {
+  .portfolio-body .portfolio-main .p-section:not(.about-section),
+  .portfolio-body .portfolio-main .about-section.p-section {padding-block:clamp(25px,4vw,44px);padding-inline:clamp(14px,4vw,34px)}
+  .portfolio-body .portfolio-main .section-heading {margin:clamp(15px,2.5vw,24px) 0 clamp(12px,2vw,20px);gap:8px 16px}
+  .portfolio-body .portfolio-main .section-heading p {margin:0;line-height:1.5}
+  .portfolio-body .portfolio-main .p-kicker {gap:8px;padding-bottom:10px}
+  .portfolio-body .portfolio-main .p-kicker>span:last-child{text-align:right}
+  .portfolio-body .digital-nexus {padding-block:20px;margin-inline:clamp(14px,4vw,34px)}
+  .digital-nexus .nexus-main{gap:12px;padding:clamp(12px,2.5vw,24px)}
+  .digital-nexus .nexus-copy p{margin-bottom:12px;max-width:60ch}
+  .digital-nexus .nexus-hint{margin-top:10px}
+  .digital-nexus .nexus-inspector{min-height:0}
+  .digital-nexus .nexus-bottom button,.digital-nexus .nexus-action{min-height:44px}
+  .portfolio-body .curated-picks .picks-track,.portfolio-body .journey-cards,.work-showcase .work-thumbnails{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+}
+@media (min-width:601px) and (max-width:1024px) {
+  .portfolio-body .about-section.about-refined .about-profile-grid{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(16px,3vw,26px);padding:18px;align-items:center}
+  .portfolio-body .about-section.about-refined .about-profile-grid h2.about-headline{font-size:clamp(29px,4.2vw,42px)}
+  .portfolio-body .about-section.about-refined .about-portrait-card{width:100%}
+  .portfolio-body .about-section .about-hobbies-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .portfolio-body .about-section .about-hobby-copy{padding:8px}
+  .digital-nexus .nexus-main{grid-template-columns:minmax(0,1fr)}
+  .digital-nexus .nexus-copy h2{font-size:clamp(38px,5.5vw,53px);margin:12px 0}
+  .digital-nexus .nexus-copy h2 br{display:none}.digital-nexus .nexus-copy h2 em::before{content:' '}
+  .digital-nexus .nexus-stage{height:clamp(310px,47vw,400px)}
+  .portfolio-body .contact-section .contact-layout{gap:16px;padding:18px}
+}
+@media (max-width:600px) {
+  .portfolio-body .portfolio-main .p-section:not(.about-section),.portfolio-body .portfolio-main .about-section.p-section{padding-block:25px;padding-inline:14px}
+  .portfolio-body .portfolio-main .section-heading{margin:15px 0 13px;gap:6px}
+  .portfolio-body .portfolio-main .section-heading h2{font-size:clamp(31px,8.8vw,43px);line-height:1.07}
+  .portfolio-body .portfolio-main .section-heading p{font-size:13px;line-height:1.45;margin:0;max-width:100%}
+  .portfolio-body .portfolio-main .p-kicker{font-size:8px;letter-spacing:.055em;padding-bottom:8px}
+  /* Portrait and copy retain their full content, not a truncated bio. */
+  .portfolio-body .about-section.about-refined .about-profile-grid{padding:12px;margin-top:12px;gap:14px}
+  .portfolio-body .about-section.about-refined .about-portrait-card{width:min(100%,220px)}
+  .portfolio-body .about-section.about-refined .about-portrait-frame{aspect-ratio:1.05}
+  .portfolio-body .about-section .about-portrait-meta{padding:9px 10px;gap:5px}
+  .portfolio-body .about-section .about-portrait-meta h3{font-size:20px}
+  .portfolio-body .about-section .about-portrait-meta p{font-size:11px;line-height:1.35}
+  .portfolio-body .about-section.about-refined .about-profile-grid h2.about-headline{font-size:clamp(27px,7.6vw,36px);margin-bottom:9px}
+  .portfolio-body .about-section.about-refined .about-copy .p-eyebrow{margin-bottom:8px}
+  .portfolio-body .about-section.about-refined .about-copy .p-lead{font-size:17px;line-height:1.45;margin-bottom:9px}
+  .portfolio-body .about-section.about-refined .about-copy p:not(.p-eyebrow):not(.p-lead){font-size:13px;line-height:1.55;margin-bottom:9px}
+  .portfolio-body .about-section .about-tags{margin:8px 0;gap:5px}
+  .portfolio-body .about-section .about-values-heading{margin-top:14px;padding-block:8px}
+  .portfolio-body .about-section .about-cards{gap:6px;padding-top:7px}
+  .portfolio-body .about-section.about-refined .about-mini-card{padding:9px;gap:9px}
+  .portfolio-body .about-section.about-refined .about-mini-card p{font-size:12px;line-height:1.4}
+  .portfolio-body .about-section .about-hobbies{margin-top:20px}
+  .portfolio-body .about-section .about-hobbies-heading{margin-bottom:10px}
+  .portfolio-body .about-section .about-hobbies-list{gap:7px}
+  .portfolio-body .about-section .about-hobbies-list li{padding:3px}
+  .portfolio-body .about-section .about-hobby-copy{padding:7px 5px}
+  .portfolio-body .about-section .about-hobby-copy strong{font-size:15px}
+  .portfolio-body .about-section .about-hobby-copy small{font-size:11px}
+  /* Keep all six Work layouts and native scroll/swipe controls. */
+  .portfolio-body .work-section .work-view-toolbar{padding:5px;margin-bottom:7px;gap:5px}
+  .portfolio-body .work-section .work-view-switch{gap:3px;padding:2px}
+  .portfolio-body .work-section .work-showcase .work-view-button{min-height:44px;padding:4px 2px;line-height:1.15}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails>button{flex-basis:40%;min-width:0}
+  .portfolio-body .work-section .work-browser-hint{font-size:11px;line-height:1.4}
+  .portfolio-body .work-section .reo-scrubber{margin:6px 0 3px;padding:7px 9px}
+  /* A compact mobile graph: the same glass interface and outer nodes. */
+  .portfolio-body .digital-nexus{margin-inline:12px;padding-block:14px}
+  .digital-nexus .nexus-top,.digital-nexus .nexus-bottom{padding:7px 10px;letter-spacing:.03em;font-size:8px}
+  .digital-nexus .nexus-main{padding:11px 7px;gap:8px}
+  .digital-nexus .nexus-copy{padding-inline:5px}
+  .digital-nexus .nexus-copy h2{font-size:clamp(31px,9vw,44px);margin:8px 0;letter-spacing:-.065em}
+  .digital-nexus .nexus-copy h2 br{display:none}
+  .digital-nexus .nexus-copy h2 em::before{content:' '}
+  .digital-nexus .nexus-copy p{font-size:13px;line-height:1.5;margin-bottom:10px;max-width:100%}
+  .digital-nexus .nexus-stats{padding-top:8px;gap:4px;max-width:none}
+  .digital-nexus .nexus-stats a{gap:4px;min-height:44px}
+  .digital-nexus .nexus-stats strong{font-size:24px}
+  .digital-nexus .nexus-stats a span{font-size:10px}
+  .digital-nexus .nexus-hint{margin-top:5px;line-height:1.35;font-size:11px}
+  .digital-nexus .nexus-visual{gap:6px}
+  .digital-nexus .nexus-stage{height:clamp(265px,78vw,330px);perspective:1400px;touch-action:pan-y pinch-zoom}
+  .digital-nexus .nexus-floating-panel{inset:10% 14%;box-shadow:inset 0 1px #f9d8e526,0 2px 0 #654050,0 14px 28px #0009}
+  .digital-nexus button.nexus-node{width:clamp(80px,26vw,114px);min-height:52px;padding:6px 5px;gap:3px;box-shadow:inset 0 1px #fbd5dc30,0 2px 0 #281925,0 7px 13px #0009}
+  .digital-nexus .nexus-node strong{font-size:12px;line-height:1.15}
+  .digital-nexus .nexus-node-kind{font-size:7px}
+  .digital-nexus .nexus-node small{font-size:9px;line-height:1.15}
+  .digital-nexus button.nexus-hub{width:60px;height:60px;min-height:60px}
+  .digital-nexus .nexus-hub small{font-size:7px}
+  .digital-nexus .nexus-inspector{padding:10px;gap:7px;min-height:0}
+  .digital-nexus .nexus-inspector strong{font-size:15px}
+  .digital-nexus .nexus-inspector p{font-size:12px;line-height:1.45}
+  .digital-nexus .nexus-inspector .nexus-action{min-height:44px;font-size:12px;align-self:flex-start}
+  .digital-nexus .nexus-bottom button{min-height:44px;max-width:48%;padding:5px 7px;font-size:10px}
+  /* Readable two-column technical tiles; preserve every category and detail. */
+  .portfolio-body .skills-section .universe-menu{padding:5px;gap:4px}
+  .portfolio-body .skills-section .universe-tab{min-height:44px;padding:6px;gap:5px}
+  .portfolio-body .skills-section .universe-tab>span{font-size:12px}
+  .portfolio-body .skills-section .universe-panel{padding:10px;gap:8px}
+  .portfolio-body .skills-section .universe-tiles li{min-height:0;padding:8px;gap:5px}
+  .portfolio-body .skills-section .universe-tile-copy p{font-size:11px;line-height:1.4}
+  .portfolio-body .skills-section .universe-tile-copy strong{font-size:14px}
+  .portfolio-body .journey-section .journey-timeline{padding:7px}
+  .portfolio-body .journey-section .journey-intro{margin:8px 0;padding:9px}
+  .portfolio-body .journey-section .journey-card{flex-basis:min(85%,290px)}
+  .portfolio-body .journey-section .journey-card-copy{padding:10px}
+  .portfolio-body .journey-section .journey-card-copy p:not(.experience-eyebrow){font-size:12px;line-height:1.45}
+  /* Keep the ranked digits and a visible next card; natural snap scrolling. */
+  .portfolio-body .top-picks-section .curated-picks{padding:0}
+  .curated-picks .picks-toolbar{margin-bottom:8px;padding-bottom:8px}
+  .curated-picks .picks-card{flex-basis:86%;padding:9px}
+  .curated-picks .picks-card-body{padding:11px 2px 0}
+  .curated-picks .picks-card-body h4{font-size:23px;margin-bottom:6px}
+  .curated-picks .picks-card-body p{font-size:13px;line-height:1.45;margin-bottom:12px}
+  .curated-picks .picks-card-actions{padding-top:8px;gap:6px}
+  .curated-picks .picks-footer{margin-top:5px;padding-top:8px}
+  .portfolio-body .contact-section .contact-layout{padding:11px;gap:12px;margin-top:12px}
+  .portfolio-body .contact-section .contact-intro h2{font-size:clamp(31px,8.6vw,42px);margin-bottom:9px}
+  .portfolio-body .contact-section .contact-description{font-size:13px;line-height:1.5;margin-bottom:10px}
+  .portfolio-body .contact-section .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .portfolio-body .contact-section .contact-card{padding:9px;gap:6px;min-height:0;min-width:0}
+  .portfolio-body .contact-section .contact-card-copy strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+  .portfolio-body .contact-section .contact-card .contact-icon{width:32px;height:32px;flex-basis:32px}
+  .portfolio-body .contact-section .contact-action{font-size:11px;padding-top:6px}
+  .portfolio-body .contact-section .contact-signoff{margin-top:8px;padding-top:8px;gap:5px;line-height:1.4}
+  .portfolio-body .project-dialog .dialog-close{min-width:44px;min-height:44px}
+  .portfolio-body .project-dialog .dialog-copy{padding:14px}
+  .portfolio-body .project-dialog .dialog-copy h2{font-size:29px}
+}
+@media(max-width:350px){
+  .portfolio-body .portfolio-main .p-section:not(.about-section),.portfolio-body .portfolio-main .about-section.p-section{padding-inline:11px}
+  .portfolio-body .digital-nexus{margin-inline:9px}
+  .digital-nexus .nexus-stage{height:265px}
+  .digital-nexus button.nexus-node{width:80px;padding:5px 4px;min-height:50px}
+  .digital-nexus .nexus-node strong{font-size:11px}
+  .digital-nexus .nexus-node small{font-size:8px}
+  .digital-nexus button.nexus-hub{width:54px;height:54px;min-height:54px}
+  .portfolio-body .contact-section .contact-grid{grid-template-columns:1fr}
+  .portfolio-body .contact-section .contact-card{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;column-gap:9px}
+  .portfolio-body .contact-section .contact-card-top{grid-row:1/3;grid-column:1;display:block}
+  .portfolio-body .contact-section .contact-card-top .contact-arrow{display:none}
+  .portfolio-body .contact-section .contact-card-copy,.portfolio-body .contact-section .contact-action{grid-column:2}
+  .portfolio-body .contact-section .contact-action{border:0;padding:0}
+}
+@media(max-width:1024px) and (pointer:coarse){
+  .portfolio-body .portfolio-nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .portfolio-body .digital-nexus .nexus-energy{filter:none}
+  .portfolio-body .motion-enter{animation:none}
+  .portfolio-body .project-card:hover,.portfolio-body .about-portrait-card:hover{transform:none}
+  .portfolio-body .p-section{scroll-margin-top:calc(70px + env(safe-area-inset-top))}
+}
+
+/* Tablet: use the available horizontal space instead of stacking desktop-size panels. */
+@media (min-width:601px) and (max-width:1024px) {
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .project-card-shell{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:7px;padding:7px}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-active .project-art{align-self:center;border:1px solid #c2a39438;border-radius:8px}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .project-info{padding:12px;min-height:0}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .project-info p{font-size:13px;line-height:1.45}
+  .portfolio-body .work-section .work-showcase .work-browser-spotlight .work-thumbnails>button{flex-basis:clamp(135px,24vw,190px)}
+  .portfolio-body .journey-section .journey-cards{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:9px;padding-bottom:8px}
+  .portfolio-body .journey-section .journey-card{flex:0 0 clamp(220px,35vw,300px);scroll-snap-align:start}
+  .portfolio-body .journey-section .journey-card>.journey-card-copy{padding:12px}
+  .portfolio-body .journey-section .journey-mobile-hint{display:block;text-align:center;font-size:11px;line-height:1.4;color:#e9b7c6;margin:6px 0 0}
+  .portfolio-body .journey-section .journey-tabs .experience-control{min-height:66px;padding:9px;gap:7px}
+  .portfolio-body .journey-section .journey-intro{margin:10px 0;padding:12px}
+  .portfolio-body .contact-section .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .portfolio-body .contact-section .contact-card{min-height:0;padding:12px;gap:8px}
+}

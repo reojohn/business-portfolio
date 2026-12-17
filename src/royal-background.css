@@ -1,0 +1,30 @@
+/* Home only: the source artwork is already darkened. Keep its opacity
+   independent of the original portrait renderer, particles and UI. */
+#hero.signature-hero {
+  --royal-hall-image: url('/assets/royal-hall-desktop.webp');
+  --royal-hall-opacity: .34;
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  #hero.signature-hero {
+    --royal-hall-image: url('/assets/royal-hall-mobile.webp');
+    --royal-hall-opacity: .30;
+  }
+}
+
+#hero.signature-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--royal-hall-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: var(--royal-hall-opacity);
+}
+
+/* Keep the original clean capture appearance in recording mode. */
+#hero.signature-hero[data-performance-mode='recording']::after {
+  content: none;
+}

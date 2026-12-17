@@ -1,4 +1,4 @@
-import React, {useRef,useState} from 'react';
+import React, {useEffect,useRef,useState} from 'react';
 import ArrowIcon from './ArrowIcon';
 
 type SkillGroup = {title:string; detail:string; items:readonly string[]};
@@ -76,4 +76,60 @@ export function ProjectShelf<T extends ShelfProject>({projects,renderArt,onOpen,
   return <div className={`experience-shelf${ranked?' ranked-shelf':' originals-shelf'}`}><div className="shelf-header"><div><p className="experience-eyebrow">{ranked?'CURATED / SELECTED PROJECTS':'REO / PROJECT COLLECTION'}</p>{!ranked&&<h3>Originals<span>.</span></h3>}<p>{ranked?'Five selected projects across development, research and creative technology.':'Explore my original applications and research projects.'}</p></div><div className="shelf-arrows"><span className="shelf-total">{String(projects.length).padStart(2,'0')}<small>PROJECTS</small></span><button type="button" className="experience-control" aria-label={ranked?'Previous top picks':'Previous original projects'} onClick={()=>move(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" className="experience-control" aria-label={ranked?'Next top picks':'Next original projects'} onClick={()=>move(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
     <div className="shelf-track" ref={strip} role="region" aria-label={ranked?'Top picks gallery':'Originals gallery'} tabIndex={0}>{projects.map((p,i)=><article className="shelf-item" key={p.id}><div className="shelf-poster">{ranked&&<div className="shelf-rankband"><span className="shelf-rank" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><small>REO / SELECTED</small><span>{p.category.split(' / ')[0]}</span></div><span className="shelf-rankmark" aria-hidden="true">✦</span></div>}{renderArt(p)}<div className="shelf-copy"><p className="experience-eyebrow">{ranked?'FEATURED PROJECT / '+p.number:'PROJECT / '+p.number}</p><h4>{p.name}</h4>{ranked&&<p className="shelf-pick-description">{p.description}</p>}{!ranked&&<><span className="shelf-category">{p.category}</span><p className="shelf-description">{p.description}</p></>}<div className="shelf-actions"><button type="button" className="experience-control experience-link" onClick={e=>onOpen(p,e)}>Overview <ArrowIcon/></button>{p.live&&<a href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} live project`}>Live <ArrowIcon/></a>}</div></div></div></article>)}</div>
     <p className="shelf-hint">Swipe, scroll horizontally or use the arrow controls.</p></div>;
+}
+
+
+/** Image-led editorial gallery for Top Picks; Originals remains unchanged. */
+export function CuratedPicks<T extends ShelfProject>({projects,renderArt,onOpen}:{projects:readonly T[];renderArt:(p:T)=>React.ReactNode;onOpen:(p:T,e:React.MouseEvent<HTMLButtonElement>)=>void}) {
+  const track=useRef<HTMLDivElement>(null);
+  const [visible,setVisible]=useState({first:0,last:0});
+  const updateVisible=()=>{
+    const el=track.current;if(!el)return;
+    const left=el.scrollLeft,right=left+el.clientWidth;
+    const items=Array.from(el.children) as HTMLElement[];
+    const indices=items.flatMap((item,i)=>{
+      const start=item.offsetLeft;
+      const overlap=Math.min(right,start+item.offsetWidth)-Math.max(left,start);
+      return overlap>=item.offsetWidth*.5?[i]:[];
+    });
+    if(indices.length){const first=indices[0],last=indices[indices.length-1];setVisible(old=>old.first===first&&old.last===last?old:{first,last});}
+  };
+  useEffect(()=>{
+    const el=track.current;if(!el)return;
+    updateVisible();
+    const observer=new ResizeObserver(updateVisible);observer.observe(el);
+    return ()=>observer.disconnect();
+  },[projects.length]);
+  const move=(direction:number)=>{
+    const el=track.current;if(!el)return;
+    const step=(el.firstElementChild as HTMLElement|null)?.offsetWidth||el.clientWidth;
+    const gap=parseFloat(getComputedStyle(el).columnGap)||0;
+    const max=Math.max(0,el.scrollWidth-el.clientWidth);
+    const next=direction>0&&el.scrollLeft>=max-3?0:direction<0&&el.scrollLeft<=3?max:Math.max(0,Math.min(max,el.scrollLeft+direction*(step+gap)));
+    el.scrollTo({left:next,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
+  const number=(n:number)=>String(n).padStart(2,'0');
+  return <div className="curated-picks">
+    <div className="picks-toolbar">
+      <div className="picks-collection"><span className="picks-diamond" aria-hidden="true"/><div><span className="picks-label">THE SELECTED COLLECTION</span><span className="picks-subtitle">Development · Research · Creative technology</span></div></div>
+      <div className="picks-controls">
+        <span className="picks-count"><strong>{number(projects.length)}</strong><small>PROJECTS</small></span>
+        <button type="button" className="picks-nav" aria-label="Previous top picks" aria-controls="curated-picks-track" onClick={()=>move(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+        <button type="button" className="picks-nav" aria-label="Next top picks" aria-controls="curated-picks-track" onClick={()=>move(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div className="picks-track" id="curated-picks-track" ref={track} onScroll={updateVisible} role="region" aria-label="Top picks gallery" tabIndex={0}>
+      {projects.map((p,i)=><article className="picks-card" key={p.id} aria-label={`${i+1}. ${p.name}`}>
+        <header className="picks-card-meta"><span className="picks-category">{p.category.split(' / ')[0]}</span></header>
+        <div className="picks-ranked-art">
+          <svg className="picks-rank" viewBox="0 0 110 150" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><text x="5" y="132" textLength="100" lengthAdjust="spacingAndGlyphs">{i+1}</text></svg>
+          <div className="picks-art-frame">{renderArt(p)}<span className="picks-art-corner" aria-hidden="true"/></div>
+        </div>
+        <div className="picks-card-body"><h4>{p.name}</h4><p>{p.description}</p>
+          <div className="picks-card-actions"><button type="button" className="picks-overview" onClick={e=>onOpen(p,e)}>Project overview <ArrowIcon/></button>{p.live&&<a className="picks-live" href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} live project`}>Live <ArrowIcon/></a>}</div>
+        </div>
+      </article>)}
+    </div>
+    <div className="picks-footer"><span className="picks-position" aria-live="polite">{number(visible.first+1)}{visible.last>visible.first?' — '+number(visible.last+1):''} <span>/ {number(projects.length)}</span></span><div className="picks-progress" aria-hidden="true">{projects.map((p,i)=><span key={p.id} data-visible={i>=visible.first&&i<=visible.last}/>)}</div><span className="picks-hint">Scroll to explore <span aria-hidden="true">→</span></span></div>
+  </div>;
 }

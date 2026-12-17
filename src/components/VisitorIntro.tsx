@@ -1,5 +1,6 @@
 import React from 'react';
 import ArrowIcon from './ArrowIcon';
+import {SignatureFlow} from './SignatureFlow';
 
 export type Destination = 'hero'|'work'|'skills'|'contact';
 const visitors: {title:string; detail:string; destination:Destination; avatar:string}[] = [
@@ -10,7 +11,8 @@ const visitors: {title:string; detail:string; destination:Destination; avatar:st
 ];
 export default function VisitorIntro({onEnter}:{onEnter:(destination:Destination)=>void}) {
   return <main className="visitor-intro" aria-labelledby="visitor-title">
-    <header className="visitor-brand"><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} alt="" width="52" height="52"/><span>REO ANDOHUYAN<small>INDEPENDENT DEVELOPER / PORTFOLIO</small></span></header>
+    <SignatureFlow intro/>
+    <header className="visitor-brand"><span className="reo-intro-mark"><svg className="reo-intro-ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M36 0v7M36 65v7M0 36h7M65 36h7" stroke="currentColor"/></svg><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} alt="" width="52" height="52"/></span><span>REO ANDOHUYAN<small>INDEPENDENT DEVELOPER / PORTFOLIO</small></span></header>
     <div className="visitor-content">
       <p className="experience-eyebrow">01 / CHOOSE YOUR EXPERIENCE</p>
       <h1 id="visitor-title">Who is <em>visiting?</em></h1>
