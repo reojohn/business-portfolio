@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import './HobbyAlbumRail.css';
+import {useTouchPerformance} from './useTouchPerformance';
 
 export type HobbyAlbum = {
   src: string;
+  mobileSrc?: string;
   alt: string;
   title: string;
   subtitle: string;
@@ -58,42 +60,65 @@ function HobbyControlIcon({ kind }: { kind: HobbyAlbum['kind'] }) {
 
 // Independent CSS/React gallery inspired by the portfolio's Royal Obsidian design.
 export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[] }) {
+  const lite = useTouchPerformance();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [pageVisible, setPageVisible] = useState(!document.hidden);
-  const root = useRef<HTMLDivElement>(null);
+  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
+  const stage = useRef<HTMLDivElement>(null);
+  const lastScroll = useRef(-Infinity);
   const gesture = useRef<{ x: number; y: number; id: number } | null>(null);
   const suppressClick = useRef(0);
   const count = items.length;
   const go = (i: number) => { setPlaying(false); setIndex((i % count + count) % count); };
 
   useEffect(() => {
-    const el = root.current;
+    const el = stage.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.25 });
-    observer.observe(el);
+    // Observe the actual artwork, not the taller carousel/control wrapper.
+    // Scrolling past the gallery should not cause an automatic card turn.
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= .35), { threshold: [0, .35] })
+      : null;
+    if (observer) observer.observe(el); else setVisible(true);
     const m = window.matchMedia('(prefers-reduced-motion: reduce)');
     const motion = () => setReduced(m.matches);
     const visibility = () => setPageVisible(!document.hidden);
     m.addEventListener('change', motion);
     document.addEventListener('visibilitychange', visibility);
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       m.removeEventListener('change', motion);
       document.removeEventListener('visibilitychange', visibility);
     };
   }, []);
 
   useEffect(() => {
+    if (!lite || !visible || !pageVisible) return;
+    // Ref only: no React updates on scroll. The autoplay callback backs off
+    // if the visitor is still scrolling through the page.
+    const scroll = () => { lastScroll.current = performance.now(); };
+    window.addEventListener('scroll', scroll, {passive:true});
+    return () => window.removeEventListener('scroll', scroll);
+  }, [lite, visible, pageVisible]);
+
+  useEffect(() => {
     if (!visible || !pageVisible || reduced || paused || hover || focused || playing || count < 2) return;
-    const timer = window.setTimeout(() => setIndex(i => (i + 1) % count), 4800);
+    let timer = 0;
+    const advance = () => {
+      if (lite && performance.now() - lastScroll.current < 300) {
+        timer = window.setTimeout(advance, 500);
+        return;
+      }
+      setIndex(i => (i + 1) % count);
+    };
+    timer = window.setTimeout(advance, lite ? 6800 : 4800);
     return () => window.clearTimeout(timer);
-  }, [index, visible, pageVisible, reduced, paused, hover, focused, playing, count]);
+  }, [index, visible, pageVisible, reduced, paused, hover, focused, playing, count, lite]);
 
   if (!count) return null;
   const active = items[index];
@@ -105,15 +130,15 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
   return (
     <div
       className="hobby-album"
-      ref={root}
+      data-performance={lite ? 'lite' : 'full'}
       role="region"
       aria-label="Interactive hobby gallery"
       aria-roledescription="carousel"
       data-active-motion={visible && pageVisible && !reduced}
       data-revealed={playing}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocusCapture={() => setFocused(true)}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
+      onPointerLeave={e => { if (e.pointerType === 'mouse') setHover(false); }}
+      onFocusCapture={e => setFocused(!lite || (e.target instanceof HTMLElement && e.target.matches(':focus-visible')))}
       onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
       onKeyDown={e => {
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -129,6 +154,7 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
 
       <div
         className="hobby-album-stage"
+        ref={stage}
         onPointerDown={e => { if (e.button === 0 && e.isPrimary) gesture.current = { x: e.clientX, y: e.clientY, id: e.pointerId }; }}
         onPointerCancel={() => { gesture.current = null; }}
         onPointerUp={e => {
@@ -177,16 +203,19 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
               tabIndex={selected ? 0 : -1}
               onClick={() => select(i)}
             >
-              <span className="hobby-album-focus" aria-hidden="true">
+              {(!lite || selected) && <span className="hobby-album-focus" aria-hidden="true">
                 <span className="hobby-album-focus-core">
                   <em>FIELD NOTES / 0{i + 1}</em>
                   <HobbyEmblem kind={item.kind} />
                   <strong>{item.badge}</strong>
                   <small>{item.trait}</small>
                 </span>
-              </span>
+              </span>}
               <span className="hobby-album-sleeve">
+                <picture>
+                  {item.mobileSrc && <source media="(max-width: 600px)" srcSet={item.mobileSrc} />}
                 <img src={item.src} alt={item.alt} width={640} height={640} decoding="async" loading="lazy" draggable={false} />
+                </picture>
                 <span className="hobby-album-edition">0{i + 1}</span>
               </span>
             </button>

@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import './DigitalNexus.css';
 import ArrowIcon from './ArrowIcon';
+import {useTouchPerformance} from './useTouchPerformance';
 
 type NexusProject = {id:string; name:string; description:string; tags:string[]; live:string};
 type Vec = [number,number,number];
@@ -18,22 +19,129 @@ const byId = Object.fromEntries(nodes.map(n=>[n.id,n]));
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 const curve=(a:Vec,b:Vec,t:number,bend=1):Vec=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)+Math.sin(t*Math.PI)*18*bend,lerp(a[2],b[2],t)+Math.sin(t*Math.PI)*70*bend];
 const TAU=Math.PI*2;
+// Lightweight SVG artwork: fixed coordinates are shared by the connectors
+// and the HTML buttons. Selection changes the highlights without redrawing
+// two high-DPR canvases on every animation frame.
+const flatPoint=(p:Vec)=>[320+p[0],210+p[1]] as const;
+function LiteNexusWires({active}:{active:string}) {
+  return <svg className="nexus-lite-wires" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {nodes.map(n=>{
+        const [x,y]=flatPoint(n.position), lit=active==='hub'||active===n.id||byId[active]?.links.includes(n.id);
+        const bend=n.position[0]<0?-1:1;
+        const cx=320+(x-320)*.44,cy=210+(y-210)*.55+22*bend;
+        const d=`M320 210 Q${cx} ${cy} ${x} ${y}`;
+        const t=.55, u=1-t;
+        return <g key={n.id} opacity={lit?1:.34}>
+          <path d={d} stroke="#d84d74" strokeWidth="3.5" opacity=".18" vectorEffect="non-scaling-stroke"/>
+          <path d={d} stroke={lit?'#e995ad':'#96566b'} strokeWidth="1.15" vectorEffect="non-scaling-stroke"/>
+          <circle cx={u*u*320+2*u*t*cx+t*t*x} cy={u*u*210+2*u*t*cy+t*t*y} r="1.8" fill={lit?'#ffd1df':'#7b4357'} stroke="none"/>
+        </g>;
+      })}
+      {([['react','haven'],['python','dengue']] as const).map(([a,b])=>{
+        const [x1,y1]=flatPoint(byId[a].position),[x2,y2]=flatPoint(byId[b].position);
+        const lit=active===a||active===b;
+        return <path key={a} d={`M${x1} ${y1} Q${(x1+x2)/2+(x1<320?24:-24)} ${(y1+y2)/2} ${x2} ${y2}`} stroke={lit?'#ecd1b9':'#805260'} strokeWidth={lit?1.4:.8} opacity={lit?.85:.38} vectorEffect="non-scaling-stroke"/>;
+      })}
+      <ellipse cx="320" cy="210" rx="75" ry="63" stroke="#af5776" strokeWidth=".7" opacity=".48" vectorEffect="non-scaling-stroke"/>
+      <ellipse cx="320" cy="210" rx="92" ry="30" stroke="#df7896" strokeWidth=".7" opacity=".45" vectorEffect="non-scaling-stroke"/>
+      <ellipse cx="320" cy="210" rx="57" ry="81" stroke="#bd5f7e" strokeWidth=".65" opacity=".38" vectorEffect="non-scaling-stroke"/>
+    </g>
+  </svg>;
+}
+
+function LiteNexusEnergy() {
+  const trail='M524 -25 C405 68 104 112 145 218 S455 336 532 450';
+  return <svg className="nexus-lite-energy" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <g fill="none" strokeLinecap="round">
+      <path d={trail} stroke="#8f173c" strokeWidth="38" opacity=".12"/>
+      <path d={trail} stroke="#c82755" strokeWidth="16" opacity=".11"/>
+      {[-12,-6,0,6,12].map((offset,i)=><path key={offset} d={trail} transform={`translate(${offset} 0)`} stroke={i===2?'#f04d78':'#b42b50'} strokeWidth={i===2?'1.4':'.75'} opacity={i===2?.62:.32}/>)}
+    </g>
+  </svg>;
+}
+
 
 export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];onOpen:(id:string,event:React.MouseEvent<HTMLButtonElement>)=>void}) {
   const [selected,setSelected]=useState('hub');
   const [hovered,setHovered]=useState<string|null>(null);
   const [paused,setPaused]=useState(false);
-  const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const lite=useTouchPerformance();
+  const [reduced,setReduced]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const stage=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null), energy=useRef<HTMLCanvasElement>(null), world=useRef<HTMLDivElement>(null);
   const buttons=useRef<Record<string,HTMLButtonElement|null>>({});
   const state=useRef({selected,hovered,paused,reduced});
   const repaint=useRef<()=>void>(()=>{});
   useEffect(()=>{state.current={selected,hovered,paused,reduced};repaint.current();},[selected,hovered,paused,reduced]);
   useEffect(()=>{const mq=matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReduced(mq.matches);mq.addEventListener('change',change);return()=>mq.removeEventListener('change',change);},[]);
+  // Touch mode only moves the whole panel during an actual horizontal drag.
+  // No perpetual animation loop, canvas context, or per-node layout writes.
   useEffect(()=>{
+    if(!lite)return;
+    const el=stage.current,scene=world.current;if(!el||!scene)return;
+    let gesture:{id:number,x:number,y:number,rect:DOMRect}|null=null;
+    let frame=0,px=0,py=0,dragging=false,suppressUntil=0;
+    const reset=(immediate=false)=>{
+      if(frame)cancelAnimationFrame(frame);frame=0;gesture=null;dragging=false;
+      scene.dataset.dragging='false';
+      if(immediate)scene.style.transition='none';
+      scene.style.removeProperty('transform');
+      if(immediate)scene.style.removeProperty('transition');
+    };
+    const draw=()=>{
+      frame=0;
+      scene.style.transform=`perspective(1150px) rotateX(${(py*4).toFixed(2)}deg) rotateY(${(-px*6).toFixed(2)}deg)`;
+    };
+    const down=(e:PointerEvent)=>{
+      if(e.button!==0||!e.isPrimary||state.current.paused||state.current.reduced)return;
+      suppressUntil=0;reset(true);
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,rect:el.getBoundingClientRect()};
+    };
+    const move=(e:PointerEvent)=>{
+      const g=gesture;if(!g||g.id!==e.pointerId||state.current.paused||state.current.reduced)return;
+      const dx=e.clientX-g.x,dy=e.clientY-g.y;
+      if(!dragging){
+        if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){reset();return;}
+        if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2)return;
+        dragging=true;scene.dataset.dragging='true';
+      }
+      if(!g.rect.width||!g.rect.height)return;
+      px=Math.max(-1,Math.min(1,(e.clientX-g.rect.left)/g.rect.width*2-1));
+      py=Math.max(-1,Math.min(1,(e.clientY-g.rect.top)/g.rect.height*2-1));
+      if(!frame)frame=requestAnimationFrame(draw);
+    };
+    const end=(e:PointerEvent)=>{if(gesture?.id===e.pointerId){
+      if(dragging)suppressUntil=performance.now()+250;
+      reset();
+    }};
+    const click=(e:MouseEvent)=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopPropagation();}};
+    const hide=()=>{if(document.hidden)reset(true);};
+    const blur=()=>reset(true);
+    // Reset any projected desktop styles if the input mode changes mid-session.
+    for(const n of [...nodes,{id:'hub',position:center}]){
+      const b=buttons.current[n.id];if(!b)continue;
+      b.style.left=`${50+n.position[0]/640*100}%`;b.style.top=`${50+n.position[1]/420*100}%`;
+      b.style.removeProperty('transform');b.style.removeProperty('z-index');
+    }
+    scene.style.removeProperty('will-change');reset(true);
+    delete el.dataset.rendered;
+    repaint.current=()=>{if(state.current.paused||state.current.reduced)reset();};
+    const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)reset(true);}):null;
+    observer?.observe(el);
+    el.addEventListener('pointerdown',down,{passive:true});
+    el.addEventListener('pointermove',move,{passive:true});
+    el.addEventListener('click',click,true);
+    window.addEventListener('pointerup',end,{passive:true});
+    window.addEventListener('pointercancel',end,{passive:true});
+    window.addEventListener('blur',blur);
+    document.addEventListener('visibilitychange',hide);
+    return()=>{reset(true);observer?.disconnect();el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('click',click,true);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hide);repaint.current=()=>{};};
+  },[lite]);
+  useEffect(()=>{
+    if(lite)return;
     const el=stage.current,cv=canvas.current,bg=energy.current,scene=world.current;if(!el||!cv||!bg||!scene)return;
     const fg=cv.getContext('2d'),back=bg.getContext('2d');if(!fg||!back)return;let ctx=fg; // CSS/SVG fallback remains interactive.
-    let w=0,h=0,dpr=1,frame=0,visible=false,last=0,lastPaint=0,clock=0,poseClock=0;
+    let w=0,h=0,dpr=1,frame=0,visible=false,last=0,lastEnergyPaint=0,lastWirePaint=0,clock=0,poseClock=0,bobRate=1;
     // Separate compositor motion from the more expensive Canvas artwork.
     let rx=0,ry=0,mx=0,my=0,px=0,py=0,engaged=false,needsDraw=true;
     const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
@@ -55,11 +163,40 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
       ctx.beginPath();pts.forEach((p,i)=>{const q=project(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
     };
     const point=(p:Vec,r:number,color:string)=>{const q=project(p);ctx.beginPath();ctx.arc(q.x,q.y,r*q.k,0,TAU);ctx.fillStyle=color;ctx.fill();};
-    const render=()=>{
+    // Project anchors once on resize, never during the animation loop. Only
+    // the small bobbing offset is animated, through compositor transforms.
+    const anchors=[...nodes,{id:'hub',position:center}].map((n,i)=>({
+      id:n.id,position:n.position,phase:i*1.2,
+      yScale:0,z:0,scale:1,lastTransform:'',
+    }));
+    const positionNodes=()=>{
+      for(const anchor of anchors){
+        const q=project(anchor.position),button=buttons.current[anchor.id];
+        anchor.yScale=q.k*h/420;
+        anchor.z=anchor.id==='hub'?86:80+q.depth*.65;
+        anchor.scale=Math.max(.92,Math.min(1.06,q.k));
+        anchor.lastTransform='';
+        if(!button)continue;
+        button.style.left=`${q.x}px`;
+        button.style.top=`${q.y}px`;
+        button.style.zIndex=String(20+Math.round(q.depth+180));
+      }
+    };
+    const bob=(phase:number)=>state.current.reduced?0:Math.sin(poseClock*.85+phase)*4;
+    const pose=(n:Node):Vec=>[n.position[0],n.position[1]+bob(nodes.indexOf(n)*1.2),n.position[2]];
+    const updateNodes=()=>{
+      for(const anchor of anchors){
+        const button=buttons.current[anchor.id];if(!button)continue;
+        const dy=anchor.id==='hub'?0:bob(anchor.phase)*anchor.yScale;
+        const transform=`translate3d(-50%, -50%, ${anchor.z}px) translateY(${dy.toFixed(3)}px) scale(${anchor.scale})`;
+        if(transform!==anchor.lastTransform){
+          button.style.transform=transform;anchor.lastTransform=transform;
+        }
+      }
+    };
+    const renderEnergy=()=>{
       if(!w||!h)return;
-      const t=clock,active=state.current.hovered||state.current.selected;
-      const small=w<480;
-      const core=project(center);
+      const t=clock,small=w<480;
       ctx=back;ctx.clearRect(0,0,w,h);
       // Wide, luminous silk-like energy stream curves behind the floating interface.
       ctx.globalCompositeOperation='lighter';
@@ -84,25 +221,29 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
       halo.addColorStop(0,'rgba(255,52,89,.57)');halo.addColorStop(.25,'rgba(228,25,70,.29)');halo.addColorStop(1,'rgba(150,12,55,0)');
       ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
       ctx.globalCompositeOperation='source-over';
+    };
+    const renderWires=()=>{
+      if(!w||!h)return;
+      const t=clock,active=state.current.hovered||state.current.selected,small=w<480;
       ctx=fg;ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
-      const pose=(n:Node):Vec=>{const p=n.position;const i=nodes.indexOf(n);return [p[0],p[1]+(state.current.reduced?0:Math.sin(poseClock*.85+i*1.2)*4),p[2]];};
       // A bright moving packet of energy travels along each true spatial connection.
-      for(const n of nodes){
+      for(const [index,n] of nodes.entries()){
         const lit=active==='hub'||active===n.id||byId[active]?.links.includes(n.id);
-        const bend=n.position[0]<0?-1:1;
-        const pts=Array.from({length:33},(_,i)=>curve(center,pose(n),i/32,bend));
+        const bend=n.position[0]<0?-1:1, end=pose(n);
+        const pts=Array.from({length:33},(_,i)=>curve(center,end,i/32,bend));
         path(pts,lit?'rgba(255,81,120,.12)':'rgba(127,58,76,.045)',lit?5:2);
         path(pts,lit?'rgba(255,142,163,.74)':'rgba(144,81,98,.24)',lit?1.05:.7);
         for(let i=0;i<(small?1:3);i++){
-          const u=(t*(.22+i*.025)+i*.36+nodes.indexOf(n)*.115)%1;
-          point(curve(center,pose(n),u,bend),lit?1.85:1,lit?'#ffb6c6':'#733747');
+          const u=(t*(.22+i*.025)+i*.36+index*.115)%1;
+          point(curve(center,end,u,bend),lit?1.85:1,lit?'#ffb6c6':'#733747');
         }
       }
       for(const [a,b] of [['react','haven'],['python','dengue']]){
         const lit=active===a||active===b;
-        const pts=Array.from({length:25},(_,i)=>curve(pose(byId[a]),pose(byId[b]),i/24,-.7));
+        const start=pose(byId[a]),end=pose(byId[b]);
+        const pts=Array.from({length:25},(_,i)=>curve(start,end,i/24,-.7));
         path(pts,lit?'rgba(230,180,150,.85)':'rgba(174,120,113,.24)',lit?1.5:.75);
-        if(lit)point(curve(pose(byId[a]),pose(byId[b]),(t*.3)%1,-.7),2,'#f5d3bd');
+        if(lit)point(curve(start,end,(t*.3)%1,-.7),2,'#f5d3bd');
       }
       // Rings surround the central node in three distinct planes.
       for(let ring=0;ring<3;ring++){
@@ -117,18 +258,13 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
         point(p,.65+(i%5===0?.5:0),`rgba(255,130,156,${.13+.18*(.5+.5*Math.sin(t*.8+i))})`);
       }
       ctx.globalCompositeOperation='source-over';
-      // Keep native, keyboard-accessible glass controls anchored to projected coordinates.
-      for(const n of [...nodes,{id:'hub',position:center}]){
-        const q=n.id==='hub'?core:project(pose(n as Node)),button=buttons.current[n.id];if(!button)continue;
-        button.style.left=`${q.x}px`;button.style.top=`${q.y}px`;
-        button.style.transform=`translate3d(-50%, -50%, ${n.id==='hub'?86:80+q.depth*.65}px) scale(${Math.max(.92,Math.min(1.06,q.k))})`;
-        button.style.zIndex=String(20+Math.round(q.depth+180));
-      }
-      needsDraw=false;
+      if(el.dataset.rendered!=='true')el.dataset.rendered='true';
     };
     const tick=(now:number)=>{
       frame=0;if(!visible||document.hidden)return;
       if(moving()){
+        if(scene.style.willChange!=='transform')scene.style.willChange='transform';
+        if(scene.dataset.motion!=='active')scene.dataset.motion='active';
         const dt=last?clamp((now-last)/1000,0,.05):1/60;last=now;clock+=dt;
         // Tilt must continue even when the pointer is over a project button.
         // Exponential damping is independent of refresh rate; no CSS transition lag.
@@ -140,19 +276,44 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
         mx=lerp(mx,active?px*(touchActive?2:tight?3:10):0,follow);
         my=lerp(my,active?py*(touchActive?1.5:tight?2:8):0,follow);
         updateTransform();
-        // Canvas is intentionally capped separately; the whole scene still follows at display refresh rate.
-        // Keep local node bobbing still while hovering for easier clicking, without freezing tilt.
-        if(!state.current.hovered)poseClock+=dt;
-        if(needsDraw||now-lastPaint>=(mobile.matches?1000/(limited()?18:24):tight?1000/24:1000/30)-2){lastPaint=now;render();}
-        frame=requestAnimationFrame(tick);
+        // Ease the bobbing to a rest when a node is hovered. Never jump
+        // the phase or gate DOM transforms behind the Canvas repaint budget.
+        bobRate=lerp(bobRate,state.current.hovered?0:1,1-Math.exp(-dt/.10));
+        poseClock+=dt*bobRate;
+        updateNodes();
+
+        // Cheap paths/packets are sampled up to 60 Hz, keeping their
+        // endpoints in sync with the smooth node transforms. The much more
+        // expensive ribbon remains independently capped at 24 Hz.
+        const wireInterval=1000/(tight?45:60);
+        const energyInterval=1000/(tight?18:24);
+        if(needsDraw||!lastWirePaint||now-lastWirePaint>=wireInterval-.75){
+          lastWirePaint=needsDraw||!lastWirePaint?now:now-((now-lastWirePaint+.75)%wireInterval-.75);renderWires();
+        }
+        if(!lastEnergyPaint||now-lastEnergyPaint>=energyInterval-.75){
+          lastEnergyPaint=!lastEnergyPaint?now:now-((now-lastEnergyPaint+.75)%energyInterval-.75);renderEnergy();
+        }
+        needsDraw=false;frame=requestAnimationFrame(tick);
       }else if(needsDraw){
+        scene.style.removeProperty('will-change');delete scene.dataset.motion;
         engaged=false;px=py=0;
-        if(state.current.reduced){rx=ry=mx=my=0;engaged=false;px=py=0;updateTransform();}render();
+        if(state.current.reduced){rx=ry=mx=my=0;engaged=false;px=py=0;updateTransform();}
+        updateNodes();renderEnergy();renderWires();needsDraw=false;
       }
     };
-    const schedule=()=>{needsDraw=true;if(visible&&!document.hidden&&!frame){last=lastPaint=0;frame=requestAnimationFrame(tick);}};
+    const schedule=()=>{needsDraw=true;if(visible&&!document.hidden&&!frame){last=lastEnergyPaint=lastWirePaint=0;frame=requestAnimationFrame(tick);}};
     repaint.current=schedule;
-    const resize=()=>{w=el.clientWidth;h=el.clientHeight;if(!w||!h)return;dpr=Math.min(devicePixelRatio||1,mobile.matches?(limited()?1:1.15):w<480?1.25:1.5);for(const [c,g] of [[cv,fg],[bg,back]] as const){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);}render();schedule();};
+    const resize=()=>{
+      const nw=el.clientWidth,nh=el.clientHeight;if(!nw||!nh)return;
+      const ndpr=Math.min(devicePixelRatio||1,mobile.matches?(limited()?1:1.15):nw<480?1.25:1.5);
+      if(nw===w&&nh===h&&ndpr===dpr)return;
+      w=nw;h=nh;dpr=ndpr;
+      cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);fg.setTransform(dpr,0,0,dpr,0,0);
+      const ribbonDpr=Math.min(1,dpr);
+      bg.width=Math.round(w*ribbonDpr);bg.height=Math.round(h*ribbonDpr);back.setTransform(ribbonDpr,0,0,ribbonDpr,0,0);
+      positionNodes();updateNodes();lastEnergyPaint=lastWirePaint=0;
+      schedule();
+    };
     const pointer=(e:PointerEvent)=>{
       if(!moving()||!((fine.matches&&e.pointerType==='mouse')||(mobile.matches&&e.pointerType==='touch'&&touching===e.pointerId)))return;
       // Measure the stationary stage, never the transformed panel or hovered child.
@@ -163,19 +324,19 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
     const leave=()=>{engaged=false;px=py=0;touching=null;};
     const down=(e:PointerEvent)=>{if(mobile.matches&&e.pointerType==='touch'&&e.isPrimary&&moving()){touching=e.pointerId;pointer(e);}};
     const up=(e:PointerEvent)=>{if(touching===e.pointerId)leave();};
-    const stop=()=>{if(frame)cancelAnimationFrame(frame);frame=0;last=lastPaint=0;leave();};
+    const stop=()=>{if(frame)cancelAnimationFrame(frame);frame=0;last=lastEnergyPaint=lastWirePaint=0;scene.style.removeProperty('will-change');delete scene.dataset.motion;leave();};
     const visibility=()=>{if(document.hidden)stop();else schedule();};
     const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)schedule();else stop();},{threshold:0}):null;
     if(observer)observer.observe(el);else visible=true;
     const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;ro?.observe(el);
     window.addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);el.addEventListener('pointerdown',down,{passive:true});window.addEventListener('pointerup',up,{passive:true});window.addEventListener('pointercancel',up,{passive:true});el.addEventListener('pointerenter',pointer,{passive:true});el.addEventListener('pointermove',pointer,{passive:true});el.addEventListener('pointerleave',leave);el.addEventListener('pointercancel',leave);window.addEventListener('blur',leave);
-    resize();schedule();el.dataset.rendered='true';
-    return()=>{stop();observer?.disconnect();ro?.disconnect();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('pointerdown',down);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);el.removeEventListener('pointerenter',pointer);el.removeEventListener('pointermove',pointer);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointercancel',leave);window.removeEventListener('blur',leave);repaint.current=()=>{};};
-  },[]);
+    resize();schedule();
+    return()=>{stop();observer?.disconnect();ro?.disconnect();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('pointerdown',down);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);el.removeEventListener('pointerenter',pointer);el.removeEventListener('pointermove',pointer);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointercancel',leave);window.removeEventListener('blur',leave);scene.style.removeProperty('transform');delete el.dataset.rendered;repaint.current=()=>{};};
+  },[lite]);
   const node=byId[selected],project=projects.find(p=>p.id===selected);
   const related=selected==='hub'?[]:node?.links||[];
   const title=project?.name||node?.label||'The developer ecosystem';
-  return <aside className="reo-plate digital-nexus" aria-labelledby="nexus-title">
+  return <aside className="reo-plate digital-nexus" data-performance={lite?'lite':'full'} aria-labelledby="nexus-title">
     <div className="nexus-shell">
       <div className="nexus-top"><span><i/> REO / DIGITAL NEXUS</span><span>INTERACTIVE SYSTEM MAP <b>✦</b></span></div>
       <div className="nexus-main">
@@ -184,24 +345,24 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
           <h2 id="nexus-title">Everything<br/><em>connects.</em></h2>
           <p>Ideas become systems. Technologies become experiences. Explore the connections behind my work.</p>
           <div className="nexus-stats"><a href="#work"><strong>{String(projects.length).padStart(2,'0')}</strong><span>Projects <ArrowIcon /></span></a><a href="#skills"><strong>06</strong><span>Skill domains <ArrowIcon /></span></a><a href="#journey"><strong>03</strong><span>Chapters <ArrowIcon /></span></a></div>
-          <div className="nexus-hint"><span aria-hidden="true">◎</span> Select a node to trace its connections.</div>
+          <div className="nexus-hint"><span aria-hidden="true">◎</span> {lite?'Select a node, or drag sideways to tilt.':'Select a node to trace its connections.'}</div>
         </div>
         <div className="nexus-visual">
           <div className="nexus-stage" ref={stage} role="group" aria-label="Interactive 3D project and technology map">
-            <canvas className="nexus-energy" ref={energy} aria-hidden="true"/>
+            {lite?<LiteNexusEnergy/>:<canvas className="nexus-energy" ref={energy} aria-hidden="true"/>}
             <div className="nexus-world" ref={world}>
             <div className="nexus-floating-panel" aria-hidden="true"><div className="nexus-panel-header"><span><i/> NEXUS / SYSTEM MAP</span><span>● ONLINE</span></div><div className="nexus-panel-grid"/><div className="nexus-panel-footer"><span>01 / CONNECTED SYSTEMS</span><span>X / Y / Z <ArrowIcon /></span></div></div>
-            <svg className="nexus-fallback" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#a74662" opacity=".5">{nodes.map(n=><path key={n.id} d={`M320 210 Q320 ${210+n.position[1]} ${320+n.position[0]} ${210+n.position[1]}`}/>)}<ellipse cx="320" cy="210" rx="78" ry="55"/><path d="M0 330 Q170 365 290 200 T640 80" stroke="#ce365f" strokeWidth="3"/></g></svg>
-            <canvas className="nexus-wires" ref={canvas} aria-hidden="true"/>
+            {lite?<LiteNexusWires active={hovered||selected}/>:<><svg className="nexus-fallback" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#a74662" opacity=".5">{nodes.map(n=><path key={n.id} d={`M320 210 Q320 ${210+n.position[1]} ${320+n.position[0]} ${210+n.position[1]}`}/>)}<ellipse cx="320" cy="210" rx="78" ry="55"/><path d="M0 330 Q170 365 290 200 T640 80" stroke="#ce365f" strokeWidth="3"/></g></svg>
+            <canvas className="nexus-wires" ref={canvas} aria-hidden="true"/></>}
 
-            <button type="button" className="nexus-node nexus-hub" ref={el=>{buttons.current.hub=el;}} aria-pressed={selected==='hub'} onClick={()=>setSelected('hub')} onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered('hub');}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null);}} style={{left:'50%',top:'50%'}}><span className="nexus-hub-mark">R<span>✦</span></span><small>DEVELOPER</small></button>
+            <button type="button" className="nexus-node nexus-hub" ref={el=>{buttons.current.hub=el;}} aria-label="Developer — show all connections" aria-pressed={selected==='hub'} onClick={()=>setSelected('hub')} onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered('hub');}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null);}} style={{left:'50%',top:'50%'}}><span className="nexus-hub-portrait" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/portrait.png`} alt="" width={1672} height={941} decoding="async" loading="lazy" draggable={false}/><small>DEVELOPER</small></span></button>
             {nodes.map(n=><button type="button" key={n.id} ref={el=>{buttons.current[n.id]=el;}} className={`nexus-node nexus-${n.kind}${related.includes(n.id)?' nexus-related':''}`} style={{left:`${50+n.position[0]/640*100}%`,top:`${50+n.position[1]/420*100}%`}} aria-pressed={selected===n.id} onClick={()=>setSelected(n.id)} onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(n.id);}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null);}}><span className="nexus-node-kind"><i/>{n.kind==='skill'?'TECHNOLOGY':'PROJECT'}</span><strong>{n.label}</strong><small>{n.sub}</small></button>)}
             </div>
           </div>
           <div className="nexus-inspector" aria-live="polite"><div><span className="nexus-inspector-label">{selected==='hub'?'SELECT A CONNECTION':node?.kind==='skill'?'TECHNOLOGY / CONNECTIONS':'PROJECT / ARCHIVE'}</span><strong>{title}</strong><p>{project?.description||node?.detail||'Four featured projects and two technologies, connected to a shared creative practice.'}</p></div>{project?<button type="button" className="nexus-action" onClick={e=>onOpen(project.id,e)}>Overview <span aria-hidden="true"><ArrowIcon /></span></button>:<a className="nexus-action" href={node?.kind==='skill'?'#skills':'#work'}>{node?.kind==='skill'?'Explore skills':'Explore work'} <span aria-hidden="true"><ArrowIcon /></span></a>}</div>
         </div>
       </div>
-      <div className="nexus-bottom"><span><i/> {reduced?'REDUCED MOTION':paused?'MOTION PAUSED':'SPATIAL NETWORK / ACTIVE'}</span><button type="button" disabled={reduced} onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>{reduced?'Motion reduced':<><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{display:'inline-block',verticalAlign:'-0.125em'}}>{paused?<path d="M8 5l12 7-12 7Z"/>:<path d="M9 5v14 M15 5v14"/>}</svg>{paused?' Resume motion':' Pause motion'}</>}</button></div>
+      <div className="nexus-bottom"><span><i/> {reduced?'REDUCED MOTION':paused?'MOTION PAUSED':lite?'SPATIAL NETWORK / TOUCH':'SPATIAL NETWORK / ACTIVE'}</span><button type="button" disabled={reduced} onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>{reduced?'Motion reduced':<><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{display:'inline-block',verticalAlign:'-0.125em'}}>{paused?<path d="M8 5l12 7-12 7Z"/>:<path d="M9 5v14 M15 5v14"/>}</svg>{paused?' Resume motion':' Pause motion'}</>}</button></div>
     </div>
   </aside>;
 }

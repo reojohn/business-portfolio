@@ -312,21 +312,35 @@
   .visitor-intro .visitor-skip { margin-top: 18px; }
 }
 
-/* V5.9.49 — approved avatar artwork; reserved layout, no animation or blur. */
+/* Visitor portraits — full-bleed original images, with the card layout unchanged. */
 .visitor-intro .visitor-art > .visitor-avatar {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: 88%;
-  height: 88%;
-  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  max-width: none;
   min-width: 0;
-  object-fit: contain;
-  object-position: center;
-  grid-area: 1 / 1;
+  object-fit: cover;
+  object-position: center 22%;
   pointer-events: none;
   user-select: none;
 }
+/* A small top scrim keeps the access label readable on lighter portraits. */
+.visitor-intro .visitor-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #08060bc9 0%, #08060b32 14%, transparent 33%);
+}
 .visitor-intro .visitor-art > small,
 .visitor-intro .visitor-arrow { z-index: 2; }
+.visitor-intro .visitor-art > small {
+  color: #ffe2eb;
+  text-shadow: 0 1px 3px #08060b;
+}
 @media (max-width: 600px) {
-  .visitor-intro .visitor-art > .visitor-avatar { width: 100%; height: 100%; }
+  .visitor-intro .visitor-art::after { content: none; }
 }

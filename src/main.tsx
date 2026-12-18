@@ -11,5 +11,6 @@ import './high-end.css';
 import './royal-background.css';
 import './luxury-edition.css';
 import './mobile-first.css';
+import './control-shapes.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

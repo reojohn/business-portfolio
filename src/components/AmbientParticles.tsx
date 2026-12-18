@@ -4,6 +4,8 @@ import React, {useEffect,useRef} from 'react';
 // depth and twinkle). Independent Canvas 2D implementation: no second WebGL
 // context, connections, pointer listeners, or per-frame gradient creation.
 const COUNT=108, TAU=Math.PI*2;
+// Increase only spatial drift; keep the original twinkle and render budget.
+const DRIFT_SPEED=1.6;
 const COLORS=['#a72c4a','#df4165','#ff7393','#ffd3dc'];
 function seeded(seed:number){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};}
 const random=seeded(613);
@@ -34,9 +36,10 @@ function makeRenderer(canvas:HTMLCanvasElement){
     const w=canvas.width,h=canvas.height,cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight);
     const scale=w/cw;
     ctx.clearRect(0,0,w,h);
+    const driftTime=time*DRIFT_SPEED;
     for(const p of points){
-      const x=wrap(p.x+Math.sin(time*.11+p.phase)*(.005+p.z*.011));
-      const y=wrap(p.y-time*p.velocity/ch);
+      const x=wrap(p.x+Math.sin(driftTime*.11+p.phase)*(.005+p.z*.011));
+      const y=wrap(p.y-driftTime*p.velocity/ch);
       const edge=Math.min(1,y*20,(1-y)*20);
       const flicker=.86+.14*Math.sin(time*(.55+p.z*.3)+p.phase);
       const diameter=p.radius*2*scale;

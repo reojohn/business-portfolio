@@ -10,6 +10,7 @@ const hobbies = [
 
 const items = hobbies.map(hobby => ({
   src: `${import.meta.env.BASE_URL}assets/hobbies/${hobby.kind}.webp`,
+  mobileSrc: `${import.meta.env.BASE_URL}assets/hobbies/mobile/${hobby.kind}.webp`,
   alt: hobby.quote,
   title: hobby.name,
   subtitle: hobby.detail,

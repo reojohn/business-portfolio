@@ -1,0 +1,71 @@
+/* Shared control geometry. Loaded after the section styles so the same
+   rounded-square profile applies on desktop and mobile. Decorative circles
+   (avatars, status dots, orbital artwork and slider handles) are untouched. */
+:root {
+  --portfolio-control-radius: 9px;
+  --portfolio-control-surface: #171319;
+  --portfolio-control-edge: #bda18e40;
+  --portfolio-control-ink: #efc5ce;
+}
+
+/* Use the existing Work carousel's appearance for navigation controls. */
+.portfolio-body .work-section .work-showcase button.work-arrow,
+.portfolio-body .curated-picks button.picks-nav,
+.portfolio-body .shelf-arrows button.experience-control,
+.about-section .hobby-album .hobby-album-controls button {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  border-radius: var(--portfolio-control-radius);
+}
+
+/* The collectible reveal keeps its emphasized crimson fill. */
+.portfolio-body .work-section .work-showcase button.work-arrow,
+.portfolio-body .curated-picks button.picks-nav,
+.portfolio-body .shelf-arrows button.experience-control,
+.about-section .hobby-album .hobby-album-controls button:not(.hobby-album-play) {
+  background: var(--portfolio-control-surface);
+  border-color: var(--portfolio-control-edge);
+  color: var(--portfolio-control-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.about-section .hobby-album .hobby-album-controls button.hobby-album-auto[aria-pressed=true] {
+  background: #432333;
+  border-color: #d78c9d8c;
+  color: #fff0f1;
+}
+
+/* Match the original Work carousel hover treatment without changing disabled
+   button opacity, keyboard focus, the active hobby icon or card animations. */
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-body .work-section .work-showcase button.work-arrow:hover:not(:disabled),
+  .portfolio-body .curated-picks button.picks-nav:hover:not(:disabled),
+  .portfolio-body .shelf-arrows button.experience-control:hover:not(:disabled),
+  .about-section .hobby-album .hobby-album-controls button:not(.hobby-album-play):hover:not(:disabled) {
+    background: #32202a;
+    border-color: #bc4e68;
+    color: #fff;
+  }
+}
+
+/* Other circular or fully pill-shaped action controls and the arrow/icon
+   plates belonging to clickable cards. Keep each existing size and layout. */
+.visitor-entry .entry-arrow,
+.visitor-entry button.entry-skip,
+.visitor-intro .visitor-arrow,
+.signature-hero .signature-scroll-icon,
+.creative-identity .ci-bottom a span,
+.portfolio-body .project-dialog button.dialog-close,
+.portfolio-body .digital-nexus button.nexus-hub,
+.portfolio-body .work-section .project-title-mark,
+.portfolio-body .skills-section .skill-plus,
+.portfolio-body .contact-section .contact-arrow,
+.portfolio-body .about-section .about-cta,
+.portfolio-body .about-section .about-portrait-link {
+  border-radius: var(--portfolio-control-radius);
+}

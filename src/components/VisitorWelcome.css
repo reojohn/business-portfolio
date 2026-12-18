@@ -1,0 +1,385 @@
+/* Crimson welcome interface — one native dialog, one portrait, no extra loops. */
+dialog.visitor-welcome {
+  --welcome-ink:#fcf4f7;
+  --welcome-muted:#c3b4bd;
+  --welcome-accent:#f685a7;
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  padding:0;
+  margin:0;
+  overflow:hidden;
+  overscroll-behavior:contain;
+  color:var(--welcome-ink);
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  font-family:Arial,Helvetica,sans-serif;
+}
+/* Actual viewport-sized click target instead of relying on retargeted
+   ::backdrop events. The centered inner panel owns the complete card skin. */
+dialog.visitor-welcome[open] {display:grid;place-items:center}
+dialog.visitor-welcome[open] .welcome-layout {animation:welcome-enter .32s cubic-bezier(.2,.75,.25,1) both}
+dialog.visitor-welcome::backdrop {
+  background:#08060be0;
+  animation:welcome-backdrop-in .25s ease-out both;
+}
+dialog.visitor-welcome[data-closing=true] .welcome-layout { animation:welcome-exit .16s ease-in both; }
+dialog.visitor-welcome[data-closing=true]::backdrop { animation:welcome-backdrop-out .18s ease-in both; }
+@keyframes welcome-enter {from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes welcome-exit {from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.99)}}
+@keyframes welcome-backdrop-in {from{opacity:0}to{opacity:1}}
+@keyframes welcome-backdrop-out {from{opacity:1}to{opacity:0}}
+
+.visitor-welcome .welcome-layout {
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,.89fr) minmax(0,1.11fr);
+  min-width:0;
+  width:min(930px,calc(100% - 40px));
+  max-height:calc(100vh - 40px);
+  max-height:calc(100dvh - 40px);
+  min-height:min(478px,calc(100vh - 40px));
+  min-height:min(478px,calc(100dvh - 40px));
+  overflow:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#85455b #1c141d;
+  background:
+    radial-gradient(ellipse at 0% 0%,#91244149,transparent 24%),
+    radial-gradient(ellipse at 100% 100%,#7e234439,transparent 32%),
+    linear-gradient(120deg,#1a101a,#110b12 55%,#1d101a);
+  border:1px solid #ef83aa91;
+  border-radius:19px;
+  box-shadow:inset 0 1px #ffb6ce2e,0 26px 95px #000b,0 0 32px #d73c692d;
+  padding:18px;
+  gap:0;
+  isolation:isolate;
+}
+.visitor-welcome .welcome-layout::before,
+.visitor-welcome .welcome-layout::after {
+  content:"";
+  position:absolute;
+  width:44px;height:44px;
+  pointer-events:none;
+  z-index:3;
+  background:linear-gradient(135deg,#fff0f6,#f375a0 34%,#77213e 64%,transparent);
+  clip-path:polygon(0 0,100% 0,0 100%);
+}
+.visitor-welcome .welcome-layout::before {left:0;top:0}
+.visitor-welcome .welcome-layout::after {right:0;bottom:0;transform:rotate(180deg)}
+/* Angular perimeter, with a matching inset so the authentic portrait stays
+   inside a fine metallic frame. Clipping affects the display only. */
+.visitor-welcome .welcome-character {
+  --portrait-cut:polygon(0 9%,9% 1.7%,29% 1.7%,31.4% 0,94% 0,100% 6%,100% 91%,91% 100%,6% 100%,0 94%);
+  min-width:0;
+  margin:0;
+  position:relative;
+  align-self:stretch;
+  min-height:420px;
+  isolation:isolate;
+  clip-path:var(--portrait-cut);
+  background:linear-gradient(135deg,#f6a9c0,#994463 23%,#573444 54%,#f585a9 86%,#a84769);
+}
+.visitor-welcome .welcome-portrait {
+  position:absolute;
+  inset:1.5px;
+  overflow:hidden;
+  clip-path:var(--portrait-cut);
+  background:#0b0b10;
+}
+.visitor-welcome .welcome-portrait img {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  object-fit:cover;
+  object-position:50% 43%;
+}
+.visitor-welcome .welcome-portrait::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(0deg,#120c1ae0,transparent 24%),linear-gradient(120deg,#ed598518,transparent 30%);
+}
+.visitor-welcome .welcome-portrait-accent {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  background:linear-gradient(135deg,#ffc0d48c,#fa679b1a 16%,transparent 16.5%),linear-gradient(315deg,#ffc0d496,#d64a7930 10%,transparent 10.5%);
+}
+.visitor-welcome .welcome-content {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+  padding:26px 22px 24px clamp(25px,4vw,46px);
+}
+.visitor-welcome .welcome-brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 52px 22px 0;
+  color:#e3c8d2;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.visitor-welcome .welcome-brand::after {
+  content:"";
+  height:1px;
+  flex:1;
+  min-width:12px;
+  margin-left:5px;
+  background:linear-gradient(90deg,#dc799b76,transparent);
+}
+.visitor-welcome .welcome-brand img {
+  width:36px;height:36px;
+  display:block;
+  object-fit:contain;
+  border-radius:9px;
+}
+.visitor-welcome .welcome-greeting {position:relative}
+.visitor-welcome .welcome-greeting h1 {
+  margin:0;
+  color:var(--welcome-ink);
+  font-size:clamp(40px,5.4vw,61px);
+  letter-spacing:-.066em;
+  line-height:1.02;
+  font-weight:750;
+  overflow-wrap:anywhere;
+}
+.visitor-welcome .welcome-greeting h1 em {
+  display:inline-block;
+  padding-right:.11em;
+  color:#f795ae;
+  font-style:italic;
+  background:linear-gradient(118deg,#ffd3e0 3%,#f487a9 49%,#d74778 100%);
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.visitor-welcome .welcome-greeting h1 em::after {
+  content:"";
+  display:inline-block;
+  vertical-align:middle;
+  width:43px;height:12px;
+  margin-left:12px;
+  background:linear-gradient(90deg,#d8548199,transparent);
+  mask-image:repeating-linear-gradient(135deg,#000 0 3px,transparent 3px 7px);
+  -webkit-mask-image:repeating-linear-gradient(135deg,#000 0 3px,transparent 3px 7px);
+}
+.visitor-welcome .welcome-greeting p {
+  margin:18px 0 0;
+  color:var(--welcome-muted);
+  font-size:15px;
+  line-height:1.65;
+}
+.visitor-welcome .welcome-highlights {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  list-style:none;
+  margin:19px 0 0;
+  padding:0;
+}
+.visitor-welcome .welcome-highlights li {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  position:relative;
+  color:#e4d2db;
+  font-size:12px;
+  font-weight:500;
+  white-space:nowrap;
+  min-width:0;
+}
+.visitor-welcome .welcome-highlights li+li {padding-left:8px}
+.visitor-welcome .welcome-highlights li+li::before {
+  content:"";
+  position:absolute;
+  left:0;
+  height:18px;width:1px;
+  background:#ca79965a;
+}
+.visitor-welcome .welcome-feature-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 33px;
+  width:33px;height:33px;
+  color:#fae5ec;
+  border:1px solid #b35c7e86;
+  border-radius:var(--portfolio-control-radius,9px);
+  background:linear-gradient(135deg,#2d1422,#1b131d);
+  box-shadow:inset 0 1px #f6bad41a;
+}
+.visitor-welcome .welcome-feature-icon svg {width:17px;height:17px}
+.visitor-welcome .welcome-actions {margin-top:27px;position:relative}
+.visitor-welcome .welcome-actions p {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:15px 0 0;
+  color:#c3b1bd;
+  font-size:12px;
+  line-height:1.5;
+}
+.visitor-welcome .welcome-actions p::before {
+  content:"";
+  width:6px;height:6px;
+  border-radius:50%;
+  background:#ed7098;
+  box-shadow:0 0 8px #ed709855;
+  flex:none;
+}
+.visitor-welcome button.welcome-close,
+.visitor-welcome button.welcome-continue {
+  appearance:none;-webkit-appearance:none;
+  min-width:0;min-height:44px;
+  margin:0;
+  font:inherit;
+  letter-spacing:normal;
+  text-transform:none;
+  transform:none;
+  cursor:pointer;
+  touch-action:manipulation;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s;
+  border-radius:var(--portfolio-control-radius,9px);
+}
+.visitor-welcome button.welcome-close::before,
+.visitor-welcome button.welcome-close::after,
+.visitor-welcome button.welcome-continue::before,
+.visitor-welcome button.welcome-continue::after {content:none;display:none}
+.visitor-welcome button.welcome-close {
+  position:absolute;
+  z-index:4;
+  top:0;right:0;
+  width:44px;height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  padding:0;
+  border:1px solid #cd71979e;
+  background:#21131e;
+  color:#fff0f6;
+  box-shadow:inset 0 1px #ffb8d217;
+}
+.visitor-welcome button.welcome-close svg {
+  position:static;
+  display:block;
+  flex:0 0 20px;
+  width:20px;height:20px;
+  margin:0;
+}
+.visitor-welcome button.welcome-continue {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:100%;
+  min-height:58px;
+  padding:15px 18px;
+  text-align:left;
+  background:
+    linear-gradient(180deg,#ffa9c529,transparent 25%,transparent 80%,#ec6d9a19),
+    linear-gradient(137deg,#9b3458,#551b35 68%,#321323 68.3%,#25121d);
+  color:#fff6fa;
+  border:1px solid #f592b5;
+  box-shadow:inset 0 1px #ffd5e66b,inset 0 -1px #ee8dac33,0 0 16px #ed538c30,0 7px 18px #0006;
+  font-size:16px;
+  font-weight:700;
+  line-height:1.3;
+}
+.visitor-welcome .welcome-continue svg {font-size:21px;color:#fff1f7;flex:none}
+.visitor-welcome button:focus-visible {outline:2px solid #ffb2cd;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+  .visitor-welcome button.welcome-close:hover {color:white;background:#432535;border-color:#f6a1bd}
+  .visitor-welcome button.welcome-continue:hover {
+    background:linear-gradient(137deg,#b8466e,#6f2542 68%,#43192e 68.3%,#321421);
+    border-color:#ffd2e4;color:#fff;
+    box-shadow:inset 0 1px #ffe4ef9c,0 0 22px #ed538c55,0 7px 18px #0006;
+  }
+}
+/* Don't let the decorative slashes push the longer role name onto another line. */
+@media(max-width:950px) {
+  .visitor-welcome .welcome-greeting h1 em::after {display:none}
+}
+@media(min-width:601px) and (max-width:790px) {
+  .visitor-welcome .welcome-layout {padding:13px}
+  .visitor-welcome .welcome-content {padding:20px 14px 20px 22px}
+  .visitor-welcome .welcome-greeting h1 {font-size:clamp(37px,5.5vw,46px)}
+  .visitor-welcome .welcome-greeting p {font-size:13px}
+  .visitor-welcome .welcome-highlights {gap:6px}
+  .visitor-welcome .welcome-highlights li {flex-direction:column;align-items:center;gap:6px;font-size:11px}
+  .visitor-welcome .welcome-highlights li+li {padding-left:0}
+  .visitor-welcome .welcome-highlights li+li::before {top:9px}
+}
+@media(max-width:600px) {
+  .visitor-welcome .welcome-layout {
+    width:min(410px,calc(100% - 24px));
+    max-height:calc(100vh - 26px);
+    max-height:calc(100dvh - 26px);
+    border-radius:14px;
+    box-shadow:inset 0 1px #ffb6ce2e,0 18px 48px #0009,0 0 15px #d73c691c;
+  }
+  .visitor-welcome .welcome-layout {display:flex;flex-direction:column;padding:9px;min-height:0}
+  .visitor-welcome .welcome-layout::before,.visitor-welcome .welcome-layout::after {width:25px;height:25px}
+  .visitor-welcome .welcome-character {
+    --portrait-cut:polygon(0 13%,8% 0,94% 0,100% 8%,100% 87%,92% 100%,5% 100%,0 92%);
+    min-height:0;
+    height:clamp(155px,30dvh,226px);
+  }
+  .visitor-welcome .welcome-portrait img {object-position:50% 16%}
+  .visitor-welcome .welcome-content {position:static;padding:17px 14px 13px}
+  .visitor-welcome .welcome-brand {margin:0 0 12px;font-size:10px;gap:8px}
+  .visitor-welcome .welcome-brand img {width:27px;height:27px}
+  .visitor-welcome .welcome-greeting h1 {font-size:clamp(32px,8.4vw,40px);line-height:1.05}
+  .visitor-welcome .welcome-greeting h1 br {display:none}
+  .visitor-welcome .welcome-greeting h1 em {margin-left:.14em}
+  .visitor-welcome .welcome-greeting p {font-size:13px;line-height:1.55;margin-top:10px}
+  .visitor-welcome .welcome-highlights {margin-top:14px;gap:5px}
+  .visitor-welcome .welcome-highlights li {gap:5px;font-size:10px}
+  .visitor-welcome .welcome-highlights li+li {padding-left:4px}
+  .visitor-welcome .welcome-feature-icon {flex-basis:25px;width:25px;height:25px;border-radius:6px}
+  .visitor-welcome .welcome-feature-icon svg {width:14px;height:14px}
+  .visitor-welcome .welcome-actions {margin-top:17px}
+  .visitor-welcome button.welcome-close {top:16px;right:16px;background:#201320ed}
+  .visitor-welcome button.welcome-continue {min-height:47px;padding:12px 14px;font-size:13px}
+  .visitor-welcome .welcome-actions p {margin-top:9px;font-size:11px}
+}
+@media(max-width:350px) {
+  .visitor-welcome .welcome-highlights li {flex-direction:column;align-items:center;gap:4px}
+  .visitor-welcome .welcome-highlights li+li {padding-left:0}
+  .visitor-welcome .welcome-highlights li+li::before {top:5px}
+}
+@media(max-height:570px) and (orientation:landscape) and (min-width:601px) {
+  .visitor-welcome .welcome-layout {min-height:0}
+  .visitor-welcome .welcome-character {min-height:300px}
+  .visitor-welcome .welcome-content {padding-top:12px;padding-bottom:12px}
+  .visitor-welcome .welcome-brand {margin-bottom:12px}
+  .visitor-welcome .welcome-greeting h1 {font-size:42px}
+  .visitor-welcome .welcome-greeting p {font-size:13px;margin-top:11px}
+  .visitor-welcome .welcome-highlights {margin-top:12px}
+  .visitor-welcome .welcome-actions {margin-top:15px}
+  .visitor-welcome button.welcome-continue {min-height:48px;padding:10px 14px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce) {
+  dialog.visitor-welcome[open] .welcome-layout,
+  dialog.visitor-welcome::backdrop,
+  dialog.visitor-welcome[data-closing=true] .welcome-layout,
+  dialog.visitor-welcome[data-closing=true]::backdrop {animation:none}
+  .visitor-welcome button {transition:none}
+}
