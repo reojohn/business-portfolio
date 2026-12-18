@@ -365,3 +365,17 @@
   .hobby-album[data-performance=lite] .hobby-album-controls button,
   .hobby-album[data-performance=lite] .hobby-album-index button{transition:none!important}
 }
+
+/* Playback state is explicit and the new icon always stays centered. */
+.about-section .hobby-album .hobby-album-controls .hobby-album-auto svg{
+  display:block;flex:0 0 18px;width:18px;height:18px;pointer-events:none;
+}
+.about-section .hobby-album .hobby-album-controls .hobby-album-auto[data-paused=true]{
+  background:linear-gradient(145deg,#71354c,#30202c);
+  border-color:#e4a0b2;color:#ffe8ee;
+  box-shadow:inset 0 1px #ffdae52a;
+}
+.hobby-album .hobby-album-auto-status{font:600 11px/1.5 Arial,sans-serif;color:#e0c0cc;white-space:nowrap}
+.hobby-album .hobby-album-auto-status[data-state=on]{color:#c7d8cc}
+.hobby-album .hobby-album-auto-status[data-state=paused]{color:#f1a8ba}
+@media(max-width:760px){.hobby-album .hobby-album-auto-status{font-size:10px}}

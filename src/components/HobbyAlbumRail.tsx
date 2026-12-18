@@ -63,11 +63,13 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
   const lite = useTouchPerformance();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Reduced-motion visitors start with autoplay off, but can opt in using
+  // the control without re-enabling decorative animations.
+  const [paused, setPaused] = useState(reduced);
   const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
   const stage = useRef<HTMLDivElement>(null);
   const lastScroll = useRef(-Infinity);
@@ -86,7 +88,10 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
       : null;
     if (observer) observer.observe(el); else setVisible(true);
     const m = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const motion = () => setReduced(m.matches);
+    const motion = () => {
+      setReduced(m.matches);
+      if (m.matches) setPaused(true);
+    };
     const visibility = () => setPageVisible(!document.hidden);
     m.addEventListener('change', motion);
     document.addEventListener('visibilitychange', visibility);
@@ -106,8 +111,9 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
     return () => window.removeEventListener('scroll', scroll);
   }, [lite, visible, pageVisible]);
 
+  const canAutoplay = visible && pageVisible && !paused && !hover && !focused && !playing && count > 1;
   useEffect(() => {
-    if (!visible || !pageVisible || reduced || paused || hover || focused || playing || count < 2) return;
+    if (!canAutoplay) return;
     let timer = 0;
     const advance = () => {
       if (lite && performance.now() - lastScroll.current < 300) {
@@ -116,12 +122,22 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
       }
       setIndex(i => (i + 1) % count);
     };
-    timer = window.setTimeout(advance, lite ? 6800 : 4800);
+    timer = window.setTimeout(advance, 1500);
     return () => window.clearTimeout(timer);
-  }, [index, visible, pageVisible, reduced, paused, hover, focused, playing, count, lite]);
+  }, [index, canAutoplay, count, lite]);
 
   if (!count) return null;
   const active = items[index];
+  const autoState = paused ? 'paused' : canAutoplay ? 'on' : 'waiting';
+  const toggleAutoplay = () => {
+    if (paused) {
+      // Explicit resume also closes any revealed collectible, so it cannot
+      // silently block the next automatic card turn. Keep keyboard focus.
+      setPlaying(false);
+      setFocused(false);
+    }
+    setPaused(!paused);
+  };
   const select = (i: number) => {
     if (i === index) setPlaying(p => !p);
     else go(i);
@@ -136,9 +152,13 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
       aria-roledescription="carousel"
       data-active-motion={visible && pageVisible && !reduced}
       data-revealed={playing}
-      onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
-      onPointerLeave={e => { if (e.pointerType === 'mouse') setHover(false); }}
-      onFocusCapture={e => setFocused(!lite || (e.target instanceof HTMLElement && e.target.matches(':focus-visible')))}
+      // Mouse clicks must not leave autoplay blocked by persistent DOM
+      // focus. Keyboard focus on other controls still temporarily stops it.
+      onFocusCapture={e => {
+        const target = e.target;
+        setFocused(target instanceof HTMLElement && target.matches(':focus-visible') && !target.classList.contains('hobby-album-auto'));
+      }}
+      onPointerDownCapture={() => setFocused(false)}
       onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
       onKeyDown={e => {
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -155,6 +175,10 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
       <div
         className="hobby-album-stage"
         ref={stage}
+        // Only hover over the artwork pauses; leaving the cursor over the
+        // playback button no longer prevents autoplay from resuming.
+        onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
+        onPointerLeave={e => { if (e.pointerType === 'mouse') setHover(false); }}
         onPointerDown={e => { if (e.button === 0 && e.isPrimary) gesture.current = { x: e.clientX, y: e.clientY, id: e.pointerId }; }}
         onPointerCancel={() => { gesture.current = null; }}
         onPointerUp={e => {
@@ -224,7 +248,7 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
       </div>
 
       <div className="hobby-album-bottom">
-        <div className="hobby-album-caption" aria-live={paused || reduced ? 'polite' : 'off'}>
+        <div className="hobby-album-caption" aria-live={canAutoplay ? 'off' : 'polite'}>
           <span>SELECTED INTEREST / 0{index + 1}</span>
           <strong>{active.title}</strong>
           <small>{active.subtitle}</small>
@@ -233,12 +257,16 @@ export default function HobbyAlbumRail({ items }: { items: readonly HobbyAlbum[]
           <button type="button" aria-label="Previous hobby" onClick={() => go(index - 1)}><span aria-hidden="true">‹</span></button>
           <button type="button" className="hobby-album-play" title={`${playing ? 'Close' : 'Reveal'} ${active.title} collectible`} aria-label={playing ? 'Hide focus tile' : 'Reveal focus tile'} aria-pressed={playing} onClick={() => setPlaying(p => !p)}><HobbyControlIcon kind={active.kind} /></button>
           <button type="button" aria-label="Next hobby" onClick={() => go(index + 1)}><span aria-hidden="true">›</span></button>
-          <button type="button" className="hobby-album-auto" aria-label={paused ? 'Resume autoplay' : 'Pause autoplay'} aria-pressed={paused} onClick={() => setPaused(p => !p)} disabled={reduced}><span aria-hidden="true">{paused || reduced ? '↻' : 'Ⅱ'}</span></button>
+          <button type="button" className="hobby-album-auto" aria-label={paused ? 'Resume autoplay' : 'Pause autoplay'} title={paused ? 'Resume autoplay' : 'Pause autoplay'} data-paused={paused} onClick={toggleAutoplay} disabled={count < 2}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              {paused ? <path d="M8 5.5 19 12 8 18.5Z" fill="currentColor" stroke="none"/> : <><path d="M9 5.5V18.5M15 5.5V18.5" strokeWidth="2.6"/></>}
+            </svg>
+          </button>
         </div>
         <div className="hobby-album-index" role="group" aria-label="Select a hobby">
           {items.map((item, i) => <button type="button" key={item.src} aria-label={`Select ${item.title}`} aria-current={i === index ? 'true' : undefined} onClick={() => go(i)}>0{i + 1}</button>)}
         </div>
-        <p className="hobby-album-hint">Drag or swipe to browse <span>·</span> Select a card to reveal its collectible</p>
+        <p className="hobby-album-hint">Drag or swipe to browse <span>·</span> Select a card to reveal its collectible <span aria-hidden="true">·</span> <strong className="hobby-album-auto-status" data-state={autoState}>{paused ? 'Autoplay paused' : canAutoplay ? 'Autoplay on' : 'Autoplay waiting'}</strong></p>
       </div>
     </div>
   );
