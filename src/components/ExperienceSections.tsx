@@ -57,7 +57,7 @@ const chapters=[
 ];
 type ShelfProject = {id:string;name:string;number:string;category:string;description:string;live:string;repo:string};
 export function Journey<T extends ShelfProject>({projects,renderArt,onOpen}:{projects:readonly T[];renderArt:(p:T)=>React.ReactNode;onOpen:(p:T,e:React.MouseEvent<HTMLButtonElement>)=>void}) {
-  const [active,setActive]=useState(1);const chapter=chapters[active];
+  const [active,setActive]=useState(0);const chapter=chapters[active];
   return <section id="journey" className="p-section journey-section" aria-labelledby="journey-title">
     <div className="p-kicker"><span>04 / JOURNEY</span><span>LEARNING THROUGH BUILDING</span></div>
     <div className="section-heading"><h2 id="journey-title">My <em>journey.</em></h2><p>Three chapters of exploration, practical development and research.</p></div>

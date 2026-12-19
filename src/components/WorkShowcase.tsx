@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import './WorkShowcase.css';
 import WorkConcaveWall from './WorkConcaveWall';
+import {TOUCH_PERFORMANCE_QUERY} from './useTouchPerformance';
 
 const modes = [
   {id:'grid', label:'Grid', path:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
@@ -12,16 +13,29 @@ const modes = [
 ] as const;
 type Mode = typeof modes[number]['id'];
 type Item = {id:string; name:string; number:string; category:string; description:string; tags:string[]; live:string; repo:string; status?:string};
-// New default for V5.9.37; subsequent explicit choices are remembered.
-const storageKey = 'ra-work-view-v2';
-function initialMode():Mode {
-  try { const saved = localStorage.getItem(storageKey); return modes.find(m=>m.id===saved)?.id ?? 'spotlight'; } catch { return 'spotlight'; }
+// Separate preferences so a desktop choice never overrides the touch layout.
+// Version 3 starts with the new defaults instead of the old shared preference.
+type WorkDevice = 'desktop' | 'mobile';
+const storageKey = (device:WorkDevice) => `ra-work-view-v3-${device}`;
+const deviceFor = (matches:boolean):WorkDevice => matches ? 'mobile' : 'desktop';
+function currentDevice():WorkDevice {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? deviceFor(window.matchMedia(TOUCH_PERFORMANCE_QUERY).matches)
+    : 'desktop';
+}
+function initialMode(device:WorkDevice = currentDevice()):Mode {
+  const fallback = device === 'mobile' ? 'spotlight' : 'carousel';
+  try {
+    const saved = localStorage.getItem(storageKey(device));
+    return modes.find(m=>m.id===saved)?.id ?? fallback;
+  } catch { return fallback; }
 }
 function Glyph({path}:{path:string}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path}/></svg>;}
 
 // Only the active layout is mounted; all project data and actions are shared by the parent.
 export default function WorkShowcase<T extends Item>({projects,renderCard,renderArt,renderOriginals,onOpen}:{renderOriginals:()=>React.ReactNode;projects:readonly T[];renderCard:(p:T)=>React.ReactNode;renderArt:(p:T)=>React.ReactNode;onOpen:(p:T,e:React.MouseEvent<HTMLButtonElement>)=>void}) {
-  const [mode,setMode] = useState<Mode>(initialMode);
+  const [mode,setMode] = useState<Mode>(()=>initialMode());
+  const device = useRef<WorkDevice>(currentDevice());
   const [index,setIndex] = useState(0);
   const direction = useRef(1);
   const thumbnailStrip = useRef<HTMLDivElement>(null);
@@ -32,7 +46,31 @@ export default function WorkShowcase<T extends Item>({projects,renderCard,render
   const active = projects[index % Math.max(1,count)];
   const step = (delta:number) => { if(count>1){direction.current=delta;setIndex(i=>(i+delta+count)%count);} };
   const chooseProject = (i:number) => { direction.current=i<index?-1:1;setIndex(i); };
-  const chooseMode = (next:Mode) => { swipe.current=null; setMode(next); try{localStorage.setItem(storageKey,next);}catch{/* storage unavailable */} };
+  const chooseMode = (next:Mode) => {
+    swipe.current=null;
+    device.current=currentDevice();
+    setMode(next);
+    try{localStorage.setItem(storageKey(device.current),next);}catch{/* storage unavailable */}
+  };
+  // Re-evaluate the layout only when the device category changes, not on
+  // every resize. Preserve the selected project and each category's choice.
+  useEffect(()=>{
+    const media=window.matchMedia(TOUCH_PERFORMANCE_QUERY);
+    const sync=()=>{
+      const nextDevice=deviceFor(media.matches);
+      if(nextDevice===device.current) return;
+      device.current=nextDevice;
+      swipe.current=null;
+      setMode(initialMode(nextDevice));
+    };
+    sync();
+    if(typeof media.addEventListener === 'function') {
+      media.addEventListener('change',sync);
+      return ()=>media.removeEventListener('change',sync);
+    }
+    media.addListener(sync);
+    return ()=>media.removeListener(sync);
+  },[]);
   useEffect(()=>{ window.dispatchEvent(new Event('portfolio:work-layout')); },[mode,index]);
   // Keep arrow-key/button selections in view without scrolling the page itself.
   useEffect(()=>{
