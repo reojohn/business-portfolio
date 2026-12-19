@@ -8,5 +8,8 @@ export default function SoundToggle() {
       <path d="M11 5 6 9H3v6h3l5 4V5Z" />
       {on ? <><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 5a9 9 0 0 1 0 14"/></> : <path d="m16 9 5 6m0-6-5 6"/>}
     </svg>
+    <span className="split-wing-wave" aria-hidden="true">
+      {[5, 12, 19, 14, 7, 12, 18, 10, 5].map((height, i) => <i key={i} style={{height: height + 'px', animationDelay: (i * -0.13) + 's'}} />)}
+    </span>
   </button>;
 }

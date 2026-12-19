@@ -168,10 +168,11 @@ export default class PortfolioSections extends React.Component<Record<string, ne
   render() {
     const selected = this.state.selected;
     return <div className="portfolio-body">
-      <nav className="portfolio-nav" aria-label="Portfolio navigation">
+      <nav className="portfolio-nav split-wing-nav" aria-label="Portfolio navigation">
+        <div className="split-wing-bridge" aria-hidden="true" />
         <div className="scroll-progress" aria-hidden="true" />
         <MobileNavigation />
-        <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span className="nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} width={512} height={512} alt="" decoding="async" draggable={false} /></span><b>REO ANDOHUYAN</b></a>
+        <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span className="nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} width={512} height={512} alt="" decoding="async" draggable={false} /></span><div className="split-wing-brand-copy"><b>REO ANDOHUYAN</b><small>Independent developer</small></div></a>
         <div className="nav-links"><a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#journey">Journey</a><a href="#top-picks">Picks</a><a href="#contact">Contact</a></div>
         <div className="ra-nav-actions"><SoundToggle /><a className="nav-github" aria-label="GitHub profile" href="https://github.com/reojohn" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true"><ArrowIcon /></span></a></div>
       </nav>

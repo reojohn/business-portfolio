@@ -10,8 +10,9 @@ const PixelCode = React.memo(function PixelCode() {
 
 export function PortraitChrome({ revealed }: { revealed: boolean }) {
   return <>
-    <header className="top signature-nav">
-      <a className="brand" href="#hero" aria-label="Reo Andohuyan, home"><span className="monogram nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} width={512} height={512} alt="" decoding="async" draggable={false} /></span><span className="signature-name">Reo Andohuyan</span></a>
+    <header className="top signature-nav split-wing-nav">
+      <div className="split-wing-bridge" aria-hidden="true" />
+      <a className="brand" href="#hero" aria-label="Reo Andohuyan, home"><span className="monogram nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} width={512} height={512} alt="" decoding="async" draggable={false} /></span><div className="split-wing-brand-copy"><span className="signature-name">REO ANDOHUYAN</span><small>Independent developer</small></div></a>
       <nav className="signature-links" aria-label="Hero navigation">
         <a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#journey">Journey</a><a href="#top-picks">Picks</a><a href="#contact">Contact</a>
       </nav>

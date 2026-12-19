@@ -20,22 +20,60 @@ const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 const curve=(a:Vec,b:Vec,t:number,bend=1):Vec=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)+Math.sin(t*Math.PI)*18*bend,lerp(a[2],b[2],t)+Math.sin(t*Math.PI)*70*bend];
 const TAU=Math.PI*2;
 // Lightweight SVG artwork: fixed coordinates are shared by the connectors
-// and the HTML buttons. Selection changes the highlights without redrawing
-// two high-DPR canvases on every animation frame.
+// and the HTML buttons. Only the small travelling packets animate; the
+// browser handles their motion natively without a JS frame loop or Canvas.
 const flatPoint=(p:Vec)=>[320+p[0],210+p[1]] as const;
-function LiteNexusWires({active}:{active:string}) {
-  return <svg className="nexus-lite-wires" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+type LiteWireProps = {active:string; paused:boolean; reduced:boolean};
+function LiteNexusWires({active,paused,reduced}:LiteWireProps) {
+  const wires=useRef<SVGSVGElement>(null);
+  useEffect(()=>{
+    const svg=wires.current;
+    if(!svg)return;
+    let visible=typeof IntersectionObserver==='undefined';
+    const sync=()=>{
+      if(paused||reduced||document.hidden||!visible)svg.pauseAnimations?.();
+      else svg.unpauseAnimations?.();
+    };
+    const observer=typeof IntersectionObserver!=='undefined'
+      ?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();},{threshold:0})
+      :null;
+    observer?.observe(svg);
+    document.addEventListener('visibilitychange',sync);
+    sync();
+    return()=>{
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange',sync);
+      svg.pauseAnimations?.();
+    };
+  },[paused,reduced]);
+
+  return <svg ref={wires} className="nexus-lite-wires" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {nodes.map(n=>{
+      {nodes.map((n,index)=>{
         const [x,y]=flatPoint(n.position), lit=active==='hub'||active===n.id||byId[active]?.links.includes(n.id);
         const bend=n.position[0]<0?-1:1;
         const cx=320+(x-320)*.44,cy=210+(y-210)*.55+22*bend;
         const d=`M320 210 Q${cx} ${cy} ${x} ${y}`;
-        const t=.55, u=1-t;
+        // Two staggered packets keep each connection visibly alive while
+        // the ends pass beneath the existing node buttons. Their fallback
+        // positions lie on the quadratic curves even without SMIL support.
+        const duration=3.8+(index%3)*.28;
         return <g key={n.id} opacity={lit?1:.34}>
           <path d={d} stroke="#d84d74" strokeWidth="3.5" opacity=".18" vectorEffect="non-scaling-stroke"/>
           <path d={d} stroke={lit?'#e995ad':'#96566b'} strokeWidth="1.15" vectorEffect="non-scaling-stroke"/>
-          <circle cx={u*u*320+2*u*t*cx+t*t*x} cy={u*u*210+2*u*t*cy+t*t*y} r="1.8" fill={lit?'#ffd1df':'#7b4357'} stroke="none"/>
+          {(reduced?[0]:[0,1]).map(packet=>{
+            const t=reduced?.55:.32+packet*.34,u=1-t;
+            const px=u*u*320+2*u*t*cx+t*t*x,py=u*u*210+2*u*t*cy+t*t*y;
+            // animateMotion offsets the circle's ordinary coordinates;
+            // translating the exact wire path keeps it on the curve.
+            const motionPath=`M${320-px} ${210-py} Q${cx-px} ${cy-py} ${x-px} ${y-py}`;
+            const phase=(index*.137+packet*.5)%1;
+            return <circle key={packet} className="nexus-lite-packet" cx={px} cy={py}
+              r={packet===0?2.65:2.1} fill={lit?'#ffd1df':'#a65e76'} stroke="none">
+              {!reduced&&<animateMotion path={motionPath} dur={`${duration}s`}
+                begin={`-${(phase*duration).toFixed(3)}s`} repeatCount="indefinite" calcMode="paced"/>}
+            </circle>;
+          })}
         </g>;
       })}
       {([['react','haven'],['python','dengue']] as const).map(([a,b])=>{
@@ -74,8 +112,8 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
   const repaint=useRef<()=>void>(()=>{});
   useEffect(()=>{state.current={selected,hovered,paused,reduced};repaint.current();},[selected,hovered,paused,reduced]);
   useEffect(()=>{const mq=matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReduced(mq.matches);mq.addEventListener('change',change);return()=>mq.removeEventListener('change',change);},[]);
-  // Touch mode only moves the whole panel during an actual horizontal drag.
-  // No perpetual animation loop, canvas context, or per-node layout writes.
+  // Touch mode moves the whole panel during an actual horizontal drag.
+  // Packet motion is delegated to SVG; no continuous JS loop or Canvas.
   useEffect(()=>{
     if(!lite)return;
     const el=stage.current,scene=world.current;if(!el||!scene)return;
@@ -352,7 +390,7 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
             {lite?<LiteNexusEnergy/>:<canvas className="nexus-energy" ref={energy} aria-hidden="true"/>}
             <div className="nexus-world" ref={world}>
             <div className="nexus-floating-panel" aria-hidden="true"><div className="nexus-panel-header"><span><i/> NEXUS / SYSTEM MAP</span><span>● ONLINE</span></div><div className="nexus-panel-grid"/><div className="nexus-panel-footer"><span>01 / CONNECTED SYSTEMS</span><span>X / Y / Z <ArrowIcon /></span></div></div>
-            {lite?<LiteNexusWires active={hovered||selected}/>:<><svg className="nexus-fallback" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#a74662" opacity=".5">{nodes.map(n=><path key={n.id} d={`M320 210 Q320 ${210+n.position[1]} ${320+n.position[0]} ${210+n.position[1]}`}/>)}<ellipse cx="320" cy="210" rx="78" ry="55"/><path d="M0 330 Q170 365 290 200 T640 80" stroke="#ce365f" strokeWidth="3"/></g></svg>
+            {lite?<LiteNexusWires active={hovered||selected} paused={paused} reduced={reduced}/>:<><svg className="nexus-fallback" viewBox="0 0 640 420" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#a74662" opacity=".5">{nodes.map(n=><path key={n.id} d={`M320 210 Q320 ${210+n.position[1]} ${320+n.position[0]} ${210+n.position[1]}`}/>)}<ellipse cx="320" cy="210" rx="78" ry="55"/><path d="M0 330 Q170 365 290 200 T640 80" stroke="#ce365f" strokeWidth="3"/></g></svg>
             <canvas className="nexus-wires" ref={canvas} aria-hidden="true"/></>}
 
             <button type="button" className="nexus-node nexus-hub" ref={el=>{buttons.current.hub=el;}} aria-label="Developer — show all connections" aria-pressed={selected==='hub'} onClick={()=>setSelected('hub')} onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered('hub');}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null);}} style={{left:'50%',top:'50%'}}><span className="nexus-hub-portrait" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/portrait.png`} alt="" width={1672} height={941} decoding="async" loading="lazy" draggable={false}/><small>DEVELOPER</small></span></button>

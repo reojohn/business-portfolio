@@ -12,5 +12,6 @@ import './royal-background.css';
 import './luxury-edition.css';
 import './mobile-first.css';
 import './control-shapes.css';
+import './split-wing-navigation.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

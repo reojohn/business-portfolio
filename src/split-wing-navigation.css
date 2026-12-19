@@ -1,0 +1,222 @@
+/* Legacy mobile header: the original navigation.css, mobile.css and
+   SoundToggle.css define its exact full-width panel and speaker control.
+   Hide only the added desktop-only decorations on smaller screens. */
+.split-wing-bridge,.split-wing-wave,.split-wing-brand-copy small{display:none}
+.split-wing-brand-copy{display:contents}
+
+/* Enable the split-wing skin only outside the original mobile breakpoint.
+   The nested media queries express NOT (phone or short landscape tablet). */
+@media not all and (max-width:740px) {
+@media not all and (max-width:900px) and (max-height:480px) and (orientation:landscape) {
+/* Architectural Split-Wing: shared hero and sticky portfolio navigation.
+   Real HTML links, lightweight CSS geometry; no new assets or animation loop. */
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav {
+  --wing-height: 66px;
+  --wing-cut: clamp(26px,2.5vw,43px);
+  --wing-edge: linear-gradient(165deg,#77747d80,#4b414b90 45%,#62596370 75%,#353039);
+  --wing-face: linear-gradient(115deg,#29272d,#1e1d23 54%,#1a181e);
+  --left-wing: polygon(9px 0,calc(100% - 4px) 0,100% 5px,calc(100% - var(--wing-cut) + 5px) calc(100% - 6px),calc(100% - var(--wing-cut) - 4px) 100%,9px 100%,3px calc(100% - 3px),0 calc(100% - 9px),0 9px,3px 3px);
+  --right-wing: polygon(4px 0,calc(100% - 9px) 0,calc(100% - 3px) 3px,100% 9px,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 3px),calc(100% - 9px) 100%,calc(var(--wing-cut) + 4px) 100%,calc(var(--wing-cut) - 5px) calc(100% - 6px),0 5px);
+  display:grid;
+  grid-template-columns:minmax(0,21%) minmax(0,1fr) minmax(0,21%);
+  grid-template-rows:var(--wing-height);
+  align-items:center;
+  gap:0;
+  min-height:var(--wing-height);
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  isolation:isolate;
+  overflow:visible;
+}
+/* The original stepped charcoal chassis, with a smooth continuous
+   surface instead of the previous light-grey inner pinstripe. */
+.split-wing-nav .split-wing-bridge {
+  display:block;position:absolute; inset:0; pointer-events:none; z-index:-2;
+}
+.split-wing-nav .split-wing-bridge::before {
+  content:"";position:absolute;left:10%;right:10%;top:24px;height:22px;
+  clip-path:polygon(0 0,11% 0,12.2% 7px,87.8% 7px,89% 0,100% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,#29272f,#242229 60%,#201e25);
+  box-shadow:0 5px 12px #0007;
+}
+.split-wing-nav .split-wing-bridge::after {
+  content:"";position:absolute;left:12%;right:12%;top:4px;height:2px;
+  background:linear-gradient(90deg,#801e37 0%,#d83c5d 16%,#ff7590 50%,#d83c5d 84%,#801e37);
+  box-shadow:0 0 9px #ec36577d,0 0 19px #b72b4f3b;
+  opacity:.72;
+}
+/* Left + right sculpted wings. Separate edge/face polygons give a fine
+   metallic outline without clipping focus indicators or the mobile drawer. */
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.brand,.nav-brand,.ra-nav-actions) {
+  position:relative;isolation:isolate;
+  grid-row:1;min-width:0;width:100%;height:var(--wing-height);
+  max-width:none;box-sizing:border-box;z-index:1;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.brand,.nav-brand) {
+  grid-column:1;justify-self:stretch;display:flex;align-items:center;
+  padding:8px calc(var(--wing-cut) + 10px) 8px 17px;
+  gap:11px;letter-spacing:normal;white-space:nowrap;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-nav-actions {
+  grid-column:3;justify-self:stretch;
+  padding:8px 17px 8px calc(var(--wing-cut) + 10px);gap:12px;
+}
+.split-wing-nav :is(.brand,.nav-brand,.ra-nav-actions)::before,
+.split-wing-nav :is(.brand,.nav-brand,.ra-nav-actions)::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  clip-path:var(--module-shape);
+}
+.split-wing-nav :is(.brand,.nav-brand){--module-shape:var(--left-wing);--wing-glow-position:45%}
+.split-wing-nav .ra-nav-actions{--module-shape:var(--right-wing);--wing-glow-position:62%}
+.split-wing-nav :is(.brand,.nav-brand,.ra-nav-actions)::before{
+  inset:0;background:var(--wing-edge);
+}
+.split-wing-nav :is(.brand,.nav-brand,.ra-nav-actions)::after{
+  inset:1px;
+  background:radial-gradient(ellipse at var(--wing-glow-position) -20%,#e83f6640,transparent 36%),
+    linear-gradient(90deg,transparent 10%,#ff47766b 32%,#ff5779a0 48%,#b4284e42 68%,transparent 87%) 0 0/100% 2px no-repeat,
+    var(--wing-face);
+}
+.split-wing-nav .split-wing-brand-copy {
+  min-width:0;display:flex;flex-direction:column;gap:5px;line-height:1.1;text-align:left;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .split-wing-brand-copy :is(b,.signature-name) {
+  display:block;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(11px,.95vw,15px);font-weight:700;letter-spacing:.015em;line-height:1.1;color:#f5eff2;
+}
+.split-wing-nav .split-wing-brand-copy small {
+  display:flex;align-items:center;gap:5px;
+  color:#b0a3ad;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.025em;
+}
+.split-wing-nav .split-wing-brand-copy small::before{
+  content:"";display:block;width:6px;height:6px;border-radius:50%;flex:none;background:#f05f82;box-shadow:0 0 8px #e43e6688;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.brand,.nav-brand)>.nav-avatar{
+  flex:none;width:38px;height:38px;
+}
+/* The central glass module is intentionally lower than the wings. */
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links) {
+  grid-column:2;grid-row:1;justify-self:center;position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-evenly;gap:0;
+  width:min(100%,650px);min-width:0;box-sizing:border-box;
+  padding:0 7px;min-height:44px;transform:translateY(5px);
+  border-radius:10px;border:1px solid #64414c80;
+  background:linear-gradient(180deg,#29272d,#201f24);
+  box-shadow:inset 0 1px 0 #ffffff0d,0 6px 14px #0006;
+  color:#dcd5db;font-size:14px;font-weight:500;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links) a{
+  display:grid;place-items:center;position:relative;flex:1 1 auto;min-width:0;min-height:42px;
+  padding:7px clamp(6px,1.2vw,19px);box-sizing:border-box;
+  border:0;border-radius:0;background:none;white-space:nowrap;color:#e5dfe5;
+  font-size:inherit;font-weight:500;line-height:1.2;transition:color .2s ease;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links) a:is(:hover,[aria-current="location"]){
+  color:#fff;background:none;border:0;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links) a::after{
+  content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:3px;display:block;
+  border-radius:4px;background:linear-gradient(90deg,#b82848,#ff597d,#ff9eaf);
+  box-shadow:0 0 10px #fd3b6388;transform:scaleX(0);opacity:0;transition:transform .24s ease,opacity .24s ease;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links) a:is(:hover,:focus-visible,[aria-current="location"])::after{
+  transform:scaleX(1);opacity:1;
+}
+/* The reference's compact equalizer-style control signals enabled/muted.
+   It is a decorative state animation, not a fabricated audio measurement. */
+.split-wing-wave{display:none}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-sound-toggle {
+  width:74px;height:34px;min-width:0;gap:0;padding:0 9px;
+  border:1px solid #6d626c70;border-radius:18px;
+  background:linear-gradient(180deg,#39363c,#302d34);color:#d6d0d6;box-shadow:inset 0 1px 0 #ffffff0c;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-sound-toggle>svg{display:none}
+.split-wing-nav .ra-sound-toggle .split-wing-wave{display:flex;align-items:center;justify-content:center;gap:2px;height:23px}
+.split-wing-wave i{display:block;width:2px;flex:none;border-radius:2px;background:currentColor;transform-origin:center}
+.split-wing-nav .ra-sound-toggle .split-wing-wave i:nth-child(n+5){color:#756e79}
+.split-wing-nav .ra-sound-toggle[aria-pressed=true] .split-wing-wave i:nth-child(n+5){color:#f47895;animation:split-wing-eq 1.1s ease-in-out infinite alternate}
+@keyframes split-wing-eq{0%,100%{transform:scaleY(.53)}50%{transform:scaleY(1)}}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-sound-toggle[aria-pressed=true]{
+  background:linear-gradient(180deg,#39363c,#302d34);border-color:#76646d99;color:#e2d7df;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-sound-toggle:hover:not(:disabled){
+  border-color:#f388a0a0;color:white;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-github,.nav-github){
+  min-height:34px;min-width:0;padding:5px 14px;gap:7px;
+  font-size:13px;letter-spacing:0;font-weight:500;border-radius:18px;
+  color:#fff0f3;border:1px solid #d5496d;
+  background:linear-gradient(180deg,#492332,#2b1d29);box-shadow:0 0 10px #d63d6038,inset 0 1px 0 #ff9eb122;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-github,.nav-github):hover{
+  border-color:#ff9eb1;background:#492438;
+}
+:is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .scroll-progress {
+  z-index:0;top:4px;bottom:auto;left:12%;width:76%;height:2px;
+  background:linear-gradient(90deg,#a52646,#ff91a7);box-shadow:0 0 8px #ff537d99;
+}
+@media(min-width:901px) and (max-width:1200px){
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav{--wing-cut:30px;grid-template-columns:22% minmax(0,1fr) 22%}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.brand,.nav-brand){padding-left:10px;padding-right:30px;gap:7px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-nav-actions{padding-left:29px;padding-right:10px;gap:6px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-sound-toggle{width:48px;padding:0 5px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-github,.nav-github){padding-inline:9px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .split-wing-brand-copy :is(b,.signature-name){font-size:11px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .split-wing-brand-copy small{font-size:8px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links){font-size:13px;padding-inline:3px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links) a{padding-inline:7px}
+}
+@media(min-width:741px) and (max-width:900px) {
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav{--wing-cut:26px;grid-template-columns:17% minmax(0,1fr) 23%;--wing-height:60px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.brand,.nav-brand){padding:7px 23px 7px 12px;justify-content:center}
+  .split-wing-nav .split-wing-brand-copy{display:none}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-nav-actions{padding:6px 9px 6px 25px;gap:5px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav .ra-sound-toggle{width:37px;padding:0}
+  .split-wing-nav .ra-sound-toggle .split-wing-wave i:nth-child(n+8){display:none}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-github,.nav-github){font-size:11px;padding-inline:7px;gap:4px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links){font-size:11px;padding-inline:2px}
+  :is(#hero.signature-hero .signature-nav,.portfolio-body .portfolio-nav).split-wing-nav :is(.signature-links,.nav-links) a{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .split-wing-nav .split-wing-wave i{animation:none!important}
+  .split-wing-nav :is(.signature-links,.nav-links) a::after{transition:none!important}
+}
+
+}
+}
+
+
+/* Preserve the legacy mobile header, but use the new equalizer control
+   inside the original 44px touch target. The desktop skin is unchanged. */
+@media (max-width:740px), (max-width:900px) and (max-height:480px) and (orientation:landscape) {
+  .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle {
+    width:44px;height:44px;min-width:44px;padding:0;gap:0;
+    border:1px solid #6d626c70;border-radius:10px;
+    background:linear-gradient(180deg,#39363c,#302d34);
+    color:#d6d0d6;box-shadow:inset 0 1px 0 #ffffff0c;
+  }
+  .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle > svg{display:none}
+  .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle .split-wing-wave{
+    display:flex;align-items:center;justify-content:center;gap:2px;height:23px;
+  }
+  .portfolio-body .portfolio-nav.split-wing-nav .split-wing-wave i{
+    display:block;width:2px;flex:none;border-radius:2px;background:currentColor;transform-origin:center;
+  }
+  .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle .split-wing-wave i:nth-child(n+5){color:#756e79}
+  .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle[aria-pressed=true]{
+    color:#e2d7df;background:linear-gradient(180deg,#39363c,#302d34);border-color:#76646d99;
+  }
+  .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle[aria-pressed=true] .split-wing-wave i:nth-child(n+5){
+    color:#f47895;animation:split-wing-mobile-eq 1.1s ease-in-out infinite alternate;
+  }
+  .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle:hover:not(:disabled){border-color:#f388a0a0;color:white}
+  @keyframes split-wing-mobile-eq{0%,100%{transform:scaleY(.53)}50%{transform:scaleY(1)}}
+  @media(prefers-reduced-motion:reduce){
+    .portfolio-body .portfolio-nav.split-wing-nav .ra-sound-toggle .split-wing-wave i{animation:none!important}
+  }
+}
