@@ -101,6 +101,45 @@ function ContactIcon({name}:{name:ContactKind}) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{name==='email' ? <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></> : <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72l.52 3.27a2 2 0 0 1-.57 2.11L7.8 10.36a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 2.11-.57l3.11.47A2 2 0 0 1 22 16.92Z"/>}</svg>;
 }
 
+// The same interests appear in the desktop tag row and the phone identity
+// list; CSS exposes just one presentation at each viewport width.
+const aboutInterests = [
+  { label: 'Full-stack', icon: 'frontend' },
+  { label: 'Creative development', icon: 'tools' },
+  { label: 'Machine learning', icon: 'ml' },
+];
+
+function MobileAboutIdentity() {
+  return <div className="about-mobile-identity">
+    <span className="about-mobile-identity-role">Independent developer</span>
+    <strong className="about-mobile-identity-name">Reo Andohuyan</strong>
+    <span className="about-mobile-identity-subtitle">IT student &amp; creative developer</span>
+    <ul className="about-mobile-interests" aria-label="Core interests">
+      {aboutInterests.map(({label,icon}) => <li key={label}>
+        <span className="about-mobile-interest-icon" aria-hidden="true"><ToolkitIcon name={icon}/></span>
+        <span>{label}</span>
+      </li>)}
+    </ul>
+  </div>;
+}
+
+// On phones, keep the introduction concise without discarding the biography.
+// The desktop view always renders both original paragraphs, and this local
+// state avoids re-rendering the rest of the portfolio when a reader expands it.
+function AboutBio() {
+  const [expanded, setExpanded] = React.useState(false);
+  return <>
+    <button type="button" className="about-bio-toggle"
+      aria-expanded={expanded} aria-controls="about-bio-primary about-bio-secondary"
+      onClick={() => setExpanded(value => !value)}>
+      {expanded ? 'Show less' : 'Read more about me'}
+      <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+    </button>
+    <p id="about-bio-primary" className="about-bio-paragraph" data-about-expanded={expanded}>I'm an indie developer and IT student interested in full-stack applications, interactive interfaces and machine learning. I enjoy turning ideas into working systems and exploring how small details can make software feel more human.</p>
+    <p id="about-bio-secondary" className="about-bio-paragraph" data-about-expanded={expanded}>From gamified training tools to household information systems, my work is about learning through building.</p>
+  </>;
+}
+
 export default class PortfolioSections extends React.Component<Record<string, never>, { selected: Project | null }> {
   state = { selected: null as Project | null };
   private dialog: HTMLDialogElement | null = null;
@@ -143,14 +182,14 @@ export default class PortfolioSections extends React.Component<Record<string, ne
           <div className="about-grid about-profile-grid">
             <div className="about-portrait-col">
               <MetalProfileCard />
+              <MobileAboutIdentity />
             </div>
             <div className="about-copy">
               <p className="p-eyebrow">HELLO, I'M REO.</p>
               <h2 id="about-title" className="about-headline">Driven by curiosity.<br/>Built through <em>code.</em></h2>
               <p className="p-lead">I build digital experiences that connect thoughtful design with practical technology.</p>
-              <p>I'm an indie developer and IT student interested in full-stack applications, interactive interfaces and machine learning. I enjoy turning ideas into working systems and exploring how small details can make software feel more human.</p>
-              <p>From gamified training tools to household information systems, my work is about learning through building.</p>
-              <div className="about-tags" aria-label="Core interests"><span>Full-stack</span><span>Creative development</span><span>Machine learning</span></div>
+              <AboutBio />
+              <div className="about-tags" aria-label="Core interests">{aboutInterests.map(({label})=><span key={label}>{label}</span>)}</div>
               <div className="experience-about-links"><a className="p-text-link about-cta" href="#work">Explore my work <span aria-hidden="true"><ArrowIcon direction="down-right" /></span></a><a className="experience-text-link" href="#journey">My journey <ArrowIcon direction="down-right"/></a></div>
             </div>
           </div>

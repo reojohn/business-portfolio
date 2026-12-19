@@ -215,3 +215,228 @@
   16%, 75% { opacity: 1; }
   100% { background-position: -35% 0; opacity: 0; }
 }
+
+/* About profile: approved dark katana artwork, not a separate banner.
+   Higher specificity than the shared luxury panel styles imported later. */
+.portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid {
+  background-color: #050505;
+  background-image: url('/assets/reo-about-container.webp');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* Preserve the existing intermediate tablet treatment. */
+@media (min-width: 601px) and (max-width: 760px) {
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid {
+    background-position: center bottom;
+    background-size: 100% auto;
+  }
+}
+
+/* Phone-only portrait artwork. Fit both axes so neither corner motif
+   is cropped and the panel stays covered when the biography expands.
+   The dark decorative texture can gently scale with the panel height. */
+@media (max-width: 600px) {
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid {
+    background-image: url('/assets/reo-about-container-mobile.webp');
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Phone-only compact introduction. Desktop keeps the full biography. */
+.portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-bio-toggle {
+  display: none;
+}
+@media (max-width: 600px) {
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 9px;
+    padding: 12px;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid .about-metal-profile {
+    width: min(100%, clamp(150px, 45vw, 190px));
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-metal-profile .metal-profile-flip-hint {
+    margin-top: 3px;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid .about-copy {
+    padding: 0;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid h2.about-headline {
+    font-size: clamp(25px, 7.1vw, 32px);
+    line-height: 1.08;
+    margin-bottom: 7px;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .p-eyebrow {
+    margin-bottom: 6px;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .p-lead {
+    font-size: 16px;
+    line-height: 1.4;
+    margin-bottom: 0;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-bio-paragraph[data-about-expanded="false"] {
+    display: none;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-bio-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 8px 0 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: #f1a7b8;
+    font: 600 13px/1.4 Arial,sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+    transform: none;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-bio-toggle > span {
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border: 1px solid #f1a7b851;
+    border-radius: 4px;
+    background: #74253b25;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-bio-toggle:focus-visible {
+    outline: 2px solid #f4b1c3;
+    outline-offset: 2px;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-tags {
+    margin: 3px 0 8px;
+    gap: 5px;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .experience-about-links {
+    gap: 8px 10px;
+    align-items: center;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .experience-about-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Mobile identity row — the same artwork remains the interactive left
+   column; the information panel is invisible on desktop and tablets. */
+.portfolio-body .portfolio-main .about-section.about-refined .about-mobile-identity {
+  display: none;
+}
+@media (max-width: 600px) {
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid .about-portrait-col {
+    display: grid;
+    grid-template-columns: minmax(0,44%) minmax(0,1fr);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    padding: 0 0 10px;
+    border-bottom: 1px solid #f7a9be24;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-profile-grid .about-metal-profile {
+    width: min(100%, 190px);
+    margin: 0;
+    justify-self: start;
+    min-width: 0;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-mobile-identity {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 6px;
+  }
+  .about-mobile-identity-role {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    color: #ee9aaf;
+    font: 600 9px/1.4 ui-monospace, Consolas, monospace;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .about-mobile-identity-role::before {
+    content: '';
+    display: block;
+    flex: 0 0 5px;
+    height: 5px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: #ef7496;
+  }
+  .about-mobile-identity-name {
+    color: #f6eff2;
+    font: 750 clamp(17px, 4.8vw, 23px)/1.04 Arial, sans-serif;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+  }
+  .about-mobile-identity-subtitle {
+    color: #c2b6bd;
+    font: 400 12px/1.35 Arial,sans-serif;
+  }
+  .about-mobile-interests {
+    display: grid;
+    gap: 5px;
+    width: 100%;
+    margin: 3px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid #b4778b38;
+    list-style: none;
+  }
+  .about-mobile-interests > li {
+    display: grid;
+    grid-template-columns: 20px minmax(0,1fr);
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font: 500 11.5px/1.3 Arial,sans-serif;
+    color: #e1d5db;
+  }
+  .about-mobile-interest-icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    background: #7c29452a;
+    border: 1px solid #d28aa33b;
+    border-radius: 4px;
+    color: #f0a4ba;
+  }
+  .about-mobile-interest-icon svg {
+    display: block;
+    width: 13px;
+    height: 13px;
+  }
+  /* The interests have moved into the upper panel, not been removed. */
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-tags {
+    display: none;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .about-bio-toggle::after {
+    content: none;
+    display: none;
+  }
+  .portfolio-body .portfolio-main .about-section.about-refined .about-copy .experience-about-links {
+    margin-top: 3px;
+  }
+}

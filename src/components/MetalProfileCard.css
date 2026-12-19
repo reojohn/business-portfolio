@@ -1,5 +1,4 @@
-/* Stable hitbox and the existing image's intrinsic proportions. This new
-   class deliberately avoids the old generic portrait tilt controller. */
+/* A stable hitbox; the existing transparent image sets the proportions. */
 .portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile {
   position: relative;
   width: min(100%, 400px);
@@ -12,9 +11,24 @@
   isolation: isolate;
 }
 .metal-profile-scene {
+  --metal-half: 9px;
+  --metal-depth: 18px;
   position: relative;
   width: 100%;
   pointer-events: none;
+  transform-style: preserve-3d;
+  transform: perspective(1200px);
+}
+.metal-profile-rotator {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform-origin: center;
+  transform: rotateY(0deg);
+  transition: transform 900ms cubic-bezier(.45,.05,.25,1);
+}
+.about-metal-profile[data-flipped="true"] .metal-profile-rotator {
+  transform: rotateY(180deg);
 }
 .metal-profile-face {
   position: relative;
@@ -25,27 +39,134 @@
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
+  /* Keep the supplied artwork sharp and unchanged. */
+  transform: translateZ(var(--metal-half));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
-.metal-profile-back,
-.metal-profile-edge,
+.metal-profile-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  clip-path: var(--metal-back-outline);
+  background: linear-gradient(145deg,#f0b5c3 0%,#8c5967 16%,#442c34 34%,#b37a88 55%,#50313b 74%,#ffbbc9 100%);
+  transform: translateZ(calc(0px - var(--metal-half))) rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  user-select: none;
+}
+.metal-profile-back::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  clip-path: var(--metal-back-outline);
+  background:
+    radial-gradient(ellipse at 52% 44%, #65162f60, transparent 55%),
+    repeating-linear-gradient(132deg,#ffffff03 0 1px,transparent 1px 5px),
+    linear-gradient(145deg,#461525 0%,#181318 31%,#0e0c11 55%,#23121b 82%,#60182d);
+}
+.metal-profile-back-design {
+  position: relative;
+  z-index: 1;
+  width: 72%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #f1e5e9;
+  text-align: center;
+  gap: 8px;
+}
+.metal-profile-back-logo {
+  display: block;
+  width: 33%;
+  height: auto;
+  max-width: 110px;
+  margin: 0 0 11px;
+}
+.metal-profile-back-design strong {
+  font: 800 clamp(12px, 1.5vw, 20px)/1.15 Arial,sans-serif;
+  letter-spacing: .095em;
+}
+.metal-profile-back-design > span {
+  font: 500 9px/1.4 monospace;
+  letter-spacing: .17em;
+  color: #cfa9b5;
+}
+.metal-profile-edge {
+  display: block;
+  position: absolute;
+  height: var(--metal-depth);
+  transform-origin: left top;
+  /* Each side starts at the back plane and extends towards the front. */
+  transform: translateZ(calc(0px - var(--metal-half))) rotateZ(var(--metal-edge-angle)) rotateX(90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(to bottom,
+    #322930 0%, var(--metal-edge-highlight) 13%,
+    var(--metal-edge-body) 25%, var(--metal-edge-body) 70%,
+    var(--metal-edge-highlight) 87%, #dcb5c1 96%, #a05064 100%);
+}
 .metal-profile-foil { display: none; }
+
+/* A real native button makes the entire card a tap/click/keyboard target,
+   without moving or obscuring its face. */
+.portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile .metal-profile-flip-control {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+  transition: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile .metal-profile-flip-control::before,
+.portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile .metal-profile-flip-control::after {
+  content: none;
+}
+.portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile .metal-profile-flip-control:focus-visible {
+  outline: 2px solid #f0a9bc;
+  outline-offset: 4px;
+}
+.metal-profile-flip-hint {
+  margin: 7px 0 0;
+  color: #c5a3ae;
+  text-align: center;
+  font: 500 10px/1.5 Arial,sans-serif;
+  letter-spacing: .06em;
+}
+.metal-profile-flip-hint > span { color: #f4a2b9; font-size: 13px; }
+
 @media (max-width: 760px) {
   .portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile { width: min(100%, 290px); }
+  .metal-profile-scene { --metal-half: 6px; --metal-depth: 12px; }
 }
 @media (max-width: 360px) {
   .portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile { width: min(100%, 260px); }
 }
 
-/* Touch and reduced-motion devices retain the lightweight original image.
-   Desktop: a single perspective-transformed group with genuine side planes. */
+/* Hover tilt and reflection run only with a suitable pointer. The flip
+   itself remains available on touch screens without a continuous loop. */
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
   .metal-profile-scene {
-    --metal-half: 9px;
-    --metal-depth: 18px;
     --metal-rx: -2deg;
     --metal-ry: 4deg;
     --metal-lift: 0px;
-    transform-style: preserve-3d;
     transform: perspective(1200px) translateY(var(--metal-lift)) rotateX(var(--metal-rx)) rotateY(var(--metal-ry));
     transform-origin: center;
     transition: transform 420ms cubic-bezier(.2,.75,.25,1);
@@ -55,34 +176,6 @@
     --metal-lift: -5px;
     transition: transform 105ms cubic-bezier(.18,.85,.28,1);
   }
-  .metal-profile-face {
-    /* Original pixels remain crisp: no filter, blur, shadow, or resampling
-       tricks on the front face. The whole mesh moves as one rigid object. */
-    transform: translateZ(var(--metal-half));
-    backface-visibility: hidden;
-  }
-  .metal-profile-back {
-    display: block;
-    position: absolute;
-    inset: 0;
-    clip-path: var(--metal-outline);
-    background: linear-gradient(135deg,#4b3c42,#17131a 65%,#44323b);
-    transform: translateZ(calc(0px - var(--metal-half)));
-  }
-  .metal-profile-edge {
-    display: block;
-    position: absolute;
-    height: var(--metal-depth);
-    transform-origin: left top;
-    /* Each side starts at the back plane and extends towards the front. */
-    transform: translateZ(calc(0px - var(--metal-half))) rotateZ(var(--metal-edge-angle)) rotateX(90deg);
-    backface-visibility: hidden;
-    background: linear-gradient(to bottom,
-      #322930 0%, var(--metal-edge-highlight) 13%,
-      var(--metal-edge-body) 25%, var(--metal-edge-body) 70%,
-      var(--metal-edge-highlight) 87%, #dcb5c1 96%, #a05064 100%);
-  }
-  /* A single, subtle reflection sweep across the original artwork. */
   .metal-profile-foil {
     display: block;
     position: absolute;
@@ -95,6 +188,7 @@
     background-position: 135% 0;
     transform: translateZ(calc(var(--metal-half) + .2px));
     backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     opacity: 0;
   }
   .about-metal-profile[data-tilting="true"] .metal-profile-foil {
@@ -116,4 +210,18 @@
   0% { background-position: 135% 0; opacity: 0; }
   16%,75% { opacity: 1; }
   100% { background-position: -35% 0; opacity: 0; }
+}
+
+/* Accessible fallback: show the selected face immediately, without motion. */
+@media (prefers-reduced-motion: reduce) {
+  .metal-profile-scene,
+  .metal-profile-rotator,
+  .about-metal-profile[data-flipped="true"] .metal-profile-rotator {
+    transform: none;
+    transition: none;
+  }
+  .metal-profile-face, .metal-profile-back { transform: none; }
+  .metal-profile-edge, .metal-profile-foil, .metal-profile-back { display: none; }
+  .about-metal-profile[data-flipped="true"] .metal-profile-back { display: grid; }
+  .about-metal-profile[data-flipped="true"] .metal-profile-face { visibility: hidden; }
 }

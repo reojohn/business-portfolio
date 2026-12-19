@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import './MetalProfileCard.css';
 
 // Outline derived from the existing 1084 x 1451 PNG's alpha channel.
@@ -16,6 +16,9 @@ const outline = [
 ] as const;
 const percent = (v: number, total: number) => `${(100 * v / total).toFixed(4)}%`;
 const clipOutline = `polygon(${outline.map(([x, y]) => `${percent(x,W)} ${percent(y,H)}`).join(',')})`;
+// The rear face is rotated 180 degrees inside the mesh, so mirror the
+// local silhouette first to keep it perfectly aligned with the metal sides.
+const backOutline = `polygon(${outline.map(([x, y]) => `${percent(W-x,W)} ${percent(y,H)}`).join(',')})`;
 const edges = outline.map(([x,y], index) => {
   const [tx,ty] = outline[(index + 1) % outline.length];
   const dx=tx-x, dy=ty-y, length=Math.hypot(dx,dy);
@@ -45,6 +48,8 @@ export default function MetalProfileCard() {
   const eligible = useRef(false);
   const frame = useRef(0);
   const cursor = useRef({x:0,y:0});
+  const flipUntil = useRef(0);
+  const [flipped, setFlipped] = useState(false);
 
   const reset = useCallback(() => {
     if(frame.current) cancelAnimationFrame(frame.current);
@@ -71,7 +76,7 @@ export default function MetalProfileCard() {
   },[reset]);
 
   const move = (event:React.PointerEvent<HTMLElement>) => {
-    if(!eligible.current || event.pointerType === 'touch') return;
+    if(!eligible.current || event.pointerType === 'touch' || performance.now() < flipUntil.current) return;
     cursor.current={x:event.clientX, y:event.clientY};
     if(frame.current) return;
     // At most one transform write per animation frame. No continuous loop,
@@ -79,7 +84,7 @@ export default function MetalProfileCard() {
     frame.current=requestAnimationFrame(()=>{
       frame.current=0;
       const el=card.current, surface=scene.current;
-      if(!el || !surface || !eligible.current) return;
+      if(!el || !surface || !eligible.current || performance.now() < flipUntil.current) return;
       const {rx,ry}=metalCardPose(cursor.current.x,cursor.current.y,el.getBoundingClientRect());
       surface.style.setProperty('--metal-rx',`${rx.toFixed(2)}deg`);
       surface.style.setProperty('--metal-ry',`${ry.toFixed(2)}deg`);
@@ -87,11 +92,20 @@ export default function MetalProfileCard() {
     });
   };
 
+  const flip = () => {
+    reset();
+    // Let the independent local rotation finish without hover competing
+    // with it. No intervals, polling or extra animation loop.
+    flipUntil.current=performance.now()+900;
+    setFlipped(value=>!value);
+  };
+
   const src = `${import.meta.env.BASE_URL}assets/crimson-profile-card.png`;
   return (
     <figure
       className="about-metal-profile"
       ref={card}
+      data-flipped={flipped}
       onPointerEnter={move}
       onPointerMove={move}
       onPointerLeave={reset}
@@ -99,15 +113,33 @@ export default function MetalProfileCard() {
     >
       <div className="metal-profile-scene" ref={scene} style={{
         '--metal-outline':clipOutline,
+        '--metal-back-outline':backOutline,
         '--metal-art':`url("${src}")`,
       } as React.CSSProperties}>
-        <span className="metal-profile-back" aria-hidden="true"/>
-        {edges.map((edge,i)=><span className="metal-profile-edge" style={edge} key={i} aria-hidden="true"/>)}
-        <img className="metal-profile-face" src={src} width={W} height={H}
-          alt="Reo Andohuyan — Indie Developer, Designer, Student Builder. Crimson creative systems profile ID."
-          decoding="async" loading="lazy" draggable={false}/>
-        <span className="metal-profile-foil" aria-hidden="true"/>
+        <div className="metal-profile-rotator">
+          <div className="metal-profile-back" aria-hidden="true">
+            <div className="metal-profile-back-design">
+              <img className="metal-profile-back-logo"
+                src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`}
+                width={512} height={512} alt="" decoding="async" loading="lazy" draggable={false}/>
+              <strong>REO ANDOHUYAN</strong>
+              <span>DEVELOPER PORTFOLIO</span>
+            </div>
+          </div>
+          {edges.map((edge,i)=><span className="metal-profile-edge" style={edge} key={i} aria-hidden="true"/>)}
+          <img className="metal-profile-face" src={src} width={W} height={H}
+            alt="Reo Andohuyan — Indie Developer, Designer, Student Builder. Crimson creative systems profile ID."
+            aria-hidden={flipped}
+            decoding="async" loading="lazy" draggable={false}/>
+          <span className="metal-profile-foil" aria-hidden="true"/>
+        </div>
       </div>
+      <button type="button" className="metal-profile-flip-control"
+        aria-label="Show reverse of profile card" aria-pressed={flipped}
+        title={flipped?'Flip to front':'Flip card'} onClick={flip}/>
+      <figcaption className="metal-profile-flip-hint" aria-hidden="true">
+        <span aria-hidden="true">↻</span> {flipped?'Flip to front':'Flip card'}
+      </figcaption>
     </figure>
   );
 }
