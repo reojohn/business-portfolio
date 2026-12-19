@@ -1,0 +1,164 @@
+/* The artwork is outside the max-width main content: full bleed at every viewport.
+   Native responsive images keep the logo sharp and preserve its proportions. */
+.portfolio-body .portfolio-footer-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* Reuse some of the contact section's original bottom space for the
+   centered return link, rather than adding a second oversized spacer. */
+.portfolio-body #contact.p-section {
+  padding-bottom: clamp(20px, 2.1vw, 36px);
+}
+.portfolio-body .portfolio-footer-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: clamp(20px, 2vw, 30px) 16px clamp(10px, .85vw, 16px);
+  margin: 0;
+}
+.portfolio-body .portfolio-footer-artwork {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.portfolio-body .portfolio-footer-banner {
+  display: block;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 6 / 1;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  line-height: 0;
+  background: #0b0b0c;
+}
+.portfolio-body .portfolio-footer-banner > img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+}
+/* Use the tighter original framing on compact screens instead of
+   scaling the ultra-wide logo and katanas down to tiny proportions. */
+@media (max-width: 760px) {
+  .portfolio-body .portfolio-footer-banner { aspect-ratio: 3 / 1; }
+}
+
+/* Small signature caption; positioned relative to the artwork only.
+   The native-ratio images keep the logo-to-caption spacing consistent. */
+.portfolio-body .portfolio-footer-name {
+  position: absolute;
+  left: 50%;
+  top: max(76%, calc(66% + 12px));
+  transform: translate(-50%, -50%);
+  margin: 0;
+  color: #d0bec5;
+  font: 600 10px/1.5 ui-monospace, Consolas, monospace;
+  letter-spacing: .23em;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .portfolio-body .portfolio-footer-name { font-size: 9px; letter-spacing: .17em; }
+}
+
+/* A compact, cut-corner metal control above the artwork.
+   The outline is separate from the clipped chrome so keyboard focus is visible. */
+.portfolio-body .portfolio-footer-return {
+  --footer-button-cut: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+  position: relative;
+  z-index: 1;
+  transform: translateY(0);
+  isolation: isolate;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  width: clamp(150px, 10vw, 198px);
+  height: 44px;
+  padding: 0 15px;
+  margin: 0;
+  color: #f9e7ec;
+  font: 700 11px/1 Arial, Helvetica, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .2s ease, transform .2s ease;
+}
+.portfolio-body .portfolio-footer-return::before,
+.portfolio-body .portfolio-footer-return::after {
+  content: "";
+  position: absolute;
+  clip-path: var(--footer-button-cut);
+  pointer-events: none;
+}
+.portfolio-body .portfolio-footer-return::before {
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(145deg, #f8b2c4 0%, #932344 23%, #49212e 46%, #be5976 78%, #ffe5ea 100%);
+}
+.portfolio-body .portfolio-footer-return::after {
+  z-index: -1;
+  inset: 1px;
+  background: linear-gradient(146deg, #5f293c 0%, #271822 32%, #130e15 65%, #431a29 100%);
+  box-shadow: inset 0 1px 0 #fbd7df26;
+  opacity: 1;
+  transition: opacity .2s ease;
+}
+.portfolio-body .portfolio-footer-return > svg {
+  flex: none;
+  color: #f8acc1;
+  transition: transform .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-body .portfolio-footer-return:hover {
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .portfolio-body .portfolio-footer-return:hover::after { opacity: .75; }
+  .portfolio-body .portfolio-footer-return:hover > svg { transform: translateY(-2px); color: #fff; }
+}
+.portfolio-body .portfolio-footer-return:active {
+  transform: scale(.98);
+}
+.portfolio-body .portfolio-footer-return:focus-visible {
+  outline: 2px solid #ffd1de;
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .portfolio-body .portfolio-footer-return {
+    width: 144px;
+    padding: 0 11px;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-body .portfolio-footer-return,
+  .portfolio-body .portfolio-footer-return::after,
+  .portfolio-body .portfolio-footer-return > svg { transition: none; }
+  .portfolio-body .portfolio-footer-return:hover,
+  .portfolio-body .portfolio-footer-return:active { transform: none; }
+  .portfolio-body .portfolio-footer-return:hover > svg { transform: none; }
+}

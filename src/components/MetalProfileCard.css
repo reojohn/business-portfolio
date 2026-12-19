@@ -1,0 +1,119 @@
+/* Stable hitbox and the existing image's intrinsic proportions. This new
+   class deliberately avoids the old generic portrait tilt controller. */
+.portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile {
+  position: relative;
+  width: min(100%, 400px);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  isolation: isolate;
+}
+.metal-profile-scene {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+.metal-profile-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.metal-profile-back,
+.metal-profile-edge,
+.metal-profile-foil { display: none; }
+@media (max-width: 760px) {
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile { width: min(100%, 290px); }
+}
+@media (max-width: 360px) {
+  .portfolio-body .about-section.about-refined .about-profile-grid .about-metal-profile { width: min(100%, 260px); }
+}
+
+/* Touch and reduced-motion devices retain the lightweight original image.
+   Desktop: a single perspective-transformed group with genuine side planes. */
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .metal-profile-scene {
+    --metal-half: 9px;
+    --metal-depth: 18px;
+    --metal-rx: -2deg;
+    --metal-ry: 4deg;
+    --metal-lift: 0px;
+    transform-style: preserve-3d;
+    transform: perspective(1200px) translateY(var(--metal-lift)) rotateX(var(--metal-rx)) rotateY(var(--metal-ry));
+    transform-origin: center;
+    transition: transform 420ms cubic-bezier(.2,.75,.25,1);
+  }
+  .about-metal-profile[data-tilting="true"] { z-index: 3; }
+  .about-metal-profile[data-tilting="true"] .metal-profile-scene {
+    --metal-lift: -5px;
+    transition: transform 105ms cubic-bezier(.18,.85,.28,1);
+  }
+  .metal-profile-face {
+    /* Original pixels remain crisp: no filter, blur, shadow, or resampling
+       tricks on the front face. The whole mesh moves as one rigid object. */
+    transform: translateZ(var(--metal-half));
+    backface-visibility: hidden;
+  }
+  .metal-profile-back {
+    display: block;
+    position: absolute;
+    inset: 0;
+    clip-path: var(--metal-outline);
+    background: linear-gradient(135deg,#4b3c42,#17131a 65%,#44323b);
+    transform: translateZ(calc(0px - var(--metal-half)));
+  }
+  .metal-profile-edge {
+    display: block;
+    position: absolute;
+    height: var(--metal-depth);
+    transform-origin: left top;
+    /* Each side starts at the back plane and extends towards the front. */
+    transform: translateZ(calc(0px - var(--metal-half))) rotateZ(var(--metal-edge-angle)) rotateX(90deg);
+    backface-visibility: hidden;
+    background: linear-gradient(to bottom,
+      #322930 0%, var(--metal-edge-highlight) 13%,
+      var(--metal-edge-body) 25%, var(--metal-edge-body) 70%,
+      var(--metal-edge-highlight) 87%, #dcb5c1 96%, #a05064 100%);
+  }
+  /* A single, subtle reflection sweep across the original artwork. */
+  .metal-profile-foil {
+    display: block;
+    position: absolute;
+    inset: 0;
+    clip-path: var(--metal-outline);
+    -webkit-mask: var(--metal-art) center / 100% 100% no-repeat;
+    mask: var(--metal-art) center / 100% 100% no-repeat;
+    background: linear-gradient(115deg,transparent 40%,#ffc9d514 48%,#fff4f42b 50%,#fca9ba14 52%,transparent 60%);
+    background-size: 260% 100%;
+    background-position: 135% 0;
+    transform: translateZ(calc(var(--metal-half) + .2px));
+    backface-visibility: hidden;
+    opacity: 0;
+  }
+  .about-metal-profile[data-tilting="true"] .metal-profile-foil {
+    animation: metal-profile-glint 900ms cubic-bezier(.18,.65,.25,1) both;
+  }
+  .about-metal-profile::before {
+    content: '';
+    position: absolute;
+    inset: -5%;
+    z-index: -1;
+    background: radial-gradient(ellipse at center,#b3194026,transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+  .about-metal-profile[data-tilting="true"]::before { opacity: 1; }
+}
+@keyframes metal-profile-glint {
+  0% { background-position: 135% 0; opacity: 0; }
+  16%,75% { opacity: 1; }
+  100% { background-position: -35% 0; opacity: 0; }
+}

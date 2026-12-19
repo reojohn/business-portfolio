@@ -1,12 +1,15 @@
 import React from 'react';
+import PortfolioFooter from './PortfolioFooter';
 import ArrowIcon from './ArrowIcon';
 import {SignatureFlow} from './SignatureFlow';
 import DigitalNexus from './DigitalNexus';
 import SoundToggle from './SoundToggle';
 import MobileNavigation from './MobileNavigation';
 import AboutHobbies from './AboutHobbies';
+import MetalProfileCard from './MetalProfileCard';
 import ApproachTerminal from './ApproachTerminal';
 import './AboutRefined.css';
+import './HobbiesBanner.css';
 import WorkShowcase from './WorkShowcase';
 import {SkillUniverse, Journey, ProjectShelf, CuratedPicks} from './ExperienceSections';
 
@@ -139,9 +142,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
           <div className="p-kicker"><span>01 / ABOUT</span><span>THE PERSON BEHIND THE PIXELS</span></div>
           <div className="about-grid about-profile-grid">
             <div className="about-portrait-col">
-              <figure className="about-portrait-card about-cyber-id">
-                <img className="about-cyber-id-art" src={`${import.meta.env.BASE_URL}assets/crimson-profile-card.png`} width={800} height={1013} alt="Reo Andohuyan — Indie Developer, Designer, Student Builder. Dark crimson creative systems profile ID." decoding="async" loading="lazy" draggable={false} />
-              </figure>
+              <MetalProfileCard />
             </div>
             <div className="about-copy">
               <p className="p-eyebrow">HELLO, I'M REO.</p>
@@ -157,6 +158,18 @@ export default class PortfolioSections extends React.Component<Record<string, ne
           <ApproachTerminal />
           <AboutHobbies />
         </section>
+        <div className="hobbies-divider-banner">
+          <img
+            src={`${import.meta.env.BASE_URL}assets/reo-hobbies-banner.webp`}
+            width={2170}
+            height={217}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+          <span className="portfolio-footer-name hobbies-banner-name">REO ANDOHUYAN</span>
+        </div>
         <section className="p-section work-section" id="work" aria-labelledby="work-title">
           <div className="p-kicker"><span>02 / WORK</span><span>SELECTED PROJECTS</span></div>
           <div className="section-heading"><h2 id="work-title">Ideas into <em>reality.</em></h2><p>A selection of applications and research projects I've worked on.</p></div>
@@ -223,7 +236,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
           <div className="dialog-links">{selected.live && <a className="p-primary" href={selected.live} target="_blank" rel="noreferrer">Visit live project <span aria-hidden="true"><ArrowIcon /></span></a>}{selected.repo && <a className="p-text-link" href={selected.repo} target="_blank" rel="noreferrer">Source code <span aria-hidden="true"><ArrowIcon /></span></a>}{!selected.live && !selected.repo && <span className="project-private">{selected.status ?? "Academic research project"}</span>}</div></div>
         </div>}
       </dialog>
-      <footer className="portfolio-footer"><span>REO ANDOHUYAN / DEVELOPER PORTFOLIO</span><span>DESIGNED FOR IMMERSIVE INTERACTION</span><a href="#hero">BACK TO TOP</a></footer>
+      <PortfolioFooter />
     </div>;
   }
 }
