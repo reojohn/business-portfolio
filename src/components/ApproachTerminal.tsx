@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import ArrowIcon from './ArrowIcon';
 import './ApproachTerminal.css';
 
@@ -34,6 +34,18 @@ function highlight(line: string, visible: number) {
   });
 }
 
+// React only rebuilds the line currently being typed; completed and empty
+// lines retain their existing DOM throughout the animation.
+const CodeLine = memo(function CodeLine({line,index,visible,cursor}:{line:string;index:number;visible:number;cursor:boolean}) {
+  return <div className="approach-code-line" data-current={cursor}><span className="approach-line-no">{String(index+1).padStart(2,'0')}</span><span className="approach-code-text">{highlight(line,visible)}{cursor && <span className="approach-caret"/>}</span></div>;
+});
+const PrincipleCards = memo(function PrincipleCards({count}:{count:number}) {
+  return <div className="about-foot about-cards approach-cards">
+    {principles.map((p,i) => <div className="approach-card-reveal" data-visible={i < count} key={p.title}><div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">{p.icon ?? <ArrowIcon/>}</span><div><span className="approach-card-index" aria-hidden="true">0{i+1} / {i < count ? 'GENERATED' : 'PENDING'}</span><strong>{p.title}</strong><p>{p.description}</p></div><span className="approach-card-check" aria-hidden="true">{i < count ? '✓' : '·'}</span></div></div>)}
+  </div>;
+});
+const sourceLengths=languages.map(language=>language.source.join('\n').length);
+
 export default function ApproachTerminal() {
   const terminal = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(0);
@@ -48,7 +60,7 @@ export default function ApproachTerminal() {
   const done = elapsed >= finishMs;
   const running = elapsed >= commandMs;
   const count = revealMs.filter(time => elapsed >= time).length;
-  const typed = Math.floor(language.source.join('\n').length * Math.max(0, Math.min(elapsed / typingMs, 1)));
+  const typed = Math.floor(sourceLengths[index] * Math.max(0, Math.min(elapsed / typingMs, 1)));
   const status = reduced ? 'STATIC' : paused ? 'PAUSED' : done ? 'COMPLETE' : running ? 'RUNNING' : visible ? 'TYPING' : 'READY';
 
   useEffect(() => {
@@ -105,7 +117,7 @@ export default function ApproachTerminal() {
             const n = Math.max(0, Math.min(line.length, typed - offset));
             const cursor = !reduced && elapsed < typingMs && typed >= offset && typed <= offset + line.length;
             offset += line.length + 1;
-            return <div className="approach-code-line" data-current={cursor} key={i}><span className="approach-line-no">{String(i+1).padStart(2,'0')}</span><span className="approach-code-text">{highlight(line,n)}{cursor && <span className="approach-caret"/>}</span></div>;
+            return <CodeLine key={i} line={line} index={i} visible={n} cursor={cursor}/>;
           })}</div>
           <pre className="approach-sr-only">{language.source.join('\n')}</pre>
         </div>
@@ -123,8 +135,6 @@ export default function ApproachTerminal() {
       <div className="approach-terminal-footer"><span><i/> ONE PHILOSOPHY · FOUR LANGUAGES</span><div className="approach-segments" aria-hidden="true">{languages.map((lang,i) => <span key={lang.name} data-active={i === index}><i style={{width:i === index ? `${reduced ? 100 : elapsed / cycleMs * 100}%` : i < index ? '100%' : '0%'}}/></span>)}</div><span className="approach-next">{reduced ? 'REDUCED MOTION' : `NEXT / ${languages[(index+1)%languages.length].name.toUpperCase()}`}</span></div>
     </div>
     <div className="approach-output-heading"><span><i/> OUTPUT / MY PRINCIPLES</span><span>{String(count).padStart(2,'0')} / 03</span></div>
-    <div className="about-foot about-cards approach-cards">
-      {principles.map((p,i) => <div className="approach-card-reveal" data-visible={i < count} key={p.title}><div className="about-mini-card"><span className="about-mini-icon" aria-hidden="true">{p.icon ?? <ArrowIcon/>}</span><div><span className="approach-card-index" aria-hidden="true">0{i+1} / {i < count ? 'GENERATED' : 'PENDING'}</span><strong>{p.title}</strong><p>{p.description}</p></div><span className="approach-card-check" aria-hidden="true">{i < count ? '✓' : '·'}</span></div></div>)}
-    </div>
+    <PrincipleCards count={count}/>
   </div>;
 }

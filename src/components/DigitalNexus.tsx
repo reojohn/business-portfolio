@@ -182,6 +182,9 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
     let w=0,h=0,dpr=1,frame=0,visible=false,last=0,lastEnergyPaint=0,lastWirePaint=0,clock=0,poseClock=0,bobRate=1;
     // Separate compositor motion from the more expensive Canvas artwork.
     let rx=0,ry=0,mx=0,my=0,px=0,py=0,engaged=false,needsDraw=true;
+    let frameAverage=1000/60, slowSince=0, healthySince=0, constrained=false;
+    let pointerRect:DOMRect|null=null;
+    const invalidatePointerRect=()=>{pointerRect=null;};
     const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
     const updateTransform=()=>{
       scene.style.transform=`translate3d(${mx.toFixed(3)}px,${my.toFixed(3)}px,0) rotateX(${(rx*180/Math.PI).toFixed(3)}deg) rotateY(${(ry*180/Math.PI).toFixed(3)}deg)`;
@@ -197,9 +200,11 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
       const k=850/(850-z);
       return {x:w/2+x*k*w/640*(w<480?.91:1),y:h/2+y*k*h/420,k,depth:z};
     };
-    const path=(pts:Vec[],color:string,width:number)=>{
-      ctx.beginPath();pts.forEach((p,i)=>{const q=project(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+    const stroke=(color:string,width:number)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();};
+    const trace=(pts:Vec[])=>{
+      ctx.beginPath();for(let i=0;i<pts.length;i++){const q=project(pts[i]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}
     };
+    const path=(pts:Vec[],color:string,width:number)=>{trace(pts);stroke(color,width);};
     const point=(p:Vec,r:number,color:string)=>{const q=project(p);ctx.beginPath();ctx.arc(q.x,q.y,r*q.k,0,TAU);ctx.fillStyle=color;ctx.fill();};
     // Project anchors once on resize, never during the animation loop. Only
     // the small bobbing offset is animated, through compositor transforms.
@@ -232,26 +237,59 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
         }
       }
     };
+    // Same ribbon geometry and strand count; cache its invariant coordinates,
+    // projection factors and colors. Calculate the moving wave once per sample,
+    // not once per strand. Stroke the very same path for the two glow layers.
+    let ribbonKey='',ribbonData:Float64Array=new Float64Array(0);
+    let waveX:Float64Array=new Float64Array(0),waveY:Float64Array=new Float64Array(0);
+    let ribbonColors:string[]=[];
+    const prepareRibbon=(strands:number,steps:number)=>{
+      const key=`${w}/${h}/${strands}/${steps}`;
+      if(key===ribbonKey)return;
+      ribbonKey=key;waveX=new Float64Array(steps+1);waveY=new Float64Array(steps+1);
+      ribbonData=new Float64Array(strands*(steps+1)*4);
+      ribbonColors=Array.from({length:strands},(_,i)=>{
+        const f=(i/(strands-1)-.5)*2;
+        return `rgba(255,${i%5===0?92:34},${i%5===0?117:75},${.20+.28*(1-Math.abs(f))})`;
+      });
+      for(let j=0;j<=steps;j++){
+        const u=j/steps,angle=(u-.5)*Math.PI;
+        const x=200-480*Math.pow(Math.sin(u*Math.PI),1.65),y=-255+510*u;
+        const spreadX=(52+22*Math.abs(Math.cos(angle)))*(.36+.64*Math.abs(Math.cos(u*Math.PI))),spreadY=42*Math.sin(angle);
+        const z=-90+65*Math.cos(u*TAU);
+        for(let i=0;i<strands;i++){
+          const f=(i/(strands-1)-.5)*2,k=850/(850-(z+f*50)),offset=(i*(steps+1)+j)*4;
+          const sx=k*w/640*(w<480?.91:1),sy=k*h/420;
+          ribbonData[offset]=w/2+(x+f*spreadX)*sx;
+          ribbonData[offset+1]=h/2+(y+f*spreadY)*sy;
+          ribbonData[offset+2]=sx;ribbonData[offset+3]=sy;
+        }
+      }
+    };
     const renderEnergy=()=>{
       if(!w||!h)return;
       const t=clock,small=w<480;
       ctx=back;ctx.clearRect(0,0,w,h);
-      // Wide, luminous silk-like energy stream curves behind the floating interface.
       ctx.globalCompositeOperation='lighter';
       const strands=mobile.matches?(limited()?14:22):small?22:54,steps=mobile.matches?(limited()?36:48):small?56:100;
+      prepareRibbon(strands,steps);
+      for(let j=0;j<=steps;j++){const u=j/steps;waveX[j]=12*Math.sin(u*TAU-t*.65);waveY[j]=10*Math.sin(u*7+t*.5);}
       const ribbon=(u:number,f:number):Vec=>{
         const angle=(u-.5)*Math.PI;
-        const pulse=Math.sin(u*Math.PI*2-t*.65);
-        const x=200-480*Math.pow(Math.sin(u*Math.PI),1.65)+f*(52+22*Math.abs(Math.cos(angle)))*(0.36+0.64*Math.abs(Math.cos(u*Math.PI)))+12*pulse;
+        const x=200-480*Math.pow(Math.sin(u*Math.PI),1.65)+f*(52+22*Math.abs(Math.cos(angle)))*(0.36+0.64*Math.abs(Math.cos(u*Math.PI)))+12*Math.sin(u*TAU-t*.65);
         const y=-255+510*u+f*42*Math.sin(angle)+10*Math.sin(u*7+t*.5);
-        const z=-90+65*Math.cos(u*TAU)+f*50;
-        return [x,y,z];
+        return [x,y,-90+65*Math.cos(u*TAU)+f*50];
       };
       for(let i=0;i<strands;i++){
-        const f=(i/(strands-1)-.5)*2,pts=Array.from({length:steps+1},(_,j)=>ribbon(j/steps,f));
-        if(i%7===0){path(pts,'rgba(244,18,57,.08)',28);path(pts,'rgba(255,26,79,.13)',11);}
-        const a=.20+.28*(1-Math.abs(f));
-        path(pts,`rgba(255,${i%5===0?92:34},${i%5===0?117:75},${a})`,i%5===0?1.5:.75);
+        const f=(i/(strands-1)-.5)*2;
+        ctx.beginPath();
+        for(let j=0,offset=i*(steps+1)*4;j<=steps;j++,offset+=4){
+          const x=ribbonData[offset]+waveX[j]*ribbonData[offset+2];
+          const y=ribbonData[offset+1]+waveY[j]*ribbonData[offset+3];
+          j?ctx.lineTo(x,y):ctx.moveTo(x,y);
+        }
+        if(i%7===0){stroke('rgba(244,18,57,.08)',28);stroke('rgba(255,26,79,.13)',11);}
+        stroke(ribbonColors[i],i%5===0?1.5:.75);
         if(i%5===0){const u=(t*.19+i*.037)%1;point(ribbon(u,f),1.4,'#ffb0bf');}
       }
       const coreGlow=project(ribbon(.5,0));
@@ -260,6 +298,12 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
       ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
       ctx.globalCompositeOperation='source-over';
     };
+    const rings=Array.from({length:3},(_,ring)=>{
+      const angle=ring*Math.PI/3+.35,radius=65+ring*10,cos=Math.cos(angle),sin=Math.sin(angle);
+      const orbit=(u:number):Vec=>[radius*Math.cos(u),radius*Math.sin(u)*cos,radius*Math.sin(u)*sin];
+      return {orbit,points:Array.from({length:73},(_,i)=>orbit(i/72*TAU))};
+    });
+    const stars=Array.from({length:50},(_,i):Vec=>[Math.sin(i*132.14)*320,Math.cos(i*78.3)*200,Math.sin(i*19.4)*110-80]);
     const renderWires=()=>{
       if(!w||!h)return;
       const t=clock,active=state.current.hovered||state.current.selected,small=w<480;
@@ -269,8 +313,8 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
         const lit=active==='hub'||active===n.id||byId[active]?.links.includes(n.id);
         const bend=n.position[0]<0?-1:1, end=pose(n);
         const pts=Array.from({length:33},(_,i)=>curve(center,end,i/32,bend));
-        path(pts,lit?'rgba(255,81,120,.12)':'rgba(127,58,76,.045)',lit?5:2);
-        path(pts,lit?'rgba(255,142,163,.74)':'rgba(144,81,98,.24)',lit?1.05:.7);
+        trace(pts);stroke(lit?'rgba(255,81,120,.12)':'rgba(127,58,76,.045)',lit?5:2);
+        stroke(lit?'rgba(255,142,163,.74)':'rgba(144,81,98,.24)',lit?1.05:.7);
         for(let i=0;i<(small?1:3);i++){
           const u=(t*(.22+i*.025)+i*.36+index*.115)%1;
           point(curve(center,end,u,bend),lit?1.85:1,lit?'#ffb6c6':'#733747');
@@ -285,14 +329,13 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
       }
       // Rings surround the central node in three distinct planes.
       for(let ring=0;ring<3;ring++){
-        const angle=ring*Math.PI/3+.35, radius=65+ring*10;
-        const orbit=(u:number):Vec=>[radius*Math.cos(u),radius*Math.sin(u)*Math.cos(angle),radius*Math.sin(u)*Math.sin(angle)];
-        path(Array.from({length:73},(_,i)=>orbit(i/72*TAU)),`rgba(246,105,139,${.35-ring*.065})`,.85);
+        const {orbit,points}=rings[ring];
+        path(points,`rgba(246,105,139,${.35-ring*.065})`,.85);
         point(orbit(t*(.7+ring*.12)+ring*2),2.1,'#ffc5d0');
       }
       // Small deterministic background stars; no per-frame random flickering.
       for(let i=0;i<(small?22:50);i++){
-        const p:Vec=[Math.sin(i*132.14)*320,Math.cos(i*78.3)*200,Math.sin(i*19.4)*110-80];
+        const p=stars[i];
         point(p,.65+(i%5===0?.5:0),`rgba(255,130,156,${.13+.18*(.5+.5*Math.sin(t*.8+i))})`);
       }
       ctx.globalCompositeOperation='source-over';
@@ -303,7 +346,14 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
       if(moving()){
         if(scene.style.willChange!=='transform')scene.style.willChange='transform';
         if(scene.dataset.motion!=='active')scene.dataset.motion='active';
-        const dt=last?clamp((now-last)/1000,0,.05):1/60;last=now;clock+=dt;
+        const elapsed=last?now-last:1000/60;
+        const dt=clamp(elapsed/1000,0,.05);last=now;clock+=dt;
+        // Only lower canvas paint frequency if frames are consistently late.
+        // The DOM tilt/bobbing still follows every available animation frame.
+        frameAverage=lerp(frameAverage,Math.min(100,elapsed),.06);
+        if(frameAverage>23){healthySince=0;if(!slowSince)slowSince=now;if(now-slowSince>1200)constrained=true;}
+        else if(frameAverage<19){slowSince=0;if(!healthySince)healthySince=now;if(now-healthySince>6000)constrained=false;}
+        else {slowSince=healthySince=0;}
         // Tilt must continue even when the pointer is over a project button.
         // Exponential damping is independent of refresh rate; no CSS transition lag.
         const tight=w<480,touchActive=touching!==null&&mobile.matches,active=engaged&&(fine.matches||touchActive);
@@ -323,8 +373,8 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
         // Cheap paths/packets are sampled up to 60 Hz, keeping their
         // endpoints in sync with the smooth node transforms. The much more
         // expensive ribbon remains independently capped at 24 Hz.
-        const wireInterval=1000/(tight?45:60);
-        const energyInterval=1000/(tight?18:24);
+        const wireInterval=1000/(constrained?30:tight?45:60);
+        const energyInterval=1000/(constrained?15:tight?18:24);
         if(needsDraw||!lastWirePaint||now-lastWirePaint>=wireInterval-.75){
           lastWirePaint=needsDraw||!lastWirePaint?now:now-((now-lastWirePaint+.75)%wireInterval-.75);renderWires();
         }
@@ -342,6 +392,7 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
     const schedule=()=>{needsDraw=true;if(visible&&!document.hidden&&!frame){last=lastEnergyPaint=lastWirePaint=0;frame=requestAnimationFrame(tick);}};
     repaint.current=schedule;
     const resize=()=>{
+      invalidatePointerRect();
       const nw=el.clientWidth,nh=el.clientHeight;if(!nw||!nh)return;
       const ndpr=Math.min(devicePixelRatio||1,mobile.matches?(limited()?1:1.15):nw<480?1.25:1.5);
       if(nw===w&&nh===h&&ndpr===dpr)return;
@@ -355,11 +406,11 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
     const pointer=(e:PointerEvent)=>{
       if(!moving()||!((fine.matches&&e.pointerType==='mouse')||(mobile.matches&&e.pointerType==='touch'&&touching===e.pointerId)))return;
       // Measure the stationary stage, never the transformed panel or hovered child.
-      const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+      const r=pointerRect||(pointerRect=el.getBoundingClientRect());if(!r.width||!r.height)return;
       px=clamp((e.clientX-r.left)/r.width*2-1,-1,1);
       py=clamp((e.clientY-r.top)/r.height*2-1,-1,1);engaged=true;
     };
-    const leave=()=>{engaged=false;px=py=0;touching=null;};
+    const leave=()=>{invalidatePointerRect();engaged=false;px=py=0;touching=null;};
     const down=(e:PointerEvent)=>{if(mobile.matches&&e.pointerType==='touch'&&e.isPrimary&&moving()){touching=e.pointerId;pointer(e);}};
     const up=(e:PointerEvent)=>{if(touching===e.pointerId)leave();};
     const stop=()=>{if(frame)cancelAnimationFrame(frame);frame=0;last=lastEnergyPaint=lastWirePaint=0;scene.style.removeProperty('will-change');delete scene.dataset.motion;leave();};
@@ -367,9 +418,9 @@ export default function DigitalNexus({projects,onOpen}:{projects:NexusProject[];
     const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)schedule();else stop();},{threshold:0}):null;
     if(observer)observer.observe(el);else visible=true;
     const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;ro?.observe(el);
-    window.addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);el.addEventListener('pointerdown',down,{passive:true});window.addEventListener('pointerup',up,{passive:true});window.addEventListener('pointercancel',up,{passive:true});el.addEventListener('pointerenter',pointer,{passive:true});el.addEventListener('pointermove',pointer,{passive:true});el.addEventListener('pointerleave',leave);el.addEventListener('pointercancel',leave);window.addEventListener('blur',leave);
+    window.addEventListener('resize',resize);window.addEventListener('scroll',invalidatePointerRect,{passive:true});document.addEventListener('visibilitychange',visibility);el.addEventListener('pointerdown',down,{passive:true});window.addEventListener('pointerup',up,{passive:true});window.addEventListener('pointercancel',up,{passive:true});el.addEventListener('pointerenter',pointer,{passive:true});el.addEventListener('pointermove',pointer,{passive:true});el.addEventListener('pointerleave',leave);el.addEventListener('pointercancel',leave);window.addEventListener('blur',leave);
     resize();schedule();
-    return()=>{stop();observer?.disconnect();ro?.disconnect();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('pointerdown',down);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);el.removeEventListener('pointerenter',pointer);el.removeEventListener('pointermove',pointer);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointercancel',leave);window.removeEventListener('blur',leave);scene.style.removeProperty('transform');delete el.dataset.rendered;repaint.current=()=>{};};
+    return()=>{stop();observer?.disconnect();ro?.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('scroll',invalidatePointerRect);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('pointerdown',down);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);el.removeEventListener('pointerenter',pointer);el.removeEventListener('pointermove',pointer);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointercancel',leave);window.removeEventListener('blur',leave);scene.style.removeProperty('transform');delete el.dataset.rendered;repaint.current=()=>{};};
   },[lite]);
   const node=byId[selected],project=projects.find(p=>p.id===selected);
   const related=selected==='hub'?[]:node?.links||[];

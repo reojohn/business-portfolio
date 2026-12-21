@@ -1,3 +1,4 @@
+import NavbarTelemetry from './NavbarTelemetry';
 import React from 'react';
 import ArrowIcon from './ArrowIcon';
 import SoundToggle from './SoundToggle';
@@ -8,10 +9,12 @@ const PixelCode = React.memo(function PixelCode() {
   return <em className="signature-pixel-code"><span className="signature-pixel-code-label">code.</span></em>;
 });
 
-export function PortraitChrome({ revealed }: { revealed: boolean }) {
+export function PortraitChrome({ revealed, transition }: { revealed: boolean; transition: number }) {
+  const showMechaRoles = !revealed && transition === 0;
   return <>
     <header className="top signature-nav split-wing-nav">
       <div className="split-wing-bridge" aria-hidden="true" />
+      <NavbarTelemetry />
       <a className="brand" href="#hero" aria-label="Reo Andohuyan, home"><span className="monogram nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} width={512} height={512} alt="" decoding="async" draggable={false} /></span><div className="split-wing-brand-copy"><span className="signature-name">REO ANDOHUYAN</span><small>Independent developer</small></div></a>
       <nav className="signature-links" aria-label="Hero navigation">
         <a href="#hero">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#journey">Journey</a><a href="#top-picks">Picks</a><a href="#contact">Contact</a>
@@ -33,6 +36,15 @@ export function PortraitChrome({ revealed }: { revealed: boolean }) {
     </div>
     <div className="bottom">
       <div className="signature-footer-left"><div className="micro status" id="status">{revealed ? 'Portrait revealed' : 'Interactive portrait'}</div><div className="micro signature-footer-sub" id="guide">{revealed ? 'Creative development' : 'Move your cursor to explore'}</div></div>
+      <div className="signature-mecha-hud" data-roles-visible={showMechaRoles}>
+        <span className="signature-mecha-figure" role="img" aria-label="White mecha silhouette" />
+        <div className="signature-mecha-roles" aria-hidden={!showMechaRoles}>
+          <div className="signature-mecha-wire signature-mecha-wire--developer" aria-hidden="true"><i /></div>
+          <div className="signature-mecha-wire signature-mecha-wire--designer" aria-hidden="true"><i /></div>
+          <span className="signature-mecha-role signature-mecha-role--developer">Developer</span>
+          <span className="signature-mecha-role signature-mecha-role--designer">Designer</span>
+        </div>
+      </div>
       <a className="signature-scroll" href="#about"><span><strong>Explore portfolio</strong><small>SCROLL TO DISCOVER</small></span><span className="signature-scroll-icon" aria-hidden="true"><ArrowIcon direction="down" /></span></a>
     </div>
   </>;

@@ -1,3 +1,4 @@
+import NavbarTelemetry from './NavbarTelemetry';
 import React from 'react';
 import PortfolioFooter from './PortfolioFooter';
 import ArrowIcon from './ArrowIcon';
@@ -170,6 +171,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
     return <div className="portfolio-body">
       <nav className="portfolio-nav split-wing-nav" aria-label="Portfolio navigation">
         <div className="split-wing-bridge" aria-hidden="true" />
+        <NavbarTelemetry />
         <div className="scroll-progress" aria-hidden="true" />
         <MobileNavigation />
         <a className="nav-brand" href="#hero" aria-label="Reo Andohuyan, back to top"><span className="nav-avatar" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`} width={512} height={512} alt="" decoding="async" draggable={false} /></span><div className="split-wing-brand-copy"><b>REO ANDOHUYAN</b><small>Independent developer</small></div></a>
@@ -240,7 +242,7 @@ export default class PortfolioSections extends React.Component<Record<string, ne
         <section className="p-section skills-section" id="skills" aria-labelledby="skills-title">
           <div className="p-kicker"><span>03 / TOOLKIT</span><span>TECHNICAL SKILLS</span></div>
           <div className="section-heading"><h2 id="skills-title">My skill <em>universe.</em></h2><p>Explore the technologies and tools behind my digital experiences.</p></div>
-          <SkillUniverse renderIcon={item=>skillIconKeys[item].map(icon=><ToolkitIcon key={icon} name={icon}/>)}/>
+          <SkillUniverse renderIcon={item=>skillIconKeys[item].map(icon=><ToolkitIcon key={icon} name={icon}/>)} projects={projects} onOpenProject={(id,event)=>{const project=projects.find(p=>p.id===id);if(project)this.open(project,event);}}/>
         </section>
         <Journey projects={projects} renderArt={p=><ProjectArt id={p.id} defer/>} onOpen={this.open}/>
         <section className="p-section top-picks-section" id="top-picks" aria-labelledby="picks-title">

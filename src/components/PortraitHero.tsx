@@ -49,15 +49,21 @@ export default class PortraitHero extends React.Component<Record<string, never>,
       const r = root.getBoundingClientRect();
       const u = Math.max(-1, Math.min(1, (x-r.left)/Math.max(1,r.width)*2-1));
       const v = Math.max(-1, Math.min(1, (y-r.top)/Math.max(1,r.height)*2-1));
+      // Read all geometry before writing any CSS: avoid forcing a second layout
+      // while following the pointer. Keep the original offsets and hit area.
+      let magnet:{x:number;y:number}|null=null;
+      if (button && bar && !button.disabled) {
+        const b = bar.getBoundingClientRect(),bw=button.offsetWidth,bh=button.offsetHeight;
+        const dx = x-(b.left+b.width/2), dy = y-(b.top+bh/2);
+        const near = Math.abs(dx)<bw/2+20 && Math.abs(dy)<bh/2+12;
+        magnet={x:near?Math.max(-6,Math.min(6,dx*.065)):0,y:near?Math.max(-4,Math.min(4,dy*.13)):0};
+      }
       // Only decorative layers move. The canvas and its coordinate system stay untouched.
       root.style.setProperty('--hero-x', `${u*12}px`);
       root.style.setProperty('--hero-y', `${v*8}px`);
-      if (button && bar && !button.disabled) {
-        const b = bar.getBoundingClientRect();
-        const dx = x-(b.left+b.width/2), dy = y-(b.top+button.offsetHeight/2);
-        const near = Math.abs(dx)<button.offsetWidth/2+20 && Math.abs(dy)<button.offsetHeight/2+12;
-        root.style.setProperty('--mag-x', `${near ? Math.max(-6,Math.min(6,dx*.065)) : 0}px`);
-        root.style.setProperty('--mag-y', `${near ? Math.max(-4,Math.min(4,dy*.13)) : 0}px`);
+      if(magnet){
+        root.style.setProperty('--mag-x', `${magnet.x}px`);
+        root.style.setProperty('--mag-y', `${magnet.y}px`);
       } else {
         root.style.removeProperty('--mag-x'); root.style.removeProperty('--mag-y');
       }
@@ -103,7 +109,7 @@ export default class PortraitHero extends React.Component<Record<string, never>,
       <div id="vignette" />
       {/* The cursor component retains its visual layer until the exit finishes. */}
       {loaded && !error && <PortraitCursors shown={revealed && transition === 0} />}
-      <PortraitChrome revealed={revealed} />
+      <PortraitChrome revealed={revealed} transition={transition} />
       <div id="scanline" className="scanline" />
       <PortraitControls enabled={enabled} revealed={revealed} transition={transition} onToggle={this.toggle} />
       <div id="loading" role="status" className={loaded ? 'hidden' : undefined}><div id="ring"><span id="percent">{percent}%</span></div></div>

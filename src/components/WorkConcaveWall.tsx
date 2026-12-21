@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import type {CSSProperties} from 'react';
 import './WorkConcaveWall.css';
 
@@ -17,6 +17,11 @@ export default function WorkConcaveWall<T extends WallProject>({projects,index,o
   const count=projects.length;
   const [drag,setDrag]=useState(0);
   const [dragging,setDragging]=useState(false);
+  const dragFrame=useRef(0),pendingDrag=useRef(0);
+  // Reuse all artwork elements on drag updates; only panel transforms change.
+  const artwork=useMemo(()=>projects.map(p=>renderArt(p)),[projects,renderArt]);
+  const clearDragFrame=()=>{if(dragFrame.current)cancelAnimationFrame(dragFrame.current);dragFrame.current=0;};
+  useEffect(()=>()=>{if(dragFrame.current)cancelAnimationFrame(dragFrame.current);},[]);
   const pointer=useRef<{id:number;x:number;y:number;step:number;time:number;horizontal:boolean}|null>(null);
   const blockClick=useRef(0);
   const stage=useRef<HTMLDivElement>(null);
@@ -24,7 +29,7 @@ export default function WorkConcaveWall<T extends WallProject>({projects,index,o
   const nextButton=useRef<HTMLButtonElement>(null);
   const active=projects[index];
   const choose=(i:number)=>{if(count)onChange(wrap(i,count));};
-  const cancel=()=>{pointer.current=null;setDragging(false);setDrag(0);};
+  const cancel=()=>{clearDragFrame();pointer.current=null;setDragging(false);setDrag(0);};
   if(!active)return null;
   return <div className="work-concave" role="region" aria-label="Concave project carousel" aria-roledescription="carousel" onKeyDown={e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
@@ -41,7 +46,8 @@ export default function WorkConcaveWall<T extends WallProject>({projects,index,o
       const s=pointer.current;if(!s||s.id!==e.pointerId)return;
       const dx=e.clientX-s.x,dy=e.clientY-s.y;
       if(!s.horizontal){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.1){cancel();return;}if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.12)return;s.horizontal=true;e.currentTarget.setPointerCapture(e.pointerId);setDragging(true);}
-      setDrag(clamp(-dx/s.step,-2.2,2.2));
+      pendingDrag.current=clamp(-dx/s.step,-2.2,2.2);
+      if(!dragFrame.current)dragFrame.current=requestAnimationFrame(()=>{dragFrame.current=0;setDrag(pendingDrag.current);});
     }} onPointerUp={e=>{
       const s=pointer.current;if(!s||s.id!==e.pointerId)return;
       if(s.horizontal){const amount=-(e.clientX-s.x)/s.step;const velocity=amount/Math.max(1,performance.now()-s.time);const target=clamp(Math.round(amount+clamp(velocity*130,-.6,.6)),-2,2);blockClick.current=performance.now()+350;choose(index+(target|| (Math.abs(amount)>.17?Math.sign(amount):0)));}
@@ -56,7 +62,7 @@ export default function WorkConcaveWall<T extends WallProject>({projects,index,o
           const z=(1-Math.cos(angle))*380;
           const style={'--wall-x':`${x}%`,'--wall-z':`${z}px`,'--wall-turn':`${-angle*180/Math.PI}deg`,'--wall-opacity':Math.max(.30,1-d*.23),zIndex:Math.round(20-d*3)} as CSSProperties;
           return <button key={p.id} type="button" className="work-concave-panel" style={style} data-center={center} data-far={d>2.75} tabIndex={center?0:-1} aria-hidden={d>2.75?true:undefined} aria-label={center?`Open ${p.name} overview`:`Center ${p.name}`} onClick={e=>center?onOpen(p,e):choose(i)}>
-            <span className="work-concave-art">{renderArt(p)}<span className="work-concave-edition">{p.number}</span></span>
+            <span className="work-concave-art">{artwork[i]}<span className="work-concave-edition">{p.number}</span></span>
           </button>;
         })}
       </div>

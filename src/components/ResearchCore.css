@@ -1,0 +1,245 @@
+/* Crimson AI Core — original mecha art and real HTML controls.
+   Every selector is scoped to the AI & Research category. */
+.portfolio-body .skills-section .universe-layout--research .universe-menu{align-self:start}
+.portfolio-body .skills-section .universe-panel--research{overflow:hidden;min-width:0}
+.research-core{
+  --research-line:#f3779b;
+  container-type:inline-size;
+  position:relative;min-width:0;
+}
+.research-core-stage{
+  position:relative;isolation:isolate;
+  --research-stage-height:clamp(320px,43cqw,470px);
+  --research-card-width:28%;
+  --research-right-edge:calc(100% - var(--research-card-width));
+  --research-ml-y:18%;
+  height:var(--research-stage-height);width:100%;
+  background:radial-gradient(ellipse at 50% 83%,#a62b4f15,transparent 59%);
+}
+.research-hud{position:absolute;inset:0;pointer-events:none;z-index:0}
+.research-hud-ring{
+  display:block;position:absolute;left:50%;top:48%;height:108%;aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;
+}
+.research-hud-ring--outer{
+  border:1px solid #b33b5a64;
+  -webkit-mask-image:conic-gradient(#000 0 13%,transparent 13% 16%,#000 16% 37%,transparent 37% 39%,#000 39% 68%,transparent 68% 72%,#000 72% 94%,transparent 94%);
+  mask-image:conic-gradient(#000 0 13%,transparent 13% 16%,#000 16% 37%,transparent 37% 39%,#000 39% 68%,transparent 68% 72%,#000 72% 94%,transparent 94%);
+}
+.research-hud-ring--inner{
+  height:90%;border:1px dashed #cf587f3b;
+}
+.research-hud-ticks{
+  position:absolute;left:50%;top:48%;height:104%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 14%,#a82e5160 14% 15.5%,transparent 15.5% 16.5%,#b12e51a0 16.5% 17.8%,transparent 17.8% 48%,#8b304750 48% 49%,transparent 49% 69%,#b12e5170 69% 72.5%,transparent 72.5% 73.5%,#c13c6555 73.5% 75%,transparent 75% 100%);
+  -webkit-mask-image:radial-gradient(circle closest-side,transparent 96%,#000 96% 99%,transparent 99%);
+  mask-image:radial-gradient(circle closest-side,transparent 96%,#000 96% 99%,transparent 99%);
+}
+.research-hud-axis{
+  position:absolute;left:14%;right:14%;top:48%;height:1px;
+  background:linear-gradient(90deg,transparent,#a52e494d 20%,#ff759d 28%,#c23f5c26 31%,#80324e26 70%,#ed6386 76%,#a52e494d 80%,transparent);
+  box-shadow:0 0 8px #f9517c24;
+}
+.research-hud-cross{position:absolute;display:block;width:23px;height:23px;transform:translate(-50%,-50%);color:#c9a5b36e}
+.research-hud-cross::before,.research-hud-cross::after{
+  content:"";position:absolute;top:50%;left:50%;background:currentColor;transform:translate(-50%,-50%);
+}
+.research-hud-cross::before{width:100%;height:1px}
+.research-hud-cross::after{height:100%;width:1px}
+.research-hud-cross--top{left:50%;top:-6%}
+.research-hud-cross--left{left:20%;top:48%}
+.research-hud-cross--right{left:80%;top:48%}
+.research-hud-cross--bottom{left:50%;top:91%}
+.research-floor{
+  pointer-events:none;position:absolute;z-index:0;left:16%;right:16%;bottom:0;height:12%;
+  background:radial-gradient(ellipse at 50% 48%,#af34527a,transparent 64%);
+}
+.research-floor::before{
+  content:"";position:absolute;left:10%;right:10%;top:52%;height:1px;
+  background:linear-gradient(90deg,transparent,#d84668b8 40%,#ff84a0b0 50%,#d84668b8 60%,transparent);
+  box-shadow:0 0 10px #c52f5366;
+}
+.research-floor::after{
+  content:"";position:absolute;left:30%;right:30%;height:20%;top:55%;border-radius:50%;
+  background:#08060a80;filter:blur(5px);
+}
+.research-mecha{
+  position:absolute;z-index:1;left:50%;top:-5%;height:105%;width:42%;transform:translateX(-50%);
+  pointer-events:none;display:grid;place-items:center;
+}
+.research-mecha img{
+  width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center bottom;display:block;
+  filter:drop-shadow(0 9px 8px #0009);
+}
+/* Angular signal paths are CSS polygons, not lines baked over the artwork.
+   Their ends line up with the shoulder, chest and lower-leg nodes. */
+.research-wires{position:absolute;z-index:2;inset:0;pointer-events:none}
+.research-wire{
+  position:absolute;inset:0;color:var(--research-line);opacity:.84;
+  filter:drop-shadow(0 0 3px #f05a8566);
+  transition:opacity .18s ease,filter .18s ease;
+}
+.research-wire--python{
+  --node-x:calc(50% - var(--research-stage-height) * .16);--node-y:14%;
+  --wire-shape:polygon(var(--research-card-width) 26%,calc(var(--research-card-width) + 2%) 26%,34.4% 13.8%,var(--node-x) 13.8%,var(--node-x) 14.2%,34.55% 14.2%,calc(var(--research-card-width) + 2.15%) 26.4%,var(--research-card-width) 26.4%);
+}
+.research-wire--ml{
+  --node-x:calc(50% - var(--research-stage-height) * .015);--node-y:21.8%;
+  --wire-shape:polygon(var(--node-x) 21.6%,57% 25%,63% 22%,calc(var(--research-right-edge) - 4%) var(--research-ml-y),var(--research-right-edge) var(--research-ml-y),var(--research-right-edge) calc(var(--research-ml-y) + .4%),calc(var(--research-right-edge) - 3.9%) calc(var(--research-ml-y) + .4%),63.1% 22.4%,56.9% 25.4%,var(--node-x) 22%);
+}
+.research-wire--analysis{
+  --node-x:calc(50% + var(--research-stage-height) * .145);--node-y:64.2%;
+  --wire-shape:polygon(var(--node-x) 64%,64.5% 69%,calc(var(--research-right-edge) - 3%) 67%,var(--research-right-edge) 67%,var(--research-right-edge) 67.4%,calc(var(--research-right-edge) - 2.85%) 67.4%,64.5% 69.4%,var(--node-x) 64.4%);
+}
+.research-wire-path{
+  position:absolute;inset:0;clip-path:var(--wire-shape);
+  background:linear-gradient(90deg,#e4628a 0%,#f5819e 40%,#ffe9ef 48%,#f5819e 54%,#e4628a 100%);
+  background-size:240% 100%;background-position:100% 0;
+}
+.research-wire-node{
+  position:absolute;left:var(--node-x);top:var(--node-y);width:7px;height:7px;transform:translate(-50%,-50%);
+  border-radius:50%;background:#fff0f5;box-shadow:0 0 4px 2px #fb6896,0 0 12px 3px #df376c;
+}
+.research-wire-node::after{
+  content:"";position:absolute;inset:-13px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#ffb8cd55 0%,#ef4d7b22 36%,transparent 72%);
+  transition:opacity .18s;
+}
+.research-core:not([data-highlight=""]) .research-wire{opacity:.32}
+.research-core[data-highlight="python"] [data-wire="python"],
+.research-core[data-highlight="ml"] [data-wire="ml"],
+.research-core[data-highlight="analysis"] [data-wire="analysis"]{
+  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+}
+.research-core[data-highlight="python"] [data-wire="python"] .research-wire-node::after,
+.research-core[data-highlight="ml"] [data-wire="ml"] .research-wire-node::after,
+.research-core[data-highlight="analysis"] [data-wire="analysis"] .research-wire-node::after{opacity:1}
+.research-core[data-visible=true] .research-wire-path{animation:research-signal-flow 4s linear infinite}
+.research-core[data-visible=true] .research-wire--ml .research-wire-path{animation-delay:-1.4s}
+.research-core[data-visible=true] .research-wire--analysis .research-wire-path{animation-delay:-2.8s}
+@keyframes research-signal-flow{from{background-position:150% 0}to{background-position:-50% 0}}
+
+/* Real selectable cards with the concept's narrow crimson corner bevels. */
+.research-skills{position:absolute;z-index:3;inset:0;pointer-events:none}
+.portfolio-body button.research-skill{
+  --research-card-shape:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  background:none;border:0;color:#f7f1f4;
+  position:absolute;isolation:isolate;box-sizing:border-box;
+  width:var(--research-card-width);min-height:clamp(65px,7.7cqw,82px);
+  display:flex;align-items:center;justify-content:flex-start;gap:clamp(8px,1.2cqw,15px);
+  padding:clamp(8px,1.2cqw,14px);margin:0;text-align:left;
+  transform:translateY(-50%);pointer-events:auto;cursor:pointer;border-radius:9px;
+  transition:filter .18s ease;filter:drop-shadow(0 4px 9px #0007);
+  font:inherit;
+}
+.research-skill::before,.research-skill::after{
+  content:"";position:absolute;pointer-events:none;clip-path:var(--research-card-shape);z-index:-1;
+}
+.research-skill::before{
+  inset:0;background:
+    linear-gradient(#f87598,#f87598) left top/22px 2px no-repeat,
+    linear-gradient(#f87598,#f87598) left top/2px 20px no-repeat,
+    linear-gradient(#f87598,#f87598) right bottom/20px 2px no-repeat,
+    linear-gradient(#f87598,#f87598) right bottom/2px 20px no-repeat,
+    linear-gradient(#f87598,#f87598) left bottom/20px 2px no-repeat,
+    linear-gradient(145deg,#98687393,#7644528c 43%,#a16c817b);
+}
+.research-skill::after{
+  inset:1px;background:linear-gradient(135deg,#39232e,#20191f 42%,#18141a 82%,#38202c);
+}
+.portfolio-body button.research-skill[data-highlighted=true]{
+  filter:drop-shadow(0 0 9px #e84e7285);
+}
+.research-skill[data-highlighted=true]::before,.research-skill[aria-expanded=true]::before{background:linear-gradient(135deg,#ffb6ce,#e14b79 50%,#ff91b1)}
+.research-skill[aria-expanded=true]::after{background:linear-gradient(135deg,#4e2839,#2a1825 56%,#301e2b)}
+.portfolio-body button.research-skill:focus-visible{outline:2px solid #ffb6ce;outline-offset:4px}
+.research-skill--python{left:0;top:26%}
+.research-skill--ml{right:0;top:var(--research-ml-y)}
+.research-skill--analysis{right:0;top:67%}
+.research-skill-icon{
+  display:grid;place-items:center;flex:none;box-sizing:border-box;
+  width:clamp(34px,5cqw,55px);height:clamp(34px,5cqw,55px);
+  border:1px solid #78606d6a;border-radius:10px;background:#100e14;
+  color:var(--research-tone);
+}
+.research-skill-icon svg{display:block;width:68%;height:68%;max-width:none}
+.research-skill-copy{
+  display:flex;flex-direction:column;justify-content:center;gap:5px;
+  border-left:1px solid #bba0b455;padding-left:clamp(8px,1.2cqw,14px);min-width:0;
+}
+.research-skill-copy strong{
+  font-size:clamp(11px,1.7cqw,17px);line-height:1.1;font-weight:750;
+  letter-spacing:-.015em;text-transform:uppercase;overflow-wrap:normal;
+}
+.research-skill-copy small{
+  display:block;color:#d5c6ce;font-size:clamp(10px,1.35cqw,14px);line-height:1.25;
+}
+.research-details[hidden]{display:none}
+.research-details{
+  margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  border:1px solid #a34a6552;border-radius:10px;
+  padding:15px;background:linear-gradient(135deg,#2b1825,#161219);
+}
+.research-detail-copy{flex:1;min-width:0}
+.research-detail-copy strong{display:block;font-size:16px;color:#fbf1f5;margin-bottom:5px}
+.research-detail-copy p{margin:0;color:#c2b6c2;font-size:12px;line-height:1.5}
+.research-detail-projects{min-width:0;flex:1}
+.research-detail-projects>span{display:block;color:#e396ae;font:9px/1.2 monospace;letter-spacing:.08em;margin-bottom:7px}
+.research-detail-projects>div{display:flex;gap:6px;flex-wrap:wrap}
+.portfolio-body button.research-project-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #b258745c;border-radius:5px;background:#35202d;color:#fff0f5;
+  padding:8px 10px;min-height:36px;font:600 11px/1.2 Arial,sans-serif;cursor:pointer;
+}
+.portfolio-body button.research-project-link:is(:hover,:focus-visible){background:#532a3d;border-color:#fa90ae}
+.research-project-link svg{width:12px;height:12px;color:#f38ba7}
+
+/* Keep the original desktop composition on phones, rather than moving the
+   skill buttons into a separate list. Scale the same live HUD geometry. */
+@container (max-width:620px){
+  .research-core-stage{
+    --research-stage-height:clamp(200px,65cqw,320px);
+    --research-card-width:28%;
+    --research-ml-y:20%;
+  }
+  .research-mecha{width:44%}
+  .research-hud-cross{width:15px;height:15px}
+  .research-wire-node{width:5px;height:5px;box-shadow:0 0 3px 1px #fb6896,0 0 7px 2px #df376c}
+  .research-wire-node::after{inset:-8px}
+  .research-wire{filter:drop-shadow(0 0 2px #f05a8566)}
+  .portfolio-body button.research-skill{
+    /* The global hero button rules give buttons a 170/182px minimum on
+       phones. Explicitly cancel it so each HUD card respects its own width. */
+    width:var(--research-card-width);min-width:0;max-width:var(--research-card-width);
+    inline-size:var(--research-card-width);min-inline-size:0;max-inline-size:var(--research-card-width);
+    min-height:clamp(46px,13cqw,65px);white-space:normal;
+    padding:clamp(4px,1cqw,8px);gap:clamp(3px,.8cqw,7px);
+    --research-card-shape:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+    border-radius:5px;
+  }
+  .research-skill-icon{width:clamp(20px,5.6cqw,32px);height:clamp(20px,5.6cqw,32px);border-radius:5px}
+  .research-skill-copy{gap:3px;padding-left:clamp(4px,1.05cqw,7px)}
+  .research-skill-copy strong{font-size:clamp(9px,2.3cqw,13px);line-height:1.1;letter-spacing:-.025em;overflow-wrap:anywhere}
+  .portfolio-body .research-skill-copy small{
+    font:400 clamp(8px,1.95cqw,11px)/1.2 Arial,sans-serif;
+    letter-spacing:0;text-transform:none;overflow-wrap:anywhere;
+  }
+  .research-details{flex-direction:column;align-items:stretch;gap:10px;padding:11px}
+}
+@container (max-width:390px){
+  .research-core-stage{--research-card-width:26%}
+  .research-hud-cross{width:11px;height:11px}
+  .research-hud-cross--left{left:15%}
+  .research-hud-cross--right{left:85%}
+  .portfolio-body button.research-skill{
+    min-height:44px;padding:4px 3px;gap:3px;
+  }
+  .research-skill-icon{width:clamp(15px,5.2cqw,20px);height:clamp(15px,5.2cqw,20px);border-radius:4px}
+  .research-skill-copy{gap:2px;padding-left:3px}
+  .research-skill-copy strong{font-size:clamp(8px,2.65cqw,10.5px);line-height:1.12}
+  .portfolio-body .research-skill-copy small{font-size:clamp(7.5px,2.3cqw,9px);line-height:1.18}
+  .research-core .research-details{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .research-core *, .research-core *::after{animation:none!important;transition:none!important}
+}

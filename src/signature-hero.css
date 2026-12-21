@@ -257,3 +257,119 @@ html::-webkit-scrollbar{width:9px}html::-webkit-scrollbar-track{background:#0a0a
     overflow: visible; clip: auto; clip-path: none;
   }
 }
+
+/* Home mecha identity map: silhouette stays fixed in both portrait states;
+   role labels and signal lines are visible only in the stable particle form. */
+#hero.signature-hero .signature-mecha-hud { display: none; }
+
+@media (min-width: 1100px) and (min-height: 650px) and (min-aspect-ratio: 7/5) {
+  #hero.signature-hero .signature-mecha-hud {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 20px);
+    width: min(22vw, 360px, calc((100dvh - 520px) * 1.55), calc((100vw - 94dvh) / 2 - 5vw));
+    aspect-ratio: 2.8;
+    pointer-events: none;
+    user-select: none;
+    isolation: isolate;
+  }
+  #hero.signature-hero .signature-mecha-figure {
+    position: absolute;
+    inset: 0;
+    transform: translateX(40.5%);
+    background: url('/assets/home-mecha-hud.png') center / 132% auto no-repeat;
+    /* Same source silhouette and scale; permanently clip off the old equipment UI. */
+    clip-path: inset(0 37.5% 0 39%);
+    opacity: .9;
+  }
+  #hero.signature-hero .signature-mecha-roles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .26s ease, visibility 0s linear .26s;
+  }
+  #hero.signature-hero .signature-mecha-hud[data-roles-visible=true] .signature-mecha-roles {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .26s ease, visibility 0s;
+  }
+  #hero.signature-hero .signature-mecha-role {
+    --role-shape: polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+    position: absolute;
+    left: 30%;
+    width: 34%;
+    min-height: 20px;
+    height: max(20px, 23%);
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    transform: translateY(-50%);
+    font: 650 clamp(8px,.58vw,10px)/1 Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .045em;
+    color: #f9e8ee;
+    white-space: nowrap;
+    filter: drop-shadow(0 3px 8px #0007);
+  }
+  #hero.signature-hero .signature-mecha-role::before,
+  #hero.signature-hero .signature-mecha-role::after {
+    content: "";
+    position: absolute;
+    clip-path: var(--role-shape);
+    z-index: -1;
+    pointer-events: none;
+  }
+  #hero.signature-hero .signature-mecha-role::before {
+    inset: 0;
+    background: linear-gradient(#ff7b9e,#ff7b9e) left top/19px 1px no-repeat,
+      linear-gradient(#ff7b9e,#ff7b9e) right bottom/19px 1px no-repeat,
+      linear-gradient(145deg,#b06583a0,#6b4054aa 50%,#aa657e88);
+  }
+  #hero.signature-hero .signature-mecha-role::after {
+    inset: 1px;
+    background: linear-gradient(135deg,#38232e,#181318 75%,#291923);
+  }
+  #hero.signature-hero .signature-mecha-role--developer { top: 23%; }
+  #hero.signature-hero .signature-mecha-role--designer { top: 73%; }
+  #hero.signature-hero .signature-mecha-wire {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 0 3px #ee527b66);
+  }
+  #hero.signature-hero .signature-mecha-wire::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--wire-shape);
+    background: linear-gradient(90deg,#df557a 0%,#f989ab 40%,#fff0f5 48%,#f989ab 55%,#df557a 100%);
+    background-size: 240% 100%;
+  }
+  #hero.signature-hero .signature-mecha-wire--developer {
+    --node-x: 86%;
+    --node-y: 16%;
+    --wire-shape: polygon(64% 22.5%,70% 22.5%,76% 15.5%,86% 15.5%,86% 16.5%,76.2% 16.5%,70.2% 23.5%,64% 23.5%);
+  }
+  #hero.signature-hero .signature-mecha-wire--designer {
+    --node-x: 89%;
+    --node-y: 52%;
+    --wire-shape: polygon(64% 72.5%,70% 72.5%,78% 51.5%,89% 51.5%,89% 52.5%,78.2% 52.5%,70.2% 73.5%,64% 73.5%);
+  }
+  /* Retain the thin signal lines but remove the glowing endpoint markers. */
+  #hero.signature-hero .signature-mecha-wire i { display: none; }
+  #hero.signature-hero:not(.performance-offscreen) .signature-mecha-hud[data-roles-visible=true] .signature-mecha-wire::before {
+    animation: signature-mecha-signal 4s linear infinite;
+  }
+  #hero.signature-hero .signature-mecha-wire--designer::before { animation-delay: -1.6s !important; }
+}
+@keyframes signature-mecha-signal {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero.signature-hero .signature-mecha-roles { transition: none !important; }
+  #hero.signature-hero .signature-mecha-wire::before { animation: none !important; }
+}

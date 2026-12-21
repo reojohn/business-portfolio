@@ -7,18 +7,19 @@ const recording=params.get('record')==='1', diagnostics=params.get('diagnostics'
 const mobile=matchMedia('(max-width: 1024px) and (pointer: coarse)');
 const mobileLimited=()=>mobile.matches&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4);
 root.dataset.performanceMode=recording?'recording':'normal';
-let qualityScale=0.75, nextDraw=0, sampleStart=0, sampleFrames=0, sampleCost=0, lastSamplePaint=0, goodWindows=0, measuredFPS=null;
+// Keep the original resolution by default. Back off only after sustained load;
+// the portrait itself always renders at the original resolution.
+let qualityScale=recording?.75:1, nextDraw=0, drawBudget=0, sampleStart=0, sampleFrames=0, sampleCost=0, lastSamplePaint=0, goodWindows=0, badWindows=0, measuredFPS=null;
 const panel=diagnostics?root.querySelector('[data-performance-panel]'):null;
 let rendererName='Loading';
 function updateDiagnostics(idle=false){
   if(!panel)return;
   const fps=idle?'Idle':measuredFPS===null?'Measuring…':`${measuredFPS.toFixed(1)} FPS`;
-  panel.textContent=`${recording?'Recording':'Normal'} | ${rendererName} | ${fps} | ${canvas.width} × ${canvas.height}`;
+  panel.textContent=`${recording?'Recording':'Normal'} | ${rendererName} | ${fps} | ${canvas.width} × ${canvas.height} | ${Math.round((!recording&&progress>=.999&&!busy?1:qualityScale)*100)}% scale`;
 }
-function resetSamples(){sampleStart=sampleFrames=sampleCost=lastSamplePaint=0;goodWindows=0;measuredFPS=null;nextDraw=0;}
+function resetSamples(){sampleStart=sampleFrames=sampleCost=lastSamplePaint=0;goodWindows=badWindows=0;measuredFPS=null;nextDraw=0;}
 function trackPaint(now,cost){
-  if(!recording&&!diagnostics)return;
-  if(!sampleStart||now-lastSamplePaint>1000){sampleStart=now;sampleFrames=0;sampleCost=0;goodWindows=0;}
+  if(!sampleStart||now-lastSamplePaint>1000){sampleStart=now;sampleFrames=0;sampleCost=0;goodWindows=badWindows=0;}
   lastSamplePaint=now;sampleFrames++;sampleCost+=cost;
   const elapsed=now-sampleStart;
   if(elapsed<1000)return;
@@ -30,6 +31,16 @@ function trackPaint(now,cost){
     else if(measuredFPS>=29&&avgCost<15){if(++goodWindows>=3){next=Math.min(.75,qualityScale+.05);goodWindows=0;}}
     else goodWindows=0;
     if(Math.abs(next-qualityScale)>.001){qualityScale=next;resizeDirty=true;dirty=true;}
+  }else if(drawBudget&&progress<.999){
+    const avgCost=sampleCost/sampleFrames;
+    // Frame delivery detects GPU congestion even when WebGL submission is cheap.
+    const slow=measuredFPS<drawBudget*.84||avgCost>1000/drawBudget*.80;
+    const healthy=measuredFPS>=drawBudget*.95&&avgCost<1000/drawBudget*.45;
+    let next=qualityScale;
+    if(slow){goodWindows=0;if(++badWindows>=2){next=Math.max(.75,qualityScale-.1);badWindows=0;}}
+    else if(healthy){badWindows=0;if(++goodWindows>=6){next=Math.min(1,qualityScale+.05);goodWindows=0;}}
+    else goodWindows=badWindows=0;
+    if(Math.abs(next-qualityScale)>.001){qualityScale=next;resizeDirty=true;dirty=true;}
   }
   updateDiagnostics();sampleStart=now;sampleFrames=1;sampleCost=cost;
 }
@@ -38,7 +49,7 @@ const scan=root.querySelector('#scanline'),topColor=root.querySelector('#topColo
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,powerPreference:'high-performance'});
-let data, image, portraitURL, target=0, progress=0, yaw=0, pitch=0, mx=0,my=0, touched=false, start=0,last=0, ready=false, busy=false, turnUntil=0, frame=0, transitionStart=0, transitionFrom=0, dirty=true, lastPaint=0;
+let data, image, portraitURL, target=0, progress=0, yaw=0, pitch=0, mx=0,my=0, touched=false, start=0,last=0, ready=false, busy=false, turnUntil=0, frame=0, transitionStart=0, transitionFrom=0, dirty=true;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
 let lastPct=-1; function setPct(p){const n=Math.min(100,Math.floor(p));if(!disposed && n!==lastPct){lastPct=n;onUI({percent:n});}}
@@ -64,12 +75,12 @@ float weight=mix(body,1.,head);
 float angle=uYaw*weight;float tilt=uPitch*weight;
 vec3 pivot=vec3(0,-.115,-.04);vec3 p=rx(ry(aPos-pivot,angle),tilt)+pivot;vec3 n=normalize(rx(ry(aNorm,angle),tilt));
 float row=.5-aPos.y;float cut=smoothstep(row-.06,row+.045,uReveal*1.12-.05);
-p=mix(p,vec3(aPos.xy,.025),cut);float ringAngle=aSeed*6.2831853;float ringR=.058+hash(aSeed+.13)*.022;vec3 ring=vec3(cos(ringAngle)*ringR,sin(ringAngle)*ringR,0.);float a=smoothstep(aSeed*.34,aSeed*.34+.66,uAssemble);p=mix(ring,p,a);p.z=mix(0.,p.z,a);
+p=mix(p,vec3(aPos.xy,.025),cut);float a=1.;if(uAssemble<1.){float ringAngle=aSeed*6.2831853;float ringR=.058+hash(aSeed+.13)*.022;vec3 ring=vec3(cos(ringAngle)*ringR,sin(ringAngle)*ringR,0.);a=smoothstep(aSeed*.34,aSeed*.34+.66,uAssemble);p=mix(ring,p,a);p.z=mix(0.,p.z,a);}
 float facing=smoothstep(-.04,.40,n.z);float rim=pow(1.-abs(n.z),2.);float key=max(0.,dot(n,normalize(vec3(-.45,.65,1.))));float light=exp(-length(p.xy-uMouse)*4.)*(.45+.55*max(0.,n.z));
-float wave=exp(-pow((row-uSweep)*15.,2.))*(1.-step(1.1,uSweep));float lum=(.16+1.95*aBright)*(.48+.74*key+.50*rim)+.36*light+.75*wave;
+float wave=0.;if(uSweep<1.1){float d=(row-uSweep)*15.;wave=exp(-d*d);}float lum=(.16+1.95*aBright)*(.48+.74*key+.50*rim)+.36*light+.75*wave;
 // Far-facing points are muted to preserve the sculptural surface silhouette.
 float alpha=(.012+.988*facing)*(.67+.33*hash(aSeed+1.));alpha=mix(alpha,.75,1.-a);
-vec3 red=vec3(1.0,.12,.155)*lum+vec3(.10,.07,.025)*max(0.,lum-.85);vec2 uv=vec2(aPos.x/1.776+.5,aPos.y+.5);vec3 photo=texture2D(uPhoto,uv).rgb;red=mix(red,photo*1.2,cut);alpha*=1.-smoothstep(.12,1.,cut);alpha*=1.-smoothstep(.91,1.,row)*.78;
+vec3 red=vec3(1.0,.12,.155)*lum+vec3(.10,.07,.025)*max(0.,lum-.85);if(cut>0.){vec2 uv=vec2(aPos.x/1.776+.5,aPos.y+.5);vec3 photo=texture2D(uPhoto,uv).rgb;red=mix(red,photo*1.2,cut);}alpha*=1.-smoothstep(.12,1.,cut);alpha*=1.-smoothstep(.91,1.,row)*.78;
 float scale=uScale;vec2 clip=vec2(p.x*2.*scale/uAspect,p.y*2.*scale+(uAspect<.9?-.05:-1.+scale));gl_Position=vec4(clip,-p.z*.35,1.);gl_PointSize=max(1.,(1.75+1.55*hash(aSeed+.67)+.55*rim+.65*wave)*uDpr*clamp(uSize.y*uScale/720./uDpr,.48,1.45));vColor=vec4(red,alpha);
 }`;
 const pointF=`precision mediump float;varying vec4 vColor;void main(){float r=length(gl_PointCoord-.5)*2.;float s=exp(-r*r*2.0)*(1.-smoothstep(.58,1.,r));gl_FragColor=vec4(vColor.rgb,vColor.a*s);}`;
@@ -108,11 +119,13 @@ function renderCPU(w,h,aspect,scale,dpr,a,sweep){
 
 let pp,ip,pbuf,qbuf,tex,count,locP={},locI={},attrP={},attrI={};
 function setup(){pp=program(pointV,pointF);ip=program(photoV,photoF);for(let s of ['uSize','uMouse','uScale','uAspect','uYaw','uPitch','uTime','uAssemble','uReveal','uDpr','uSweep','uPhoto'])locP[s]=gl.getUniformLocation(pp,s);for(let s of ['uScale','uAspect','uReveal','uDpr','uPhoto'])locI[s]=gl.getUniformLocation(ip,s);for(const n of ['aPos','aNorm','aSeed','aBright'])attrP[n]=gl.getAttribLocation(pp,n);attrI.aQuad=gl.getAttribLocation(ip,'aQuad');pbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);count=data.length/8;qbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);for(let k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);for(let k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);gl.enable(gl.BLEND);gl.clearColor(0,0,0,0);}
-let resizeDirty=true, previousDpr=0;
+let resizeDirty=true, previousDpr=0, cssW=1, cssH=1;
 function resize(){
  let dpr=Math.min(devicePixelRatio||1,!recording&&mobile.matches?(mobileLimited()?1:1.25):1.75);
- if(recording)dpr=Math.min(dpr,.75,1280/Math.max(1,canvas.clientWidth),720/Math.max(1,canvas.clientHeight))*(qualityScale/.75);
- if(resizeDirty||dpr!==previousDpr){resizeDirty=false;previousDpr=dpr;let w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
+ if(resizeDirty){cssW=Math.max(1,canvas.clientWidth);cssH=Math.max(1,canvas.clientHeight);}
+ if(recording)dpr=Math.min(dpr,.75,1280/cssW,720/cssH)*(qualityScale/.75);
+ else if(progress<.999||busy)dpr*=qualityScale;
+ if(resizeDirty||dpr!==previousDpr){resizeDirty=false;previousDpr=dpr;let w=Math.max(1,Math.round(cssW*dpr)),h=Math.max(1,Math.round(cssH*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
  return dpr;
 }
 function requestFrame(){if(ready&&!disposed&&visible&&!document.hidden&&!frame){const now=performance.now();if(now-last>150)last=now-16.67;frame=requestAnimationFrame(render);}}
@@ -130,22 +143,30 @@ function attr(p,name,len,stride,off){let l=(p===pp?attrP:attrI)[name];if(l<0)ret
 function uniform(l,k,v){if(l[k]!==null&&l[k]!==undefined)gl.uniform1f(l[k],v)}
 function rgb(a,b,t){return '#'+a.map((x,i)=>Math.round(lerp(x,b[i],t)).toString(16).padStart(2,'0')).join('')}
 function render(now){frame=0;if(!ready||disposed||!visible||document.hidden)return;
- // A 30 Hz draw budget leaves time for desktop capture/encoding. Animation math
- // still uses wall-clock time; skipped draws do not lengthen the transition.
- if(recording||mobile.matches){if(nextDraw&&now+2<nextDraw){requestFrame();return;}const step=1000/(!recording&&mobileLimited()?24:30);nextDraw=nextDraw&&now-nextDraw<step?nextDraw+step:now+step;}
- const paintStart=(recording||diagnostics)?performance.now():0;
- let t=(now-start)/1000,dt=Math.min(.15,(now-last)/1000||.016);last=now;let oldW=canvas.width,oldH=canvas.height;let dpr=resize(), w=canvas.width,h=canvas.height;if(!busy&&progress===1&&target===1&&!dirty&&oldW===w&&oldH===h){resetSamples();updateDiagnostics(true);return;}dirty=false;let aspect=w/h,scale=Math.min(.94,aspect/1.15);let active=progress<.001&&target===0&&t>0.85;
+ // Keep assembly, reveal and mouse response at up to 60 Hz on desktop.
+ // The nearly imperceptible idle drift needs only 30 Hz, even on 144 Hz displays.
+ // Existing touch/recording budgets and wall-clock transition timing are retained.
+ const t=(now-start)/1000;
+ const budget=recording?30:mobile.matches?(mobileLimited()?24:30):!gl?30:!busy&&!touched&&t>2.05?30:60;
+ if(drawBudget!==budget){drawBudget=budget;resetSamples();}
+ if(nextDraw&&now+2<nextDraw){requestFrame();return;}
+ const step=1000/budget;nextDraw=nextDraw&&now-nextDraw<step?nextDraw+step:now+step;
+ const paintStart=performance.now();
+ const dt=Math.min(.15,(now-last)/1000||.016);last=now;
+  if(!busy&&progress===1&&target===1&&!dirty&&!resizeDirty){resetSamples();updateDiagnostics(true);return;}
+ dirty=false;let active=progress<.001&&target===0&&t>0.85;
 let ty=active?(touched?mx*.52:Math.sin(t*.58)*.055):0, tp=active?(touched?-my*.14:Math.sin(t*.41)*.026):0;if(reduced){ty=0;tp=0}yaw=lerp(yaw,ty,1-Math.exp(-dt*(busy?17:7)));pitch=lerp(pitch,tp,1-Math.exp(-dt*(busy?17:7)));if(busy&&now>=turnUntil){let u=reduced?1:clamp((now-turnUntil)/(target?920:760));progress=lerp(transitionFrom,target,u*u*(3-2*u));}if(busy&&progress===target&&now>=turnUntil){busy=false;enabled=true;onUI({busy:false,enabled:true,revealed:!!target,transition:0});}
+const dpr=resize(),w=canvas.width,h=canvas.height,aspect=w/h,scale=Math.min(.94,aspect/1.15);
 const scanActive=busy&&progress>.025&&progress<.975;if(scanActive!==lastScanActive){scan.classList.toggle('active',scanActive);lastScanActive=scanActive;}if(busy)scan.style.top=(100*((1-scale)/2+scale*progress))+'%';let a=reduced?1:clamp((t-.025)/.78),sweep=reduced?2:clamp((t-.75)/.65,0,2);
 if(progress!==lastGradient){lastGradient=progress;topColor.setAttribute('stop-color',rgb([165,155,153],[235,37,53],progress));middleColor.setAttribute('stop-color',rgb([68,63,70],[86,12,25],progress));}
 // Static portraits need no new frames. For a stationary pointer, stop only
 // after the original assembly/sweep and easing have converged below 0.00001 rad.
-// Idle drift (no pointer) still runs normally, at the original cadence.
+// Idle drift uses the lighter draw budget above without changing its speed.
 const settled=!busy&&((progress===1&&target===1)||(progress===0&&target===0&&t>=2.05&&(reduced||touched)&&Math.abs(yaw-ty)<.00001&&Math.abs(pitch-tp)<.00001));
-if(!gl){const paint=recording||now-lastPaint>=30||oldW!==w||oldH!==h||progress===target&&target===1||settled;if(paint){renderCPU(w,h,aspect,scale,dpr,a,sweep);lastPaint=now;if(recording||diagnostics)trackPaint(now,performance.now()-paintStart);}if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});onSound('formed');}if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}return;}
+if(!gl){renderCPU(w,h,aspect,scale,dpr,a,sweep);trackPaint(now,performance.now()-paintStart);if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});onSound('formed');}if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}return;}
 gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
 if(progress>0){gl.useProgram(ip);gl.bindBuffer(gl.ARRAY_BUFFER,qbuf);attr(ip,'aQuad',2,0,0);uniform(locI,'uAspect',aspect);uniform(locI,'uScale',scale);uniform(locI,'uReveal',progress);uniform(locI,'uDpr',dpr);gl.uniform1i(locI.uPhoto,0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(attrI.aQuad);}
-if(progress<.999){gl.useProgram(pp);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);attr(pp,'aPos',3,32,0);attr(pp,'aNorm',3,32,12);attr(pp,'aSeed',1,32,24);attr(pp,'aBright',1,32,28);for(let [k,v] of Object.entries({uAspect:aspect,uScale:scale,uYaw:yaw,uPitch:pitch,uTime:t,uAssemble:a,uReveal:progress,uDpr:dpr,uSweep:sweep}))uniform(locP,k,v);gl.uniform2f(locP.uSize,w,h);gl.uniform2f(locP.uMouse,mx*aspect/(2*scale),(my-(aspect<.9?-.05:-1+scale))/(2*scale));gl.uniform1i(locP.uPhoto,0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.POINTS,0,count);for(let n of ['aPos','aNorm','aSeed','aBright'])gl.disableVertexAttribArray(attrP[n]);}if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});onSound('formed');}if(recording||diagnostics)trackPaint(now,performance.now()-paintStart);if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}}
+if(progress<.999){gl.useProgram(pp);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);attr(pp,'aPos',3,32,0);attr(pp,'aNorm',3,32,12);attr(pp,'aSeed',1,32,24);attr(pp,'aBright',1,32,28);for(let [k,v] of Object.entries({uAspect:aspect,uScale:scale,uYaw:yaw,uPitch:pitch,uTime:t,uAssemble:a,uReveal:progress,uDpr:dpr,uSweep:sweep}))uniform(locP,k,v);gl.uniform2f(locP.uSize,w,h);gl.uniform2f(locP.uMouse,mx*aspect/(2*scale),(my-(aspect<.9?-.05:-1+scale))/(2*scale));gl.uniform1i(locP.uPhoto,0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.POINTS,0,count);for(let n of ['aPos','aNorm','aSeed','aBright'])gl.disableVertexAttribArray(attrP[n]);}if(t>0.855&&!busy&&!enabled){enabled=true;onUI({enabled:true});onSound('formed');}trackPaint(now,performance.now()-paintStart);if(!settled||dirty)requestFrame();else {resetSamples();updateDiagnostics(true);}}
 let pointerRect=null;
 function resetPointerRect(){pointerRect=null;}
 window.addEventListener('scroll',resetPointerRect,{passive:true});
@@ -154,9 +175,9 @@ function leave(){resetPointerRect();touched=false;if(progress!==1||busy){dirty=t
 function toggle(){if(!ready||busy||!enabled||disposed)return;target=target===0?1:0;busy=true;enabled=false;transitionFrom=progress;turnUntil=performance.now()+(target&&!reduced?140:0);onUI({busy:true,enabled:false,transition:target?1:-1});onSound(target?'reveal':'reverse');dirty=true;requestFrame();}
 function lost(e){e.preventDefault();ready=false;stopFrame();onSound('stop');onUI({error:'Graphics context lost. Reload the page to restore the sculpture.',enabled:false});}
 function releaseGL(){if(!gl)return; if(pp)gl.deleteProgram(pp);if(ip)gl.deleteProgram(ip);if(pbuf)gl.deleteBuffer(pbuf);if(qbuf)gl.deleteBuffer(qbuf);if(tex)gl.deleteTexture(tex);}
-async function init(){try{const ab=await getBinary();if(disposed)return;data=new Float32Array(ab);if(data.length!==78000*8)throw Error('Invalid dot data');const bytes=await getBytes(assetBase+'portrait.png');if(disposed)return;portraitURL=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));image=await loadImage(portraitURL);if(disposed)return;if(gl){try{setup()}catch(e){console.warn('WebGL renderer unavailable; using Canvas fallback',e);releaseGL();canvas.removeEventListener('webglcontextlost',lost);const replacement=canvas.cloneNode();canvas.replaceWith(replacement);canvas=replacement;gl=null;setupCPU()}}else setupCPU();setPct(100);start=last=performance.now();ready=true;rendererName=gl?'WebGL':'Canvas fallback';
+async function init(){try{const [ab,bytes]=await Promise.all([getBinary(),getBytes(assetBase+'portrait.png')]);if(disposed)return;data=new Float32Array(ab);if(data.length!==78000*8)throw Error('Invalid dot data');portraitURL=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));image=await loadImage(portraitURL);if(disposed)return;if(gl){try{setup()}catch(e){console.warn('WebGL renderer unavailable; using Canvas fallback',e);releaseGL();canvas.removeEventListener('webglcontextlost',lost);const replacement=canvas.cloneNode();canvas.replaceWith(replacement);canvas=replacement;gl=null;setupCPU()}}else setupCPU();setPct(100);start=last=performance.now();ready=true;rendererName=gl?'WebGL':'Canvas fallback';
  if(gl&&diagnostics){try{const ext=gl.getExtension('WEBGL_debug_renderer_info');if(ext){const name=gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);rendererName=/swiftshader|llvmpipe|software|basic render/i.test(name)?'WebGL (software)': 'WebGL';panel?.setAttribute('title',name);}}catch{}}
- onUI({loaded:true,renderer:gl?'webgl':'canvas'});if(visible&&!document.hidden&&!reduced)onSound('assembly');updateDiagnostics();requestFrame()}catch(e){if(disposed)return;console.error(e);onUI({loaded:true,error:e.message,enabled:false});}}
+ onUI({loaded:true,renderer:gl?'webgl':'canvas'});if(visible&&!document.hidden&&!reduced)onSound('assembly');updateDiagnostics();requestFrame()}catch(e){if(disposed)return;abort.abort();console.error(e);onUI({loaded:true,error:e.message,enabled:false});}}
 const REENTRY_THRESHOLD=.55, EXIT_THRESHOLD=.06;
 // Re-arm only after almost the whole hero has left the viewport. Wait until
 // most of the hero is visible again so the splash happens on screen, not below it.
@@ -164,7 +185,7 @@ const REENTRY_THRESHOLD=.55, EXIT_THRESHOLD=.06;
 // Reduced-motion visitors keep their current mode and never get a replay.
 function restartAssembly(now){
   stopFrame();target=progress=transitionFrom=0;busy=false;enabled=false;
-  yaw=pitch=mx=my=0;touched=false;turnUntil=0;start=last=now;lastPaint=0;dirty=true;
+  yaw=pitch=mx=my=0;touched=false;turnUntil=0;start=last=now;dirty=true;
   scan.classList.remove('active');lastScanActive=false;
   onUI({busy:false,enabled:false,revealed:false,transition:0});onSound('assembly');
 }
