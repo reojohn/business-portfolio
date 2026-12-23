@@ -1,0 +1,134 @@
+/* Code Operator — each of the four original glass windows has its own skill. */
+.research-core.language-core .research-core-stage{
+  --research-stage-height:clamp(390px,53cqw,550px);
+  --research-card-width:26%;
+  --lang-width:min(46cqw,calc(var(--research-stage-height)*.56));
+  --lang-height:calc(var(--lang-width)*1.664285714);
+  --lang-js-y:17%;
+  --lang-ts-y:31%;
+  --lang-py-y:50%;
+  --lang-html-y:74%;
+  --lang-wire-half:.65px;
+}
+.research-core.language-core .language-operator{
+  left:50%;top:50%;width:var(--lang-width);height:var(--lang-height);
+  transform:translate(-50%,-50%);
+}
+.language-core .language-operator img{
+  object-position:center;
+  filter:none;
+}
+.language-core[data-visible=true] .language-operator img{
+  animation:lang-operator-float 5.5s ease-in-out infinite;
+}
+@keyframes lang-operator-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-2px)}
+}
+.language-core .research-floor{
+  left:24%;right:24%;top:calc(50% + var(--lang-height)*.45);bottom:auto;height:9%;
+}
+/* JavaScript and Python on the left; TypeScript and HTML/CSS on the right. */
+.language-core .research-skill--lang-javascript{left:0;top:var(--lang-js-y)}
+.language-core .research-skill--lang-python{left:0;top:var(--lang-py-y)}
+.language-core .research-skill--lang-typescript{right:0;top:var(--lang-ts-y)}
+.language-core .research-skill--lang-html-css{right:0;top:var(--lang-html-y)}
+/* Anchors reference the four glass window rims in the approved cutout. */
+.language-core .research-wire--lang-javascript{
+  --card-y:var(--lang-js-y);
+  --node-x:calc(50% - var(--lang-width)*.475);
+  --node-y:calc(50% - var(--lang-height)*.386);
+}
+.language-core .research-wire--lang-python{
+  --card-y:var(--lang-py-y);
+  --node-x:calc(50% - var(--lang-width)*.288);
+  --node-y:calc(50% - var(--lang-height)*.14);
+}
+.language-core .research-wire--lang-typescript{
+  --card-y:var(--lang-ts-y);
+  --node-x:calc(50% + var(--lang-width)*.366);
+  --node-y:calc(50% - var(--lang-height)*.217);
+}
+.language-core .research-wire--lang-html-css{
+  --card-y:var(--lang-html-y);
+  --node-x:calc(50% + var(--lang-width)*.409);
+  --node-y:calc(50% + var(--lang-height)*.185);
+}
+.language-core :is(.research-wire--lang-javascript,.research-wire--lang-python){
+  --wire-shape:polygon(
+    var(--research-card-width) calc(var(--card-y) - var(--lang-wire-half)),
+    calc(var(--research-card-width) + 0.6cqw) calc(var(--card-y) - var(--lang-wire-half)),
+    calc(var(--node-x) - 0.6cqw) calc(var(--node-y) - var(--lang-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--lang-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--lang-wire-half)),
+    calc(var(--node-x) - 0.6cqw) calc(var(--node-y) + var(--lang-wire-half)),
+    calc(var(--research-card-width) + 0.6cqw) calc(var(--card-y) + var(--lang-wire-half)),
+    var(--research-card-width) calc(var(--card-y) + var(--lang-wire-half))
+  );
+}
+.language-core :is(.research-wire--lang-typescript,.research-wire--lang-html-css){
+  --wire-shape:polygon(
+    var(--research-right-edge) calc(var(--card-y) - var(--lang-wire-half)),
+    calc(var(--research-right-edge) - 0.6cqw) calc(var(--card-y) - var(--lang-wire-half)),
+    calc(var(--node-x) + 0.6cqw) calc(var(--node-y) - var(--lang-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--lang-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--lang-wire-half)),
+    calc(var(--node-x) + 0.6cqw) calc(var(--node-y) + var(--lang-wire-half)),
+    calc(var(--research-right-edge) - 0.6cqw) calc(var(--card-y) + var(--lang-wire-half)),
+    var(--research-right-edge) calc(var(--card-y) + var(--lang-wire-half))
+  );
+}
+/* A selected language illuminates its own physical glass screen. */
+.language-core .language-operator::after{
+  content:"";position:absolute;pointer-events:none;z-index:1;inset:0;
+  background:radial-gradient(ellipse 18% 8% at var(--lang-light-x,50%) var(--lang-light-y,50%),#ed5f8b40,transparent 100%);
+  mix-blend-mode:screen;
+  opacity:0;transition:opacity .18s ease;
+}
+.language-core[data-highlight="lang-javascript"]{--lang-light-x:21%;--lang-light-y:11%}
+.language-core[data-highlight="lang-typescript"]{--lang-light-x:76%;--lang-light-y:28%}
+.language-core[data-highlight="lang-python"]{--lang-light-x:28%;--lang-light-y:36%}
+.language-core[data-highlight="lang-html-css"]{--lang-light-x:73%;--lang-light-y:68%}
+.language-core[data-visible=true]:not([data-highlight=""]) .language-operator::after{opacity:1}
+.research-core.language-core .research-wire[data-highlighted=true]{
+  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+}
+.research-core.language-core .research-wire[data-highlighted=true] .research-wire-node::after{opacity:1}
+.language-core[data-visible=true] .research-wire--lang-typescript .research-wire-path{animation-delay:-1s}
+.language-core[data-visible=true] .research-wire--lang-python .research-wire-path{animation-delay:-2s}
+.language-core[data-visible=true] .research-wire--lang-html-css .research-wire-path{animation-delay:-3s}
+/* The combined HTML/CSS skill has two existing brand icons. */
+.language-core .research-skill--lang-html-css .research-skill-icon{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:3px;
+}
+.language-core .research-skill--lang-html-css .research-skill-icon svg{
+  width:100%;height:auto;max-height:100%;
+}
+.portfolio-body .language-core a.language-portfolio-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #b258745c;border-radius:5px;background:#35202d;color:#fff0f5;
+  padding:8px 10px;min-height:36px;font:600 11px/1.2 Arial,sans-serif;
+}
+.portfolio-body .language-core a.language-portfolio-link:is(:hover,:focus-visible){
+  background:#532a3d;border-color:#fa90ae;
+}
+@container(max-width:620px){
+  .research-core.language-core .research-core-stage{
+    --research-stage-height:clamp(235px,78cqw,340px);
+    --lang-js-y:19%;--lang-py-y:49%;
+    --lang-ts-y:32%;--lang-html-y:76%;--lang-wire-half:.5px;
+  }
+  .language-core .research-skill-copy strong{overflow-wrap:anywhere}
+}
+@container(max-width:390px){
+  .language-core .research-skill--lang-html-css .research-skill-icon{
+    grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;padding:2px;
+  }
+  .language-core .research-skill--lang-html-css .research-skill-icon svg{
+    width:auto;height:100%;max-width:100%;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .language-core .language-operator img,
+  .language-core .language-operator::after{animation:none!important;transition:none!important}
+}

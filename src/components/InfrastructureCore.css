@@ -1,0 +1,127 @@
+/* Infrastructure command station, scoped to its own HUD category. */
+.research-core.infrastructure-core .research-core-stage {
+  --research-card-width:26%;
+  --infra-width:min(46cqw,calc(var(--research-stage-height)*1.3));
+  --infra-height:calc(var(--infra-width)*.75);
+  --infra-git-y:22%;
+  --infra-vite-y:68%;
+  --infra-vercel-y:36%;
+  --infra-ubuntu-y:82%;
+  --infra-wire-half:.65px;
+}
+.research-core.infrastructure-core .infrastructure-station {
+  left:50%;top:50%;width:var(--infra-width);height:var(--infra-height);
+  transform:translate(-50%,-50%);
+}
+.infrastructure-core .infrastructure-station img {
+  object-position:center;
+  /* A shadow on the full image would darken the transparent glass. */
+  filter:none;
+}
+.infrastructure-core[data-visible=true] .infrastructure-station img {
+  animation:infra-float 5.5s ease-in-out infinite;
+}
+@keyframes infra-float {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+.infrastructure-core .infrastructure-station::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset:-10%;
+  background:radial-gradient(ellipse,#dd3b6750,#9f28452a 45%,transparent 72%);
+  opacity:0;transition:opacity .2s ease;
+}
+.infrastructure-core[data-visible=true]:not([data-highlight=""]) .infrastructure-station::after {opacity:1}
+.infrastructure-core .research-floor {
+  left:24%;right:24%;top:calc(50% + var(--infra-height)*.43);bottom:auto;height:12%;
+}
+/* Keep the cards to the sides and route every line to its own emblem. */
+.infrastructure-core :is(.research-skill--infra-git,.research-skill--infra-vite){left:0}
+.infrastructure-core :is(.research-skill--infra-vercel,.research-skill--infra-ubuntu){right:0}
+.infrastructure-core .research-skill--infra-git{top:var(--infra-git-y)}
+.infrastructure-core .research-skill--infra-vite{top:var(--infra-vite-y)}
+.infrastructure-core .research-skill--infra-vercel{top:var(--infra-vercel-y)}
+.infrastructure-core .research-skill--infra-ubuntu{top:var(--infra-ubuntu-y)}
+/* Art anchors are normalized to the approved transparent 4:3 image.
+   Use the rim or edge of each emblem rather than obscuring its center. */
+.infrastructure-core .research-wire--infra-git {
+  --card-y:var(--infra-git-y);
+  --node-x:calc(50% - var(--infra-width)*.055);
+  --node-y:calc(50% - var(--infra-height)*.29);
+}
+.infrastructure-core .research-wire--infra-vite {
+  --card-y:var(--infra-vite-y);
+  --node-x:calc(50% - var(--infra-width)*.345);
+  --node-y:calc(50% + var(--infra-height)*.105);
+}
+.infrastructure-core .research-wire--infra-vercel {
+  --card-y:var(--infra-vercel-y);
+  --node-x:calc(50% + var(--infra-width)*.335);
+  --node-y:calc(50% + var(--infra-height)*.125);
+}
+.infrastructure-core .research-wire--infra-ubuntu {
+  --card-y:var(--infra-ubuntu-y);
+  --node-x:calc(50% + var(--infra-width)*.055);
+  --node-y:calc(50% + var(--infra-height)*.286);
+}
+.infrastructure-core :is(.research-wire--infra-git,.research-wire--infra-vite){
+  --wire-shape:polygon(
+    var(--research-card-width) calc(var(--card-y) - var(--infra-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) - var(--infra-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) - var(--infra-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--infra-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--infra-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) + var(--infra-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) + var(--infra-wire-half)),
+    var(--research-card-width) calc(var(--card-y) + var(--infra-wire-half))
+  );
+}
+.infrastructure-core :is(.research-wire--infra-vercel,.research-wire--infra-ubuntu){
+  --wire-shape:polygon(
+    var(--research-right-edge) calc(var(--card-y) - var(--infra-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) - var(--infra-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) - var(--infra-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--infra-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--infra-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) + var(--infra-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) + var(--infra-wire-half)),
+    var(--research-right-edge) calc(var(--card-y) + var(--infra-wire-half))
+  );
+}
+.research-core.infrastructure-core .research-wire[data-highlighted=true]{
+  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+}
+.research-core.infrastructure-core .research-wire[data-highlighted=true] .research-wire-node::after{opacity:1}
+.infrastructure-core[data-visible=true] .research-wire--infra-vercel .research-wire-path{animation-delay:-1s}
+.infrastructure-core[data-visible=true] .research-wire--infra-ubuntu .research-wire-path{animation-delay:-2s}
+.infrastructure-core[data-visible=true] .research-wire--infra-vite .research-wire-path{animation-delay:-3s}
+/* Git / GitHub is the only shared HUD tile with two icons. */
+.infrastructure-core .research-skill--infra-git .research-skill-icon{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:3px;
+}
+.infrastructure-core .research-skill--infra-git .research-skill-icon svg{
+  width:100%;height:auto;max-height:100%;
+}
+.portfolio-body .infrastructure-core a.infra-portfolio-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #b258745c;border-radius:5px;background:#35202d;color:#fff0f5;
+  padding:8px 10px;min-height:36px;font:600 11px/1.2 Arial,sans-serif;
+}
+.portfolio-body .infrastructure-core a.infra-portfolio-link:is(:hover,:focus-visible){
+  background:#532a3d;border-color:#fa90ae;
+}
+@container (max-width:620px){
+  .research-core.infrastructure-core .research-core-stage{
+    --infra-git-y:21%;--infra-vite-y:68%;
+    --infra-vercel-y:32%;--infra-ubuntu-y:79%;--infra-wire-half:.5px;
+  }
+}
+@container (max-width:390px){
+  .infrastructure-core .research-skill--infra-git .research-skill-icon{
+    grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;padding:2px;
+  }
+  .infrastructure-core .research-skill--infra-git .research-skill-icon svg{width:auto;height:100%;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .infrastructure-core .infrastructure-station img,
+  .infrastructure-core .infrastructure-station::after{animation:none!important;transition:none!important}
+}

@@ -1,0 +1,96 @@
+/* Database core: custom geometry on the shared, accessible skill HUD. */
+.research-core.database-core .research-core-stage {
+  --research-card-width:26%;
+  --db-width:min(46cqw,calc(var(--research-stage-height)*.94));
+  --db-height:calc(var(--db-width)*1);
+  --db-postgres-y:47%;
+  --db-supabase-y:39%;
+  --db-sqlite-y:79%;
+  --db-wire-half:.65px;
+}
+.research-core.database-core .database-station {
+  top:50%;left:50%;width:var(--db-width);height:var(--db-height);
+  transform:translate(-50%,-50%);
+}
+.database-core .database-station img {
+  object-position:center;
+  /* Do not add a drop-shadow to the see-through glass artwork. */
+  filter:none;
+}
+.database-core[data-visible=true] .database-station img {
+  animation:db-station-float 5.5s ease-in-out infinite;
+}
+@keyframes db-station-float {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+.database-core .database-station::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset:-8%;
+  background:radial-gradient(ellipse,#df3e6a40 0%,#a1294e20 42%,transparent 72%);
+  opacity:0;transition:opacity .2s ease;
+}
+.database-core[data-visible=true]:not([data-highlight=""]) .database-station::after {opacity:1}
+.database-core .research-floor{
+  left:24%;right:24%;top:calc(50% + var(--db-height)*.43);bottom:auto;height:12%;
+}
+.database-core .research-skill--db-postgresql{left:0;top:var(--db-postgres-y)}
+.database-core .research-skill--db-supabase{right:0;top:var(--db-supabase-y)}
+.database-core .research-skill--db-sqlite{right:0;top:var(--db-sqlite-y)}
+/* The wire endpoints are anchored to the skill badges, not baked into art. */
+.database-core .research-wire--db-postgresql{
+  --card-y:var(--db-postgres-y);
+  --node-x:calc(50% - var(--db-width)*.26);
+  --node-y:calc(50% + var(--db-height)*.025);
+  --wire-shape:polygon(
+    var(--research-card-width) calc(var(--card-y) - var(--db-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) - var(--db-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) - var(--db-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--db-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--db-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) + var(--db-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) + var(--db-wire-half)),
+    var(--research-card-width) calc(var(--card-y) + var(--db-wire-half))
+  );
+}
+.database-core .research-wire--db-supabase{
+  --card-y:var(--db-supabase-y);
+  --node-x:calc(50% + var(--db-width)*.26);
+  --node-y:calc(50% + var(--db-height)*.025);
+}
+.database-core .research-wire--db-sqlite{
+  --card-y:var(--db-sqlite-y);
+  --node-x:calc(50% + var(--db-width)*.045);
+  --node-y:calc(50% + var(--db-height)*.14);
+}
+.database-core :is(.research-wire--db-supabase,.research-wire--db-sqlite){
+  --wire-shape:polygon(
+    var(--research-right-edge) calc(var(--card-y) - var(--db-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) - var(--db-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) - var(--db-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--db-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--db-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) + var(--db-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) + var(--db-wire-half)),
+    var(--research-right-edge) calc(var(--card-y) + var(--db-wire-half))
+  );
+}
+.research-core.database-core .research-wire[data-highlighted=true] {
+  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+}
+.research-core.database-core .research-wire[data-highlighted=true] .research-wire-node::after {opacity:1}
+.database-core[data-visible=true] .research-wire--db-supabase .research-wire-path{animation-delay:-1.4s}
+.database-core[data-visible=true] .research-wire--db-sqlite .research-wire-path{animation-delay:-2.8s}
+/* Preserve the desktop three-callout arrangement on narrow screens. */
+@container(max-width:620px){
+  .research-core.database-core .research-core-stage{
+    --db-postgres-y:45%;
+    --db-supabase-y:35%;
+    --db-sqlite-y:77%;
+    --db-wire-half:.5px;
+  }
+  .database-core .research-skill-copy strong{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+  .database-core .database-station img,
+  .database-core .database-station::after {animation:none!important;transition:none!important}
+}

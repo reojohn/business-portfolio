@@ -1,0 +1,127 @@
+/* Backend processing core. Reuse the research HUD controls, but keep the
+   geometry and floating artwork isolated to the Backend category. */
+.research-core.backend-core .research-core-stage {
+  --research-card-width: 26%;
+  --backend-core-width: min(46cqw, calc(var(--research-stage-height) * 1.35));
+  --backend-core-height: calc(var(--backend-core-width) * .73125);
+  --backend-upper: 23%;
+  --backend-lower: 77%;
+  --backend-wire-half: .65px;
+}
+.research-core.backend-core .backend-processor {
+  left:50%; top:50%;
+  width:var(--backend-core-width);
+  height:var(--backend-core-height);
+  transform:translate(-50%,-50%);
+}
+.backend-core .backend-processor img {
+  object-position:center;
+  filter:drop-shadow(0 7px 9px #0009);
+}
+/* Subtle whole-core levitation with fixed, readable callouts. Only run when
+   visible, and use a transform instead of an extra Canvas or animation loop. */
+.backend-core[data-visible=true] .backend-processor img {
+  animation:backend-core-hover 5s ease-in-out infinite;
+}
+@keyframes backend-core-hover {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-3px); }
+}
+.backend-core .backend-processor::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  inset:-12%;background:radial-gradient(ellipse,#e52d6752 0%,#a6214b23 45%,transparent 73%);
+  opacity:0;transition:opacity .2s ease;
+}
+.backend-core[data-visible=true]:not([data-highlight=""]) .backend-processor::after { opacity:1; }
+.backend-core .research-floor {
+  left:24%;right:24%;top:calc(50% + var(--backend-core-height) * .44);
+  bottom:auto;height:12%;
+}
+
+/* Two cards on each side; the graphics occupy their own middle column. */
+.backend-core :is(.research-skill--backend-python,.research-skill--backend-php) { left:0; }
+.backend-core :is(.research-skill--backend-fastapi,.research-skill--backend-node) { right:0; }
+.backend-core :is(.research-skill--backend-python,.research-skill--backend-fastapi) { top:var(--backend-upper); }
+.backend-core :is(.research-skill--backend-php,.research-skill--backend-node) { top:var(--backend-lower); }
+
+/* Connect to the upper glass processing layer and the lower circuit board.
+   Endpoints scale with the art, maintaining their position across viewports. */
+.backend-core .research-wire--backend-python {
+  --card-y:var(--backend-upper);
+  --node-x:calc(50% - var(--backend-core-width) * .27);
+  --node-y:calc(50% - var(--backend-core-height) * .14);
+}
+.backend-core .research-wire--backend-fastapi {
+  --card-y:var(--backend-upper);
+  --node-x:calc(50% + var(--backend-core-width) * .27);
+  --node-y:calc(50% - var(--backend-core-height) * .23);
+}
+.backend-core .research-wire--backend-php {
+  --card-y:var(--backend-lower);
+  --node-x:calc(50% - var(--backend-core-width) * .25);
+  --node-y:calc(50% + var(--backend-core-height) * .24);
+}
+.backend-core .research-wire--backend-node {
+  --card-y:var(--backend-lower);
+  --node-x:calc(50% + var(--backend-core-width) * .21);
+  --node-y:calc(50% + var(--backend-core-height) * .19);
+}
+.backend-core :is(.research-wire--backend-python,.research-wire--backend-php) {
+  --wire-shape:polygon(
+    var(--research-card-width) calc(var(--card-y) - var(--backend-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) - var(--backend-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) - var(--backend-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--backend-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--backend-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) + var(--backend-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) + var(--backend-wire-half)),
+    var(--research-card-width) calc(var(--card-y) + var(--backend-wire-half))
+  );
+}
+.backend-core :is(.research-wire--backend-fastapi,.research-wire--backend-node) {
+  --wire-shape:polygon(
+    var(--research-right-edge) calc(var(--card-y) - var(--backend-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) - var(--backend-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) - var(--backend-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--backend-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--backend-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) + var(--backend-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) + var(--backend-wire-half)),
+    var(--research-right-edge) calc(var(--card-y) + var(--backend-wire-half))
+  );
+}
+.research-core.backend-core .research-wire[data-highlighted=true] {
+  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+}
+.research-core.backend-core .research-wire[data-highlighted=true] .research-wire-node::after { opacity:1; }
+.backend-core[data-visible=true] .research-wire--backend-fastapi .research-wire-path { animation-delay:-1s; }
+.backend-core[data-visible=true] .research-wire--backend-php .research-wire-path { animation-delay:-2s; }
+.backend-core[data-visible=true] .research-wire--backend-node .research-wire-path { animation-delay:-3s; }
+.backend-core[data-visible=true]:not([data-highlight=""]) .research-wire[data-highlighted=true] .research-wire-node::after {
+  animation:backend-signal-pulse 1.7s ease-in-out infinite alternate;
+}
+@keyframes backend-signal-pulse { from { opacity:.5; } to { opacity:1; } }
+
+.portfolio-body .backend-core a.backend-portfolio-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #b258745c;border-radius:5px;background:#35202d;color:#fff0f5;
+  padding:8px 10px;min-height:36px;font:600 11px/1.2 Arial,sans-serif;
+}
+.portfolio-body .backend-core a.backend-portfolio-link:is(:hover,:focus-visible) {
+  background:#532a3d;border-color:#fa90ae;
+}
+@container (max-width:620px) {
+  .research-core.backend-core .research-core-stage {
+    --backend-upper:25%;--backend-lower:75%;--backend-wire-half:.5px;
+  }
+}
+@container (max-width:390px) {
+  .backend-core .research-skill-copy strong { overflow-wrap:anywhere; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .backend-core .backend-processor img,
+  .backend-core .backend-processor::after,
+  .backend-core .research-wire-node::after {
+    animation:none!important;transition:none!important;
+  }
+}

@@ -1,0 +1,161 @@
+/* Open Canvas — unframe only the Skills section, not its interactive controls.
+   Existing HUD art, responsive node geometry, and project actions stay intact. */
+.portfolio-body .skills-section .universe-layout.universe-layout--open {
+  --open-canvas-gap: clamp(24px, 3vw, 48px);
+  grid-template-columns: minmax(210px, 22%) minmax(0, 1fr);
+  column-gap: var(--open-canvas-gap);
+  row-gap: clamp(20px, 2.7vw, 38px);
+  align-items: start;
+}
+
+.portfolio-body .skills-section .universe-layout--open :is(.universe-menu, .universe-panel) {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  min-width: 0;
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-menu {
+  position: relative;
+  align-content: start;
+  align-self: start;
+  gap: 8px;
+}
+
+/* A fine separator replaces the outside frame around the technical index. */
+.portfolio-body .skills-section .universe-layout--open .universe-menu::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--open-canvas-gap) / -2);
+  width: 1px;
+  background: linear-gradient(180deg, #dfb0ba36, #dfb0ba22 88%, #dfb0ba09);
+  pointer-events: none;
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-menu-label {
+  padding: 4px 0 9px;
+  color: #f5b8c5;
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-index-summary {
+  margin: 8px 0 0;
+  padding: 10px 0 2px;
+  border: 0;
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-panel {
+  gap: clamp(16px, 1.9vw, 28px);
+  overflow: visible;
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-panel::before {
+  content: none;
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-panel-head {
+  padding-bottom: clamp(10px, 1.35vw, 18px);
+  border-bottom: 1px solid #cab0bb38;
+  gap: 12px;
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-count {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #eab8ad;
+  padding: 0;
+  min-width: 0;
+  flex: none;
+  font-size: clamp(36px, 4.5vw, 64px);
+}
+
+.portfolio-body .skills-section .universe-layout--open .universe-count small {
+  color: #d5c2ca;
+  letter-spacing: .16em;
+}
+
+/* Static, low-cost lighting on the open canvas; no new animated layers. */
+.portfolio-body .skills-section .universe-layout--open .research-core-stage {
+  background: radial-gradient(ellipse at 50% 57%, #a42f4626 0%, #8c294419 32%, transparent 71%);
+}
+
+/* The optional project details remain interactive, but open onto the canvas. */
+.portfolio-body .skills-section .universe-layout--open .research-details {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  border-top: 1px solid #cab0bb38;
+  padding-inline: 0;
+}
+
+.portfolio-body .skills-section .universe-layout--open > .universe-foot {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  padding: 15px 0 0;
+  border-top: 1px solid #cab0bb38;
+  background: none;
+}
+
+@media (max-width: 900px) {
+  .portfolio-body .skills-section .universe-layout.universe-layout--open {
+    --open-canvas-gap: 24px;
+    grid-template-columns: minmax(170px, 25%) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .portfolio-body .skills-section .universe-layout.universe-layout--open {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .portfolio-body .skills-section .universe-layout--open .universe-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .portfolio-body .skills-section .universe-layout--open .universe-menu::after {
+    content: none;
+  }
+
+  .portfolio-body .skills-section .universe-layout--open :is(.universe-menu-label, .universe-index-summary) {
+    grid-column: 1 / -1;
+  }
+
+  .portfolio-body .skills-section .universe-layout--open .universe-menu-label {
+    padding: 2px 0 4px;
+  }
+
+  .portfolio-body .skills-section .universe-layout--open .universe-index-summary {
+    margin: 0;
+    padding: 5px 0 2px;
+  }
+
+  .portfolio-body .skills-section .universe-layout--open .universe-panel {
+    gap: 12px;
+  }
+
+  .portfolio-body .skills-section .universe-layout--open .universe-count {
+    font-size: clamp(27px, 6vw, 38px);
+  }
+
+  .portfolio-body .skills-section .universe-layout--open > .universe-foot {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding-top: 10px;
+  }
+}
+
+/* Only trim the decorative ring horizontally on very small viewports. */
+@media (max-width: 340px) {
+  .portfolio-body .skills-section .universe-layout--open .research-hud {
+    overflow: clip;
+  }
+}

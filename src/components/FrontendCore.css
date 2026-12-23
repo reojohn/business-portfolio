@@ -1,0 +1,125 @@
+/* Frontend diorama: reuse the original Research HUD controls and effects.
+   All geometry overrides are isolated to Frontend; AI & research is unchanged. */
+.research-core.frontend-core .research-core-stage {
+  --research-card-width: 26%;
+  --frontend-room-width: min(46cqw, calc(var(--research-stage-height) * 1.04));
+  --frontend-room-height: calc(var(--frontend-room-width) * .91125);
+  --frontend-top-y: 25%;
+  --frontend-bottom-y: 73%;
+  --frontend-wire-half: .65px;
+}
+.research-core.frontend-core .frontend-room {
+  left: 50%;
+  top: 50%;
+  width: var(--frontend-room-width);
+  height: var(--frontend-room-height);
+  transform: translate(-50%, -50%);
+}
+.frontend-core .frontend-room img { object-position: center; }
+.frontend-core .research-floor {
+  left: 24%; right: 24%;
+  top: calc(50% + var(--frontend-room-height) * .40);
+  bottom: auto;
+  height: 12%;
+}
+
+/* Four callouts, with clear space between the cards and the diorama. */
+.frontend-core .research-skill--react,
+.frontend-core .research-skill--webgl { left: 0; }
+.frontend-core .research-skill--vite,
+.frontend-core .research-skill--html-css { right: 0; }
+.frontend-core .research-skill--react,
+.frontend-core .research-skill--vite { top: var(--frontend-top-y); }
+.frontend-core .research-skill--webgl,
+.frontend-core .research-skill--html-css { top: var(--frontend-bottom-y); }
+
+/* Endpoints follow the room's actual size, not the viewport. This keeps them
+   attached to the art on both the wide desktop and compact phone layouts. */
+.frontend-core .research-wire--react {
+  --card-y: var(--frontend-top-y);
+  --node-x: calc(50% - var(--frontend-room-width) * .29);
+  --node-y: calc(50% - var(--frontend-room-height) * .20);
+}
+.frontend-core .research-wire--vite {
+  --card-y: var(--frontend-top-y);
+  --node-x: calc(50% + var(--frontend-room-width) * .27);
+  --node-y: calc(50% - var(--frontend-room-height) * .23);
+}
+.frontend-core .research-wire--webgl {
+  --card-y: var(--frontend-bottom-y);
+  --node-x: calc(50% - var(--frontend-room-width) * .30);
+  --node-y: calc(50% + var(--frontend-room-height) * .24);
+}
+.frontend-core .research-wire--html-css {
+  --card-y: var(--frontend-bottom-y);
+  --node-x: calc(50% + var(--frontend-room-width) * .31);
+  --node-y: calc(50% + var(--frontend-room-height) * .18);
+}
+.frontend-core :is(.research-wire--react,.research-wire--webgl) {
+  --wire-shape: polygon(
+    var(--research-card-width) calc(var(--card-y) - var(--frontend-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) - var(--frontend-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) - var(--frontend-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--frontend-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--frontend-wire-half)),
+    calc(var(--node-x) - 1.8cqw) calc(var(--node-y) + var(--frontend-wire-half)),
+    calc(var(--research-card-width) + 2cqw) calc(var(--card-y) + var(--frontend-wire-half)),
+    var(--research-card-width) calc(var(--card-y) + var(--frontend-wire-half))
+  );
+}
+.frontend-core :is(.research-wire--vite,.research-wire--html-css) {
+  --wire-shape: polygon(
+    var(--research-right-edge) calc(var(--card-y) - var(--frontend-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) - var(--frontend-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) - var(--frontend-wire-half)),
+    var(--node-x) calc(var(--node-y) - var(--frontend-wire-half)),
+    var(--node-x) calc(var(--node-y) + var(--frontend-wire-half)),
+    calc(var(--node-x) + 1.8cqw) calc(var(--node-y) + var(--frontend-wire-half)),
+    calc(var(--research-right-edge) - 2cqw) calc(var(--card-y) + var(--frontend-wire-half)),
+    var(--research-right-edge) calc(var(--card-y) + var(--frontend-wire-half))
+  );
+}
+.research-core.frontend-core .research-wire[data-highlighted=true] {
+  opacity: 1; filter: drop-shadow(0 0 5px #ff7798b0);
+}
+.research-core.frontend-core .research-wire[data-highlighted=true] .research-wire-node::after { opacity: 1; }
+.frontend-core[data-visible=true] .research-wire--vite .research-wire-path { animation-delay: -1s; }
+.frontend-core[data-visible=true] .research-wire--webgl .research-wire-path { animation-delay: -2s; }
+.frontend-core[data-visible=true] .research-wire--html-css .research-wire-path { animation-delay: -3s; }
+
+/* The HTML/CSS skill has two existing brand icons. Keep both inside its tile. */
+.frontend-core .research-skill--html-css .research-skill-icon {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  padding: 4px; gap: 2px;
+}
+.frontend-core .research-skill--html-css .research-skill-icon svg { width: 100%; height: auto; }
+.portfolio-body .frontend-core a.frontend-portfolio-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #b258745c;border-radius:5px;background:#35202d;color:#fff0f5;
+  padding:8px 10px;min-height:36px;font:600 11px/1.2 Arial,sans-serif;
+}
+.portfolio-body .frontend-core a.frontend-portfolio-link:is(:hover,:focus-visible) {
+  background:#532a3d;border-color:#fa90ae;
+}
+
+@container (max-width:620px) {
+  .research-core.frontend-core .research-core-stage {
+    --frontend-top-y: 25%;
+    --frontend-bottom-y: 75%;
+    --frontend-wire-half: .5px;
+  }
+  .frontend-core .research-skill--html-css .research-skill-icon {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2,minmax(0,1fr));
+    padding: 2px 3px; gap: 1px;
+    height: clamp(26px,7cqw,38px);
+  }
+  .frontend-core .research-skill--html-css .research-skill-icon svg {
+    width: 100%; height: 100%; min-height: 0;
+  }
+}
+@container (max-width:390px) {
+  .frontend-core .research-skill-copy strong { overflow-wrap: normal; }
+  .frontend-core .research-skill--html-css .research-skill-copy strong { overflow-wrap: anywhere; }
+  .frontend-core .research-skill--html-css .research-skill-icon { height: 28px; }
+}

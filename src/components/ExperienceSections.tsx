@@ -1,6 +1,7 @@
 import React, {useEffect,useRef,useState} from 'react';
 import ArrowIcon from './ArrowIcon';
 import ResearchCore, {type ResearchProject} from './ResearchCore';
+import './SkillOpenCanvas.css';
 
 type SkillGroup = {title:string; detail:string; items:readonly string[]};
 const groups: SkillGroup[] = [
@@ -39,17 +40,23 @@ export function SkillUniverse({renderIcon,projects,onOpenProject}:{renderIcon:(i
   const [active,setActive]=useState(0); const group=groups[active];
   const total=new Set(groups.flatMap(g=>g.items)).size;
   const research = group.title === 'AI & research';
-  return <div className={`universe-layout${research ? ' universe-layout--research' : ''}`}>
+  const frontend = group.title === 'Frontend';
+  const backend = group.title === 'Backend';
+  const infrastructure = group.title === 'Infrastructure & tools';
+  const database = group.title === 'Databases';
+  const language = group.title === 'Languages';
+  const hasHud = research || frontend || backend || infrastructure || database || language;
+  return <div className={`universe-layout universe-layout--open${hasHud ? ' universe-layout--research' : ''}`}>
     <div className="universe-menu" role="group" aria-label="Skill categories">
       <div className="universe-menu-label">TECHNICAL INDEX <span>06 DOMAINS</span></div>
       {groups.map((g,i)=><button key={g.title} type="button" className="experience-control universe-tab" aria-pressed={active===i} onClick={()=>setActive(i)}><small>0{i+1}</small><span>{g.title}<small>{g.items.length} technologies</small></span><ArrowIcon/></button>)}
       <div className="universe-index-summary"><strong>{total}</strong><span>UNIQUE SKILL ENTRIES<br/><small>Across six domains</small></span></div>
     </div>
-    <div className={`universe-panel${research ? ' universe-panel--research' : ''}`} aria-live="polite">
+    <div className={`universe-panel${hasHud ? ' universe-panel--research' : ''}`} aria-live="polite">
       <div className="universe-panel-head"><div><p className="experience-eyebrow">DOMAIN / 0{active+1}</p><h3>{group.title}</h3><p>{group.detail}</p></div><span className="universe-count">{String(group.items.length).padStart(2,'0')}<small>TOOLS</small></span></div>
-      {research ? <ResearchCore renderIcon={renderIcon} projects={projects} onOpenProject={onOpenProject} /> : <ul className="universe-tiles">{group.items.map((item,i)=>{const detail=skillDetails[item];return <li key={item} style={{'--skill-tone':detail.color} as React.CSSProperties}><span className="universe-icon">{item==='PHP'||item==='Node.js'?<ExtraSkillIcon item={item}/>:renderIcon(item)}</span><span className="universe-tile-index">0{i+1}</span><div className="universe-tile-copy"><small>{detail.kind}</small><strong>{item}</strong><p>{detail.text}</p></div></li>})}</ul>}
-      <div className="universe-foot"><span>LEARN / BUILD / REFINE</span><span>{research ? 'Select a skill to explore its projects.' : 'Explore another category to discover more.'}</span></div>
+      {hasHud ? <ResearchCore key={group.title} variant={frontend ? 'frontend' : backend ? 'backend' : infrastructure ? 'infrastructure' : database ? 'database' : language ? 'language' : 'research'} renderIcon={item=>item==='PHP'||item==='Node.js'?<ExtraSkillIcon item={item}/>:renderIcon(item)} projects={projects} onOpenProject={onOpenProject} /> : <ul className="universe-tiles">{group.items.map((item,i)=>{const detail=skillDetails[item];return <li key={item} style={{'--skill-tone':detail.color} as React.CSSProperties}><span className="universe-icon">{item==='PHP'||item==='Node.js'?<ExtraSkillIcon item={item}/>:renderIcon(item)}</span><span className="universe-tile-index">0{i+1}</span><div className="universe-tile-copy"><small>{detail.kind}</small><strong>{item}</strong><p>{detail.text}</p></div></li>})}</ul>}
     </div>
+    <div className="universe-foot"><span>LEARN / BUILD / REFINE</span><span>{hasHud ? 'Select a skill to explore its projects.' : 'Explore another category to discover more.'}</span></div>
   </div>;
 }
 const chapters=[
