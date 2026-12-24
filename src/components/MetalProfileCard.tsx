@@ -120,7 +120,7 @@ export default function MetalProfileCard() {
           <div className="metal-profile-back" aria-hidden="true">
             <div className="metal-profile-back-design">
               <img className="metal-profile-back-logo"
-                src={`${import.meta.env.BASE_URL}assets/reo-glossy-logo.png`}
+                src={`${import.meta.env.BASE_URL}assets/reo-profile-wolf-logo.png`}
                 width={512} height={512} alt="" decoding="async" loading="lazy" draggable={false}/>
               <strong>REO ANDOHUYAN</strong>
               <span>DEVELOPER PORTFOLIO</span>
