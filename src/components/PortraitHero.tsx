@@ -37,49 +37,67 @@ export default class PortraitHero extends React.Component<Record<string, never>,
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     const button = root.querySelector<HTMLButtonElement>('#toggle');
     const bar = root.querySelector<HTMLElement>('#bar');
-    let frame = 0, x = 0, y = 0;
+    let frame = 0, x = 0, y = 0, lastDraw = -Infinity;
+    let rect: DOMRect | null = null, barRect: DOMRect | null = null;
+    let buttonWidth = 0, buttonHeight = 0;
+    const values = new Map<string,string>();
+    const invalidate = () => { rect = barRect = null; };
+    const write = (key:string, value:number) => {
+      const next = `${Math.round(value * 4) / 4}px`;
+      if (values.get(key) === next) return;
+      values.set(key,next);
+      root.style.setProperty(key,next);
+    };
     const reset = () => {
       if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      for (const prop of ['--hero-x','--hero-y','--mag-x','--mag-y']) root.style.removeProperty(prop);
+      frame = 0; lastDraw = -Infinity;
+      if (values.size) {
+        for (const prop of values.keys()) root.style.removeProperty(prop);
+        values.clear();
+      }
+      invalidate();
     };
-    const draw = () => {
+    const draw = (now:number) => {
       frame = 0;
-      if (motion.matches || !fine.matches || !this.state.loaded) return reset();
-      const r = root.getBoundingClientRect();
+      if (motion.matches || !fine.matches || !this.state.loaded || document.hidden) return reset();
+      // The subtle parallax already eases over 600ms; 30Hz input is enough.
+      if (now-lastDraw<30) { frame=requestAnimationFrame(draw); return; }
+      lastDraw=now;
+      const r = rect || (rect = root.getBoundingClientRect());
       const u = Math.max(-1, Math.min(1, (x-r.left)/Math.max(1,r.width)*2-1));
       const v = Math.max(-1, Math.min(1, (y-r.top)/Math.max(1,r.height)*2-1));
-      // Read all geometry before writing any CSS: avoid forcing a second layout
-      // while following the pointer. Keep the original offsets and hit area.
-      let magnet:{x:number;y:number}|null=null;
+      let magnet={x:0,y:0};
       if (button && bar && !button.disabled) {
-        const b = bar.getBoundingClientRect(),bw=button.offsetWidth,bh=button.offsetHeight;
-        const dx = x-(b.left+b.width/2), dy = y-(b.top+bh/2);
-        const near = Math.abs(dx)<bw/2+20 && Math.abs(dy)<bh/2+12;
-        magnet={x:near?Math.max(-6,Math.min(6,dx*.065)):0,y:near?Math.max(-4,Math.min(4,dy*.13)):0};
+        if(!barRect) {
+          barRect=bar.getBoundingClientRect();
+          buttonWidth=button.offsetWidth; buttonHeight=button.offsetHeight;
+        }
+        const b=barRect;
+        const dx=x-(b.left+b.width/2),dy=y-(b.top+b.height/2);
+        const near=Math.abs(dx)<buttonWidth/2+20&&Math.abs(dy)<buttonHeight/2+12;
+        if(near)magnet={x:Math.max(-6,Math.min(6,dx*.065)),y:Math.max(-4,Math.min(4,dy*.13))};
       }
-      // Only decorative layers move. The canvas and its coordinate system stay untouched.
-      root.style.setProperty('--hero-x', `${u*12}px`);
-      root.style.setProperty('--hero-y', `${v*8}px`);
-      if(magnet){
-        root.style.setProperty('--mag-x', `${magnet.x}px`);
-        root.style.setProperty('--mag-y', `${magnet.y}px`);
-      } else {
-        root.style.removeProperty('--mag-x'); root.style.removeProperty('--mag-y');
-      }
+      write('--hero-x',u*12);write('--hero-y',v*8);
+      write('--mag-x',magnet.x);write('--mag-y',magnet.y);
     };
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || motion.matches || !fine.matches) return;
+      if (event.pointerType !== 'mouse' || motion.matches || !fine.matches || !this.state.loaded) return;
+      if(x===event.clientX&&y===event.clientY&&values.size)return;
       x=event.clientX; y=event.clientY;
       if (!frame) frame=requestAnimationFrame(draw);
     };
+    const sizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(invalidate);
+    sizeObserver?.observe(root);if(bar)sizeObserver?.observe(bar);if(button)sizeObserver?.observe(button);
     root.addEventListener('pointermove',move,{passive:true});
     root.addEventListener('pointerleave',reset);
     window.addEventListener('scroll',reset,{passive:true});
+    window.addEventListener('resize',invalidate,{passive:true});
     motion.addEventListener('change',reset); fine.addEventListener('change',reset);
     this.presentationCleanup=()=>{
-      reset(); root.removeEventListener('pointermove',move); root.removeEventListener('pointerleave',reset);
-      window.removeEventListener('scroll',reset); motion.removeEventListener('change',reset); fine.removeEventListener('change',reset);
+      reset();sizeObserver?.disconnect();
+      root.removeEventListener('pointermove',move);root.removeEventListener('pointerleave',reset);
+      window.removeEventListener('scroll',reset);window.removeEventListener('resize',invalidate);
+      motion.removeEventListener('change',reset);fine.removeEventListener('change',reset);
     };
   }
   private toggle = () => this.engine?.toggle();

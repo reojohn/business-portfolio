@@ -7,11 +7,12 @@ const recording=params.get('record')==='1', diagnostics=params.get('diagnostics'
 const mobile=matchMedia('(max-width: 1024px) and (pointer: coarse)');
 const mobileLimited=()=>mobile.matches&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4);
 root.dataset.performanceMode=recording?'recording':'normal';
-// Keep the original resolution by default. Back off only after sustained load;
-// the portrait itself always renders at the original resolution.
+// Keep all original vertices and wall-clock animation timing, but leave
+// display-compositor headroom for native input. The completed photograph
+// still uses the original display resolution.
 let qualityScale=recording?.75:1, nextDraw=0, drawBudget=0, sampleStart=0, sampleFrames=0, sampleCost=0, lastSamplePaint=0, goodWindows=0, badWindows=0, measuredFPS=null;
 const panel=diagnostics?root.querySelector('[data-performance-panel]'):null;
-let rendererName='Loading';
+let rendererName='Loading', softwareGL=false;
 function updateDiagnostics(idle=false){
   if(!panel)return;
   const fps=idle?'Idle':measuredFPS===null?'Measuring…':`${measuredFPS.toFixed(1)} FPS`;
@@ -22,7 +23,7 @@ function trackPaint(now,cost){
   if(!sampleStart||now-lastSamplePaint>1000){sampleStart=now;sampleFrames=0;sampleCost=0;goodWindows=badWindows=0;}
   lastSamplePaint=now;sampleFrames++;sampleCost+=cost;
   const elapsed=now-sampleStart;
-  if(elapsed<1000)return;
+  if(elapsed<(recording?1000:700))return;
   measuredFPS=(sampleFrames-1)*1000/elapsed;
   if(recording){
     const avgCost=sampleCost/sampleFrames;
@@ -31,14 +32,14 @@ function trackPaint(now,cost){
     else if(measuredFPS>=29&&avgCost<15){if(++goodWindows>=3){next=Math.min(.75,qualityScale+.05);goodWindows=0;}}
     else goodWindows=0;
     if(Math.abs(next-qualityScale)>.001){qualityScale=next;resizeDirty=true;dirty=true;}
-  }else if(drawBudget&&progress<.999){
+  }else if(drawBudget&&(progress<.999||busy)){
     const avgCost=sampleCost/sampleFrames;
     // Frame delivery detects GPU congestion even when WebGL submission is cheap.
-    const slow=measuredFPS<drawBudget*.84||avgCost>1000/drawBudget*.80;
-    const healthy=measuredFPS>=drawBudget*.95&&avgCost<1000/drawBudget*.45;
+    const slow=measuredFPS<drawBudget*.86||avgCost>1000/drawBudget*.52;
+    const healthy=measuredFPS>=drawBudget*.95&&avgCost<1000/drawBudget*.32;
     let next=qualityScale;
-    if(slow){goodWindows=0;if(++badWindows>=2){next=Math.max(.75,qualityScale-.1);badWindows=0;}}
-    else if(healthy){badWindows=0;if(++goodWindows>=6){next=Math.min(1,qualityScale+.05);goodWindows=0;}}
+    if(slow){goodWindows=0;if(++badWindows>=1){next=Math.max(.62,qualityScale-.10);badWindows=0;}}
+    else if(healthy){badWindows=0;if(++goodWindows>=7){next=Math.min(1,qualityScale+.05);goodWindows=0;}}
     else goodWindows=badWindows=0;
     if(Math.abs(next-qualityScale)>.001){qualityScale=next;resizeDirty=true;dirty=true;}
   }
@@ -124,12 +125,26 @@ function resize(){
  let dpr=Math.min(devicePixelRatio||1,!recording&&mobile.matches?(mobileLimited()?1:1.25):1.75);
  if(resizeDirty){cssW=Math.max(1,canvas.clientWidth);cssH=Math.max(1,canvas.clientHeight);}
  if(recording)dpr=Math.min(dpr,.75,1280/cssW,720/cssH)*(qualityScale/.75);
- else if(progress<.999||busy)dpr*=qualityScale;
+ else if(progress<.999||busy){
+   // Do not render millions of additional pixels just because the display
+   // uses a high backing scale. Preserve the CSS size and all 78,000 dots.
+   const pixelBudget=softwareGL||!gl?900000:mobile.matches?1100000:1900000;
+   dpr=Math.min(dpr,1.25,Math.sqrt(pixelBudget/Math.max(1,cssW*cssH)))*qualityScale;
+ }
  if(resizeDirty||dpr!==previousDpr){resizeDirty=false;previousDpr=dpr;let w=Math.max(1,Math.round(cssW*dpr)),h=Math.max(1,Math.round(cssH*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
  return dpr;
 }
-function requestFrame(){if(ready&&!disposed&&visible&&!document.hidden&&!frame){const now=performance.now();if(now-last>150)last=now-16.67;frame=requestAnimationFrame(render);}}
-function stopFrame(){if(frame)cancelAnimationFrame(frame);frame=0;resetSamples();updateDiagnostics(true);}
+let frameTimer=0;
+function requestFrame(){
+ if(!ready||disposed||!visible||document.hidden||frame||frameTimer)return;
+ const now=performance.now();if(now-last>150)last=now-16.67;
+ // Sleep until near the next paint instead of polling every display frame.
+ const delay=nextDraw?Math.max(0,nextDraw-now-10):0;
+ if(delay>1)frameTimer=window.setTimeout(()=>{frameTimer=0;if(ready&&!disposed&&visible&&!document.hidden&&!frame)frame=requestAnimationFrame(render);},delay);
+ else frame=requestAnimationFrame(render);
+}
+function wakeFrame(){if(frameTimer)window.clearTimeout(frameTimer);frameTimer=0;nextDraw=0;requestFrame();}
+function stopFrame(){if(frame)cancelAnimationFrame(frame);if(frameTimer)window.clearTimeout(frameTimer);frame=frameTimer=0;resetSamples();updateDiagnostics(true);}
 function invalidateSize(){resetPointerRect();resizeDirty=true;dirty=true;requestFrame();}
 const sizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(invalidateSize);
 sizeObserver?.observe(host);window.addEventListener('resize',invalidateSize,{passive:true});
@@ -143,11 +158,11 @@ function attr(p,name,len,stride,off){let l=(p===pp?attrP:attrI)[name];if(l<0)ret
 function uniform(l,k,v){if(l[k]!==null&&l[k]!==undefined)gl.uniform1f(l[k],v)}
 function rgb(a,b,t){return '#'+a.map((x,i)=>Math.round(lerp(x,b[i],t)).toString(16).padStart(2,'0')).join('')}
 function render(now){frame=0;if(!ready||disposed||!visible||document.hidden)return;
- // Keep assembly, reveal and mouse response at up to 60 Hz on desktop.
- // The nearly imperceptible idle drift needs only 30 Hz, even on 144 Hz displays.
- // Existing touch/recording budgets and wall-clock transition timing are retained.
+ // Prioritize the display compositor: 30 Hz for interaction/reveal, 20 Hz
+ // for slow idle drift. Software rendering gets a smaller budget. The
+ // native cursor and CSS transitions still refresh independently.
  const t=(now-start)/1000;
- const budget=recording?30:mobile.matches?(mobileLimited()?24:30):!gl?30:!busy&&!touched&&t>2.05?30:60;
+ const budget=recording?30:!gl||softwareGL?20:mobile.matches?(mobileLimited()?20:24):!busy&&!touched&&t>2.05?20:30;
  if(drawBudget!==budget){drawBudget=budget;resetSamples();}
  if(nextDraw&&now+2<nextDraw){requestFrame();return;}
  const step=1000/budget;nextDraw=nextDraw&&now-nextDraw<step?nextDraw+step:now+step;
@@ -170,13 +185,20 @@ if(progress<.999){gl.useProgram(pp);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);attr(pp,
 let pointerRect=null;
 function resetPointerRect(){pointerRect=null;}
 window.addEventListener('scroll',resetPointerRect,{passive:true});
-function pointer(e){const r=pointerRect||(pointerRect=root.getBoundingClientRect());mx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);my=clamp(1-(e.clientY-r.top)/r.height*2,-1,1);touched=true;if(progress!==1||busy){dirty=true;requestFrame();}}
+function pointer(e){
+ if(!visible||document.hidden||(!busy&&progress===1))return;
+ const r=pointerRect||(pointerRect=root.getBoundingClientRect());
+ const x=clamp((e.clientX-r.left)/r.width*2-1,-1,1),y=clamp(1-(e.clientY-r.top)/r.height*2,-1,1);
+ if(touched&&x===mx&&y===my)return;
+ const entering=!touched;mx=x;my=y;touched=true;dirty=true;
+ if(entering)wakeFrame();else requestFrame();
+}
 function leave(){resetPointerRect();touched=false;if(progress!==1||busy){dirty=true;requestFrame();}}
-function toggle(){if(!ready||busy||!enabled||disposed)return;target=target===0?1:0;busy=true;enabled=false;transitionFrom=progress;turnUntil=performance.now()+(target&&!reduced?140:0);onUI({busy:true,enabled:false,transition:target?1:-1});onSound(target?'reveal':'reverse');dirty=true;requestFrame();}
+function toggle(){if(!ready||busy||!enabled||disposed)return;target=target===0?1:0;busy=true;enabled=false;transitionFrom=progress;turnUntil=performance.now()+(target&&!reduced?140:0);onUI({busy:true,enabled:false,transition:target?1:-1});onSound(target?'reveal':'reverse');dirty=true;wakeFrame();}
 function lost(e){e.preventDefault();ready=false;stopFrame();onSound('stop');onUI({error:'Graphics context lost. Reload the page to restore the sculpture.',enabled:false});}
 function releaseGL(){if(!gl)return; if(pp)gl.deleteProgram(pp);if(ip)gl.deleteProgram(ip);if(pbuf)gl.deleteBuffer(pbuf);if(qbuf)gl.deleteBuffer(qbuf);if(tex)gl.deleteTexture(tex);}
 async function init(){try{const [ab,bytes]=await Promise.all([getBinary(),getBytes(assetBase+'portrait.png')]);if(disposed)return;data=new Float32Array(ab);if(data.length!==78000*8)throw Error('Invalid dot data');portraitURL=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));image=await loadImage(portraitURL);if(disposed)return;if(gl){try{setup()}catch(e){console.warn('WebGL renderer unavailable; using Canvas fallback',e);releaseGL();canvas.removeEventListener('webglcontextlost',lost);const replacement=canvas.cloneNode();canvas.replaceWith(replacement);canvas=replacement;gl=null;setupCPU()}}else setupCPU();setPct(100);start=last=performance.now();ready=true;rendererName=gl?'WebGL':'Canvas fallback';
- if(gl&&diagnostics){try{const ext=gl.getExtension('WEBGL_debug_renderer_info');if(ext){const name=gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);rendererName=/swiftshader|llvmpipe|software|basic render/i.test(name)?'WebGL (software)': 'WebGL';panel?.setAttribute('title',name);}}catch{}}
+ if(gl){try{const ext=gl.getExtension('WEBGL_debug_renderer_info');if(ext){const name=String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));softwareGL=/swiftshader|llvmpipe|software|basic render/i.test(name);rendererName=softwareGL?'WebGL (software)':'WebGL';if(diagnostics)panel?.setAttribute('title',name);}}catch{}}
  onUI({loaded:true,renderer:gl?'webgl':'canvas'});if(visible&&!document.hidden&&!reduced)onSound('assembly');updateDiagnostics();requestFrame()}catch(e){if(disposed)return;abort.abort();console.error(e);onUI({loaded:true,error:e.message,enabled:false});}}
 const REENTRY_THRESHOLD=.55, EXIT_THRESHOLD=.06;
 // Re-arm only after almost the whole hero has left the viewport. Wait until
