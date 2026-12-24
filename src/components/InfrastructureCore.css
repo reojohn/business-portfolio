@@ -18,19 +18,12 @@
   /* A shadow on the full image would darken the transparent glass. */
   filter:none;
 }
-.infrastructure-core[data-visible=true] .infrastructure-station img {
-  animation:infra-float 5.5s ease-in-out infinite;
-}
-@keyframes infra-float {
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-3px)}
-}
 .infrastructure-core .infrastructure-station::after {
   content:"";position:absolute;pointer-events:none;z-index:-1;inset:-10%;
   background:radial-gradient(ellipse,#dd3b6750,#9f28452a 45%,transparent 72%);
-  opacity:0;transition:opacity .2s ease;
+  opacity:0;
 }
-.infrastructure-core[data-visible=true]:not([data-highlight=""]) .infrastructure-station::after {opacity:1}
+.infrastructure-core:not([data-highlight=""]) .infrastructure-station::after {opacity:1}
 .infrastructure-core .research-floor {
   left:24%;right:24%;top:calc(50% + var(--infra-height)*.43);bottom:auto;height:12%;
 }
@@ -88,12 +81,9 @@
   );
 }
 .research-core.infrastructure-core .research-wire[data-highlighted=true]{
-  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+  opacity:1;
 }
 .research-core.infrastructure-core .research-wire[data-highlighted=true] .research-wire-node::after{opacity:1}
-.infrastructure-core[data-visible=true] .research-wire--infra-vercel .research-wire-path{animation-delay:-1s}
-.infrastructure-core[data-visible=true] .research-wire--infra-ubuntu .research-wire-path{animation-delay:-2s}
-.infrastructure-core[data-visible=true] .research-wire--infra-vite .research-wire-path{animation-delay:-3s}
 /* Git / GitHub is the only shared HUD tile with two icons. */
 .infrastructure-core .research-skill--infra-git .research-skill-icon{
   grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:3px;
@@ -120,8 +110,4 @@
     grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;padding:2px;
   }
   .infrastructure-core .research-skill--infra-git .research-skill-icon svg{width:auto;height:100%;max-width:100%}
-}
-@media(prefers-reduced-motion:reduce){
-  .infrastructure-core .infrastructure-station img,
-  .infrastructure-core .infrastructure-station::after{animation:none!important;transition:none!important}
 }

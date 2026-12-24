@@ -1,0 +1,180 @@
+/* Native image cursor is the fallback. When the laser overlay is ready,
+   both artwork and beam share a single position and click hotspot. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    /* Hotspot aligned to the top-left silver spear tip in both sizes.
+       The 32px image is a fallback for browsers with stricter size limits. */
+    --reo-dragon-cursor:
+      url("./assets/reo-dragon-cursor-48.png") 1 1,
+      url("./assets/reo-dragon-cursor-32.png") 1 1;
+    --reo-cursor-auto: var(--reo-dragon-cursor), auto;
+    --reo-cursor-pointer: var(--reo-dragon-cursor), pointer;
+    --reo-cursor-default: var(--reo-dragon-cursor), default;
+    --reo-native-default: default;
+    --reo-native-text: text;
+    --reo-native-grab: grab;
+    --reo-native-grabbing: grabbing;
+    --reo-native-pointer: pointer;
+    --reo-native-auto: auto;
+  }
+
+  /* While the overlay owns the cursor, suppress newly scrolled-under
+     native cursors too. The event handler releases ownership on actual
+     movement into native interaction regions. */
+  :root.reo-wolf-cursor-active {
+    --reo-cursor-auto: none;
+    --reo-cursor-pointer: none;
+    --reo-cursor-default: none;
+    --reo-native-default: none;
+    --reo-native-text: none;
+    --reo-native-grab: none;
+    --reo-native-grabbing: none;
+    --reo-native-pointer: none;
+    --reo-native-auto: none;
+  }
+
+  html,
+  body {
+    cursor: var(--reo-cursor-auto);
+  }
+
+  /* Use the same custom arrow on navigation, Skills, project actions and
+     dialogs, even when a component has its own explicit pointer rule. */
+  :is(
+    a[href],
+    button,
+    summary,
+    [role="button"],
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    .project-card-clickable
+  ):not(:disabled):not([aria-disabled="true"]) {
+    cursor: var(--reo-cursor-pointer) !important;
+  }
+
+  .signature-hero .intro h1 em.signature-glitch {
+    cursor: var(--reo-cursor-default);
+  }
+
+  /* Preserve meaningful native interaction feedback and accessibility. */
+  :is(button:disabled, input:disabled, [aria-disabled="true"]) {
+    cursor: var(--reo-native-default) !important;
+  }
+
+  :is(
+    textarea,
+    input:not([type]),
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    [contenteditable]:not([contenteditable="false"])
+  ):not(:disabled),
+  [contenteditable]:not([contenteditable="false"]) * {
+    cursor: var(--reo-native-text) !important;
+  }
+
+  select { cursor: var(--reo-native-auto) !important; }
+  input[type="range"], .reo-scrubber input {
+    cursor: var(--reo-native-pointer) !important;
+  }
+  .portfolio-body .work-section .work-concave-stage {
+    cursor: var(--reo-native-grab);
+  }
+
+  /* The draggable project wall already exposes its native grab cursor.
+     During a drag, retain grabbing even over a clickable project panel. */
+  .portfolio-body .work-section .work-concave-stage[data-dragging="true"],
+  .portfolio-body .work-section .work-concave-stage[data-dragging="true"] * {
+    cursor: var(--reo-native-grabbing) !important;
+  }
+}
+
+/* Shared artwork + straight beam. The root's position is the real mouse
+   hotspot; image size and hotspot offset scale together with the eye. */
+.reo-wolf-cursor {
+  display: block;
+  visibility: hidden;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--reo-wolf-size, 72px);
+  height: var(--reo-wolf-size, 72px);
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+  transform: translate3d(-200px,-200px,0);
+  /* Keep this small, fixed artwork+beam layer composited through scrolling.
+     No position transition or interpolation is applied. */
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.reo-wolf-cursor--visible {
+  visibility: visible;
+}
+.reo-wolf-cursor-art {
+  display: block;
+  position: absolute;
+  left: calc(0px - var(--reo-wolf-hotspot, 1.5px));
+  top: calc(0px - var(--reo-wolf-hotspot, 1.5px));
+  width: var(--reo-wolf-size, 72px);
+  height: var(--reo-wolf-size, 72px);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* One continuous, pencil-thin crimson laser. It starts exactly at the
+   eye and rotates around that anchor, rather than following old points. */
+.reo-wolf-cursor-beam {
+  position: absolute;
+  width: 100px;
+  height: 2px;
+  margin-top: -1px;
+  z-index: 1;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 98ms ease-out;
+  border-radius: 1px;
+  background: linear-gradient(90deg,#fff3f5 0%,#ff7690 8%,#ff2856 29%,#cf1549a0 68%,#db174800 100%);
+}
+.reo-wolf-cursor-beam::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+  z-index: -1;
+  border-radius: 5px;
+  background: linear-gradient(90deg,#ff2a6285,#fa174d44 40%,#d2164800 100%);
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+.reo-wolf-cursor-beam--on {
+  opacity: 1;
+  transition: none;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .reo-wolf-cursor { display: none !important; }
+  /* Restore the real cursor during runtime preference/device changes. */
+  :root.reo-wolf-cursor-active {
+    --reo-cursor-auto: var(--reo-dragon-cursor), auto;
+    --reo-cursor-pointer: var(--reo-dragon-cursor), pointer;
+    --reo-cursor-default: var(--reo-dragon-cursor), default;
+    --reo-native-default: default;
+    --reo-native-text: text;
+    --reo-native-grab: grab;
+    --reo-native-grabbing: grabbing;
+    --reo-native-pointer: pointer;
+    --reo-native-auto: auto;
+  }
+}

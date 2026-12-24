@@ -1,4 +1,4 @@
-import React, {useEffect, useId, useRef, useState} from 'react';
+import React, {useId, useState} from 'react';
 import ArrowIcon from './ArrowIcon';
 import './ResearchCore.css';
 import './FrontendCore.css';
@@ -106,6 +106,16 @@ type Props = {
   onOpenProject: (id: string, event: React.MouseEvent<HTMLButtonElement>) => void;
 };
 
+/* Phones decode a smaller transparent WebP, while the original asset is
+   unchanged on larger viewports. Only the active category's image is mounted. */
+function SkillArtwork({name, alt, width, height}: {name:string; alt:string; width:number; height:number}) {
+  const root = `${import.meta.env.BASE_URL}assets/`;
+  return <picture>
+    <source media="(max-width: 600px)" srcSet={`${root}skills-mobile/${name}.webp`} />
+    <img src={`${root}${name}.webp`} alt={alt} width={width} height={height} loading="lazy" decoding="async" draggable={false} />
+  </picture>;
+}
+
 export default function ResearchCore({variant = 'research', renderIcon, projects, onOpenProject}: Props) {
   const frontend = variant === 'frontend';
   const backend = variant === 'backend';
@@ -116,24 +126,11 @@ export default function ResearchCore({variant = 'research', renderIcon, projects
   const [selected, setSelected] = useState<SkillId | null>(null);
   const [hovered, setHovered] = useState<SkillId | null>(null);
   const [focused, setFocused] = useState<SkillId | null>(null);
-  const [visible, setVisible] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
   const detailId = useId();
   const highlighted = hovered ?? focused ?? selected;
   const detail = skills.find(skill => skill.id === selected);
 
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    if (!('IntersectionObserver' in window)) {setVisible(true); return;}
-    const observer = new IntersectionObserver(entries => {
-      setVisible(entries.some(entry => entry.isIntersecting));
-    }, {rootMargin: '30px'});
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return <div className={`research-core${frontend ? ' frontend-core' : backend ? ' backend-core' : infrastructure ? ' infrastructure-core' : database ? ' database-core' : language ? ' language-core' : ''}`} ref={root} data-highlight={highlighted ?? ''} data-visible={visible}>
+  return <div className={`research-core${frontend ? ' frontend-core' : backend ? ' backend-core' : infrastructure ? ' infrastructure-core' : database ? ' database-core' : language ? ' language-core' : ''}`} data-highlight={highlighted ?? ''}>
     <div className="research-core-stage">
       <div className="research-hud" aria-hidden="true">
         <i className="research-hud-ring research-hud-ring--outer" />
@@ -148,16 +145,16 @@ export default function ResearchCore({variant = 'research', renderIcon, projects
       <div className="research-floor" aria-hidden="true" />
       <div className={frontend ? 'research-mecha frontend-room' : backend ? 'research-mecha backend-processor' : infrastructure ? 'research-mecha infrastructure-station' : database ? 'research-mecha database-station' : language ? 'research-mecha language-operator' : 'research-mecha'}>
         {frontend
-          ? <img src={`${import.meta.env.BASE_URL}assets/frontend-room.webp`} alt="Isometric grayscale living room diorama with walls, sofas, lamps and a coffee table" width="800" height="729" loading="lazy" decoding="async" draggable={false} />
+          ? <SkillArtwork name="frontend-room" alt="Isometric grayscale living room diorama with walls, sofas, lamps and a coffee table" width={800} height={729} />
           : backend
-            ? <img src={`${import.meta.env.BASE_URL}assets/backend-core.webp`} alt="Layered graphite glass processor with crimson illuminated circuitry" width="800" height="585" loading="lazy" decoding="async" draggable={false} />
+            ? <SkillArtwork name="backend-core" alt="Layered graphite glass processor with crimson illuminated circuitry" width={800} height={585} />
             : infrastructure
-              ? <img src={`${import.meta.env.BASE_URL}assets/infrastructure-station.webp`} alt="Clear glass command station with a white dashboard, GitHub at the top, Vite on the left, Vercel on the right and Ubuntu on the lower cube" width="800" height="600" loading="lazy" decoding="async" draggable={false} />
+              ? <SkillArtwork name="infrastructure-station" alt="Clear glass command station with a white dashboard, GitHub at the top, Vite on the left, Vercel on the right and Ubuntu on the lower cube" width={800} height={600} />
               : database
-                ? <img src={`${import.meta.env.BASE_URL}assets/database-station.webp`} alt="Three crimson database server stacks with PostgreSQL, Supabase and SQLite emblems, a white dashboard and transparent database-schema glass panel" width="800" height="800" loading="lazy" decoding="async" draggable={false} />
+                ? <SkillArtwork name="database-station" alt="Three crimson database server stacks with PostgreSQL, Supabase and SQLite emblems, a white dashboard and transparent database-schema glass panel" width={800} height={800} />
                 : language
-                  ? <img src={`${import.meta.env.BASE_URL}assets/language-operator.webp`} alt="Crimson and white code operator standing on a scanning platform surrounded by four clear glass code windows" width="700" height="1165" loading="lazy" decoding="async" draggable={false} />
-                  : <img src={`${import.meta.env.BASE_URL}assets/ai-research-mecha.webp`} alt="White, charcoal and gold angular research mecha with a crimson energy core" width="648" height="1152" loading="lazy" decoding="async" draggable={false} />}
+                  ? <SkillArtwork name="language-operator" alt="Crimson and white code operator standing on a scanning platform surrounded by four clear glass code windows" width={700} height={1165} />
+                  : <SkillArtwork name="ai-research-mecha" alt="White, charcoal and gold angular research mecha with a crimson energy core" width={648} height={1152} />}
       </div>
       <div className="research-wires" aria-hidden="true">
         {skills.map(skill => <div className={`research-wire research-wire--${skill.id}`} key={skill.id} data-wire={skill.id} data-highlighted={(frontend || backend || infrastructure || database || language) && highlighted === skill.id}>

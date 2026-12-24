@@ -18,13 +18,6 @@
   object-position:center;
   filter:none;
 }
-.language-core[data-visible=true] .language-operator img{
-  animation:lang-operator-float 5.5s ease-in-out infinite;
-}
-@keyframes lang-operator-float{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-2px)}
-}
 .language-core .research-floor{
   left:24%;right:24%;top:calc(50% + var(--lang-height)*.45);bottom:auto;height:9%;
 }
@@ -83,20 +76,17 @@
   content:"";position:absolute;pointer-events:none;z-index:1;inset:0;
   background:radial-gradient(ellipse 18% 8% at var(--lang-light-x,50%) var(--lang-light-y,50%),#ed5f8b40,transparent 100%);
   mix-blend-mode:screen;
-  opacity:0;transition:opacity .18s ease;
+  opacity:0;
 }
 .language-core[data-highlight="lang-javascript"]{--lang-light-x:21%;--lang-light-y:11%}
 .language-core[data-highlight="lang-typescript"]{--lang-light-x:76%;--lang-light-y:28%}
 .language-core[data-highlight="lang-python"]{--lang-light-x:28%;--lang-light-y:36%}
 .language-core[data-highlight="lang-html-css"]{--lang-light-x:73%;--lang-light-y:68%}
-.language-core[data-visible=true]:not([data-highlight=""]) .language-operator::after{opacity:1}
+.language-core:not([data-highlight=""]) .language-operator::after{opacity:1}
 .research-core.language-core .research-wire[data-highlighted=true]{
-  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+  opacity:1;
 }
 .research-core.language-core .research-wire[data-highlighted=true] .research-wire-node::after{opacity:1}
-.language-core[data-visible=true] .research-wire--lang-typescript .research-wire-path{animation-delay:-1s}
-.language-core[data-visible=true] .research-wire--lang-python .research-wire-path{animation-delay:-2s}
-.language-core[data-visible=true] .research-wire--lang-html-css .research-wire-path{animation-delay:-3s}
 /* The combined HTML/CSS skill has two existing brand icons. */
 .language-core .research-skill--lang-html-css .research-skill-icon{
   grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:3px;
@@ -127,8 +117,4 @@
   .language-core .research-skill--lang-html-css .research-skill-icon svg{
     width:auto;height:100%;max-width:100%;
   }
-}
-@media(prefers-reduced-motion:reduce){
-  .language-core .language-operator img,
-  .language-core .language-operator::after{animation:none!important;transition:none!important}
 }

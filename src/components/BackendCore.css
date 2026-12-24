@@ -1,5 +1,5 @@
 /* Backend processing core. Reuse the research HUD controls, but keep the
-   geometry and floating artwork isolated to the Backend category. */
+   geometry and artwork isolated to the Backend category. */
 .research-core.backend-core .research-core-stage {
   --research-card-width: 26%;
   --backend-core-width: min(46cqw, calc(var(--research-stage-height) * 1.35));
@@ -18,21 +18,13 @@
   object-position:center;
   filter:drop-shadow(0 7px 9px #0009);
 }
-/* Subtle whole-core levitation with fixed, readable callouts. Only run when
-   visible, and use a transform instead of an extra Canvas or animation loop. */
-.backend-core[data-visible=true] .backend-processor img {
-  animation:backend-core-hover 5s ease-in-out infinite;
-}
-@keyframes backend-core-hover {
-  0%,100% { transform:translateY(0); }
-  50% { transform:translateY(-3px); }
-}
+/* Static artwork; highlight the selected connection without motion. */
 .backend-core .backend-processor::after {
   content:"";position:absolute;pointer-events:none;z-index:-1;
   inset:-12%;background:radial-gradient(ellipse,#e52d6752 0%,#a6214b23 45%,transparent 73%);
-  opacity:0;transition:opacity .2s ease;
+  opacity:0;
 }
-.backend-core[data-visible=true]:not([data-highlight=""]) .backend-processor::after { opacity:1; }
+.backend-core:not([data-highlight=""]) .backend-processor::after { opacity:1; }
 .backend-core .research-floor {
   left:24%;right:24%;top:calc(50% + var(--backend-core-height) * .44);
   bottom:auto;height:12%;
@@ -91,16 +83,9 @@
   );
 }
 .research-core.backend-core .research-wire[data-highlighted=true] {
-  opacity:1;filter:drop-shadow(0 0 5px #ff7798b0);
+  opacity:1;
 }
 .research-core.backend-core .research-wire[data-highlighted=true] .research-wire-node::after { opacity:1; }
-.backend-core[data-visible=true] .research-wire--backend-fastapi .research-wire-path { animation-delay:-1s; }
-.backend-core[data-visible=true] .research-wire--backend-php .research-wire-path { animation-delay:-2s; }
-.backend-core[data-visible=true] .research-wire--backend-node .research-wire-path { animation-delay:-3s; }
-.backend-core[data-visible=true]:not([data-highlight=""]) .research-wire[data-highlighted=true] .research-wire-node::after {
-  animation:backend-signal-pulse 1.7s ease-in-out infinite alternate;
-}
-@keyframes backend-signal-pulse { from { opacity:.5; } to { opacity:1; } }
 
 .portfolio-body .backend-core a.backend-portfolio-link {
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -117,11 +102,4 @@
 }
 @container (max-width:390px) {
   .backend-core .research-skill-copy strong { overflow-wrap:anywhere; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .backend-core .backend-processor img,
-  .backend-core .backend-processor::after,
-  .backend-core .research-wire-node::after {
-    animation:none!important;transition:none!important;
-  }
 }

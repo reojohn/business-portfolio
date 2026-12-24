@@ -80,12 +80,9 @@
   );
 }
 .research-core.frontend-core .research-wire[data-highlighted=true] {
-  opacity: 1; filter: drop-shadow(0 0 5px #ff7798b0);
+  opacity: 1;
 }
 .research-core.frontend-core .research-wire[data-highlighted=true] .research-wire-node::after { opacity: 1; }
-.frontend-core[data-visible=true] .research-wire--vite .research-wire-path { animation-delay: -1s; }
-.frontend-core[data-visible=true] .research-wire--webgl .research-wire-path { animation-delay: -2s; }
-.frontend-core[data-visible=true] .research-wire--html-css .research-wire-path { animation-delay: -3s; }
 
 /* The HTML/CSS skill has two existing brand icons. Keep both inside its tile. */
 .frontend-core .research-skill--html-css .research-skill-icon {

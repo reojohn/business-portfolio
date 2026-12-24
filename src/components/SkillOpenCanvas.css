@@ -159,3 +159,39 @@
     overflow: clip;
   }
 }
+
+/* Static Skills HUD on every device: instant state feedback, no animation
+   or transition work during scrolling, hover, or category changes. */
+.portfolio-body .skills-section,
+.portfolio-body .skills-section *,
+.portfolio-body .skills-section *::before,
+.portfolio-body .skills-section *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.research-mecha picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  /* Avoid compositing the whole artwork as a filtered surface on phones.
+     The static floor gradient and the original art still provide depth. */
+  .portfolio-body .skills-section .research-mecha img {
+    filter: none;
+  }
+  .portfolio-body .skills-section button.research-skill {
+    box-shadow: none;
+  }
+  .portfolio-body .skills-section button.research-skill[data-highlighted=true] {
+    box-shadow: 0 0 5px #e84e7240;
+  }
+  .portfolio-body .skills-section .research-hud-axis,
+  .portfolio-body .skills-section .research-floor::before {
+    box-shadow: none;
+  }
+}

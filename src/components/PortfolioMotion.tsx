@@ -14,7 +14,7 @@ export default class PortfolioMotion extends React.Component {
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.signature-nav .signature-links a,.portfolio-nav .nav-links a,.mobile-drawer-links a'));
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const targets = Array.from(body.querySelectorAll<HTMLElement>('.p-kicker,.about-copy,.section-heading,.contact-intro'));
+    const targets = Array.from(body.querySelectorAll<HTMLElement>('.p-kicker,.about-copy,.section-heading,.contact-intro')).filter(el => !el.closest('.skills-section'));
     let observer: IntersectionObserver | null = null, frame = 0, pointerFrame = 0;
     let active: HTMLElement | null = null, activeCard: HTMLElement | null = null, x = 0, y = 0;
     let cardRect: DOMRect | null = null, controlRect: DOMRect | null = null;
